@@ -236,4 +236,254 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get resetSuccess => 'Mot de passe réinitialisé. Connectez-vous.';
+
+  @override
+  String get agriSubtitle => 'Gérez vos exploitations, campagnes et récoltes';
+
+  @override
+  String get agriFarmsEmpty => 'Aucune exploitation pour le moment.';
+
+  @override
+  String get agriNewFarm => 'Nouvelle exploitation';
+
+  @override
+  String get agriFarmNameLabel => 'Nom de l\'exploitation';
+
+  @override
+  String get agriRegion => 'Région';
+
+  @override
+  String get agriLocality => 'Localité';
+
+  @override
+  String get agriSurfaceTotal => 'Surface totale (ha)';
+
+  @override
+  String get agriDeleteFarm => 'Supprimer l\'exploitation';
+
+  @override
+  String get agriDeleteFarmConfirm =>
+      'Cette exploitation et son accès seront archivés. Continuer ?';
+
+  @override
+  String get agriSummaryExpenses => 'Dépenses';
+
+  @override
+  String get agriSummaryRevenues => 'Recettes';
+
+  @override
+  String get agriSummaryGrossResult => 'Résultat brut';
+
+  @override
+  String get agriSummaryCostPerHa => 'Coût / ha';
+
+  @override
+  String get agriSummaryYield => 'Rendement (kg/ha)';
+
+  @override
+  String get agriSummaryCultivatedArea => 'Surface cultivée (ha)';
+
+  @override
+  String get agriSummaryHarvestKg => 'Récoltes (kg)';
+
+  @override
+  String get agriSummaryUnavailable => 'N/D';
+
+  @override
+  String get agriParcels => 'Parcelles';
+
+  @override
+  String get agriNewParcel => 'Nouvelle parcelle';
+
+  @override
+  String get agriParcelName => 'Nom de la parcelle';
+
+  @override
+  String get agriParcelArea => 'Surface (ha)';
+
+  @override
+  String get agriSoilType => 'Type de sol';
+
+  @override
+  String get agriCampaigns => 'Campagnes';
+
+  @override
+  String get agriNewCampaign => 'Nouvelle campagne';
+
+  @override
+  String get agriCampaignName => 'Nom de la campagne';
+
+  @override
+  String get agriSeason => 'Saison';
+
+  @override
+  String get agriStartDate => 'Date de début';
+
+  @override
+  String get agriEndDate => 'Date de fin';
+
+  @override
+  String get agriCampaignActive => 'Active';
+
+  @override
+  String get agriCampaignClosed => 'Clôturée';
+
+  @override
+  String get agriCloseCampaign => 'Clôturer';
+
+  @override
+  String get agriCrops => 'Cultures';
+
+  @override
+  String get agriNewCrop => 'Nouvelle culture';
+
+  @override
+  String get agriCropName => 'Culture';
+
+  @override
+  String get agriVariety => 'Variété (optionnel)';
+
+  @override
+  String get agriCropArea => 'Surface (ha)';
+
+  @override
+  String get agriSowingDate => 'Date de semis';
+
+  @override
+  String get agriParcelOptional => 'Parcelle (optionnel)';
+
+  @override
+  String get agriActivities => 'Activités';
+
+  @override
+  String get agriNewActivity => 'Ajouter une activité';
+
+  @override
+  String get agriActivityType => 'Type d\'activité';
+
+  @override
+  String get agriDescription => 'Description (optionnel)';
+
+  @override
+  String get agriHarvests => 'Récoltes';
+
+  @override
+  String get agriNewHarvest => 'Enregistrer une récolte';
+
+  @override
+  String get agriQuantity => 'Quantité';
+
+  @override
+  String get agriUnit => 'Unité';
+
+  @override
+  String get agriDestination => 'Destination (obligatoire)';
+
+  @override
+  String get agriExpenses => 'Dépenses';
+
+  @override
+  String get agriNewExpense => 'Nouvelle dépense';
+
+  @override
+  String get agriRevenues => 'Recettes';
+
+  @override
+  String get agriNewRevenue => 'Nouvelle recette';
+
+  @override
+  String get agriSource => 'Source (optionnel)';
+
+  @override
+  String get agriAmount => 'Montant (XOF)';
+
+  @override
+  String get agriCampaignOptional => 'Campagne (optionnel)';
+
+  @override
+  String get agriSave => 'Enregistrer';
+
+  @override
+  String get agriNoParcels => 'Aucune parcelle enregistrée.';
+
+  @override
+  String get agriNoCampaigns => 'Aucune campagne enregistrée.';
+
+  @override
+  String get agriNoExpenses => 'Aucune dépense enregistrée.';
+
+  @override
+  String get agriNoRevenues => 'Aucune recette enregistrée.';
+
+  @override
+  String get agriNoCrops => 'Aucune culture dans cette campagne.';
+
+  @override
+  String get agriSelectDate => 'Choisir une date';
+
+  @override
+  String get typeSemis => 'Semis';
+
+  @override
+  String get typeIrrigation => 'Irrigation';
+
+  @override
+  String get typeFertilisation => 'Fertilisation';
+
+  @override
+  String get typeTraitement => 'Traitement';
+
+  @override
+  String get typeDesherbage => 'Désherbage';
+
+  @override
+  String get typeRecolte => 'Récolte';
+
+  @override
+  String get typeAutre => 'Autre';
+
+  @override
+  String get unitKg => 'Kilogramme (kg)';
+
+  @override
+  String get unitTonne => 'Tonne';
+
+  @override
+  String get unitSac => 'Sac';
+
+  @override
+  String get unitPiece => 'Pièce';
+
+  @override
+  String get destAutoconsommation => 'Autoconsommation';
+
+  @override
+  String get destVente => 'Vente';
+
+  @override
+  String get destStock => 'Stock';
+
+  @override
+  String get destDon => 'Don';
+
+  @override
+  String get destTransformation => 'Transformation';
+
+  @override
+  String get destAutre => 'Autre';
+
+  @override
+  String get catIntrants => 'Intrants';
+
+  @override
+  String get catMainOeuvre => 'Main d\'œuvre';
+
+  @override
+  String get catEquipement => 'Équipement';
+
+  @override
+  String get catTransport => 'Transport';
+
+  @override
+  String get catAutre => 'Autre';
 }

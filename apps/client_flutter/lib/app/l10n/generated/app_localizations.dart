@@ -525,6 +525,504 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mot de passe réinitialisé. Connectez-vous.'**
   String get resetSuccess;
+
+  /// No description provided for @agriSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérez vos exploitations, campagnes et récoltes'**
+  String get agriSubtitle;
+
+  /// No description provided for @agriFarmsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune exploitation pour le moment.'**
+  String get agriFarmsEmpty;
+
+  /// No description provided for @agriNewFarm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle exploitation'**
+  String get agriNewFarm;
+
+  /// No description provided for @agriFarmNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'exploitation'**
+  String get agriFarmNameLabel;
+
+  /// No description provided for @agriRegion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Région'**
+  String get agriRegion;
+
+  /// No description provided for @agriLocality.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localité'**
+  String get agriLocality;
+
+  /// No description provided for @agriSurfaceTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Surface totale (ha)'**
+  String get agriSurfaceTotal;
+
+  /// No description provided for @agriDeleteFarm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer l\'exploitation'**
+  String get agriDeleteFarm;
+
+  /// No description provided for @agriDeleteFarmConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette exploitation et son accès seront archivés. Continuer ?'**
+  String get agriDeleteFarmConfirm;
+
+  /// No description provided for @agriSummaryExpenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses'**
+  String get agriSummaryExpenses;
+
+  /// No description provided for @agriSummaryRevenues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recettes'**
+  String get agriSummaryRevenues;
+
+  /// No description provided for @agriSummaryGrossResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résultat brut'**
+  String get agriSummaryGrossResult;
+
+  /// No description provided for @agriSummaryCostPerHa.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût / ha'**
+  String get agriSummaryCostPerHa;
+
+  /// No description provided for @agriSummaryYield.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendement (kg/ha)'**
+  String get agriSummaryYield;
+
+  /// No description provided for @agriSummaryCultivatedArea.
+  ///
+  /// In fr, this message translates to:
+  /// **'Surface cultivée (ha)'**
+  String get agriSummaryCultivatedArea;
+
+  /// No description provided for @agriSummaryHarvestKg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récoltes (kg)'**
+  String get agriSummaryHarvestKg;
+
+  /// No description provided for @agriSummaryUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'N/D'**
+  String get agriSummaryUnavailable;
+
+  /// No description provided for @agriParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcelles'**
+  String get agriParcels;
+
+  /// No description provided for @agriNewParcel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle parcelle'**
+  String get agriNewParcel;
+
+  /// No description provided for @agriParcelName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la parcelle'**
+  String get agriParcelName;
+
+  /// No description provided for @agriParcelArea.
+  ///
+  /// In fr, this message translates to:
+  /// **'Surface (ha)'**
+  String get agriParcelArea;
+
+  /// No description provided for @agriSoilType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de sol'**
+  String get agriSoilType;
+
+  /// No description provided for @agriCampaigns.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campagnes'**
+  String get agriCampaigns;
+
+  /// No description provided for @agriNewCampaign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle campagne'**
+  String get agriNewCampaign;
+
+  /// No description provided for @agriCampaignName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la campagne'**
+  String get agriCampaignName;
+
+  /// No description provided for @agriSeason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saison'**
+  String get agriSeason;
+
+  /// No description provided for @agriStartDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de début'**
+  String get agriStartDate;
+
+  /// No description provided for @agriEndDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de fin'**
+  String get agriEndDate;
+
+  /// No description provided for @agriCampaignActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Active'**
+  String get agriCampaignActive;
+
+  /// No description provided for @agriCampaignClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturée'**
+  String get agriCampaignClosed;
+
+  /// No description provided for @agriCloseCampaign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturer'**
+  String get agriCloseCampaign;
+
+  /// No description provided for @agriCrops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cultures'**
+  String get agriCrops;
+
+  /// No description provided for @agriNewCrop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle culture'**
+  String get agriNewCrop;
+
+  /// No description provided for @agriCropName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Culture'**
+  String get agriCropName;
+
+  /// No description provided for @agriVariety.
+  ///
+  /// In fr, this message translates to:
+  /// **'Variété (optionnel)'**
+  String get agriVariety;
+
+  /// No description provided for @agriCropArea.
+  ///
+  /// In fr, this message translates to:
+  /// **'Surface (ha)'**
+  String get agriCropArea;
+
+  /// No description provided for @agriSowingDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de semis'**
+  String get agriSowingDate;
+
+  /// No description provided for @agriParcelOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcelle (optionnel)'**
+  String get agriParcelOptional;
+
+  /// No description provided for @agriActivities.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités'**
+  String get agriActivities;
+
+  /// No description provided for @agriNewActivity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une activité'**
+  String get agriNewActivity;
+
+  /// No description provided for @agriActivityType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d\'activité'**
+  String get agriActivityType;
+
+  /// No description provided for @agriDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (optionnel)'**
+  String get agriDescription;
+
+  /// No description provided for @agriHarvests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récoltes'**
+  String get agriHarvests;
+
+  /// No description provided for @agriNewHarvest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer une récolte'**
+  String get agriNewHarvest;
+
+  /// No description provided for @agriQuantity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité'**
+  String get agriQuantity;
+
+  /// No description provided for @agriUnit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité'**
+  String get agriUnit;
+
+  /// No description provided for @agriDestination.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destination (obligatoire)'**
+  String get agriDestination;
+
+  /// No description provided for @agriExpenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses'**
+  String get agriExpenses;
+
+  /// No description provided for @agriNewExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle dépense'**
+  String get agriNewExpense;
+
+  /// No description provided for @agriRevenues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recettes'**
+  String get agriRevenues;
+
+  /// No description provided for @agriNewRevenue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle recette'**
+  String get agriNewRevenue;
+
+  /// No description provided for @agriSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source (optionnel)'**
+  String get agriSource;
+
+  /// No description provided for @agriAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant (XOF)'**
+  String get agriAmount;
+
+  /// No description provided for @agriCampaignOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campagne (optionnel)'**
+  String get agriCampaignOptional;
+
+  /// No description provided for @agriSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get agriSave;
+
+  /// No description provided for @agriNoParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune parcelle enregistrée.'**
+  String get agriNoParcels;
+
+  /// No description provided for @agriNoCampaigns.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune campagne enregistrée.'**
+  String get agriNoCampaigns;
+
+  /// No description provided for @agriNoExpenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune dépense enregistrée.'**
+  String get agriNoExpenses;
+
+  /// No description provided for @agriNoRevenues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune recette enregistrée.'**
+  String get agriNoRevenues;
+
+  /// No description provided for @agriNoCrops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune culture dans cette campagne.'**
+  String get agriNoCrops;
+
+  /// No description provided for @agriSelectDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une date'**
+  String get agriSelectDate;
+
+  /// No description provided for @typeSemis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semis'**
+  String get typeSemis;
+
+  /// No description provided for @typeIrrigation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Irrigation'**
+  String get typeIrrigation;
+
+  /// No description provided for @typeFertilisation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fertilisation'**
+  String get typeFertilisation;
+
+  /// No description provided for @typeTraitement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traitement'**
+  String get typeTraitement;
+
+  /// No description provided for @typeDesherbage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désherbage'**
+  String get typeDesherbage;
+
+  /// No description provided for @typeRecolte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récolte'**
+  String get typeRecolte;
+
+  /// No description provided for @typeAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get typeAutre;
+
+  /// No description provided for @unitKg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Kilogramme (kg)'**
+  String get unitKg;
+
+  /// No description provided for @unitTonne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tonne'**
+  String get unitTonne;
+
+  /// No description provided for @unitSac.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac'**
+  String get unitSac;
+
+  /// No description provided for @unitPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce'**
+  String get unitPiece;
+
+  /// No description provided for @destAutoconsommation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoconsommation'**
+  String get destAutoconsommation;
+
+  /// No description provided for @destVente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente'**
+  String get destVente;
+
+  /// No description provided for @destStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock'**
+  String get destStock;
+
+  /// No description provided for @destDon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Don'**
+  String get destDon;
+
+  /// No description provided for @destTransformation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transformation'**
+  String get destTransformation;
+
+  /// No description provided for @destAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get destAutre;
+
+  /// No description provided for @catIntrants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intrants'**
+  String get catIntrants;
+
+  /// No description provided for @catMainOeuvre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Main d\'œuvre'**
+  String get catMainOeuvre;
+
+  /// No description provided for @catEquipement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipement'**
+  String get catEquipement;
+
+  /// No description provided for @catTransport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport'**
+  String get catTransport;
+
+  /// No description provided for @catAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get catAutre;
 }
 
 class _AppLocalizationsDelegate

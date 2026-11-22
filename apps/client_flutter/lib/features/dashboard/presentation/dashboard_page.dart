@@ -5,6 +5,7 @@ import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../shared/widgets/af_card.dart';
 import '../../../shared/widgets/af_empty_state.dart';
+import '../../agriculture/providers/agri_providers.dart';
 import '../../auth/providers/auth_controller.dart';
 
 class DashboardPage extends ConsumerWidget {
@@ -16,6 +17,8 @@ class DashboardPage extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).value;
     final name = user?.fullName ?? '';
     final firstName = name.split(' ').first;
+    final overview = ref.watch(agricultureOverviewProvider);
+    final farmsCount = overview.value?.farms ?? 0;
 
     return Scaffold(
       backgroundColor: AfColors.page,
@@ -59,24 +62,28 @@ class DashboardPage extends ConsumerWidget {
                         iconColor: AfColors.brandPrimary,
                         iconBackground: AfColors.brandPrimarySoft,
                         label: l10n.kpiFarms,
+                        value: '$farmsCount',
                       ),
                       _kpiCard(
                         icon: Icons.favorite_outline,
                         iconColor: AfColors.accentHealth,
                         iconBackground: AfColors.accentHealthSoft,
                         label: l10n.kpiConsultations,
+                        value: '0',
                       ),
                       _kpiCard(
                         icon: Icons.local_florist_outlined,
                         iconColor: AfColors.accentBotany,
                         iconBackground: AfColors.accentBotanySoft,
                         label: l10n.kpiPlantes,
+                        value: '0',
                       ),
                       _kpiCard(
                         icon: Icons.smart_toy_outlined,
                         iconColor: AfColors.accentAi,
                         iconBackground: AfColors.accentAiSoft,
                         label: l10n.kpiQuestionsAi,
+                        value: '0',
                       ),
                     ],
                   );
@@ -164,6 +171,7 @@ class DashboardPage extends ConsumerWidget {
     required Color iconColor,
     required Color iconBackground,
     required String label,
+    required String value,
   }) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -201,9 +209,9 @@ class DashboardPage extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
-          const Text(
-            '0',
-            style: TextStyle(
+          Text(
+            value,
+            style: const TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
               color: AfColors.textPrimary,

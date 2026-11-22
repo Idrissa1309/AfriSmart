@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/providers/auth_controller.dart';
+import '../../features/agriculture/presentation/agriculture_home_page.dart';
+import '../../features/agriculture/presentation/farm_detail_page.dart';
 import '../../features/auth/presentation/forgot_password_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
@@ -66,8 +68,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.agriculture,
-                builder: (context, state) =>
-                    const ModulePlaceholderPage.agriculture(),
+                builder: (context, state) => const AgricultureHomePage(),
+                routes: [
+                  GoRoute(
+                    path: 'farm/:farmId',
+                    builder: (context, state) => FarmDetailPage(
+                      farmId: state.pathParameters['farmId']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
