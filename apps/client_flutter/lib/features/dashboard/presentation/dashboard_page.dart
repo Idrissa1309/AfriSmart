@@ -55,7 +55,7 @@ class DashboardPage extends ConsumerWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16,
-                    mainAxisExtent: 132,
+                    mainAxisExtent: 160,
                     children: [
                       _kpiCard(
                         icon: Icons.agriculture_outlined,

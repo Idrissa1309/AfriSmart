@@ -29,6 +29,7 @@ mixin _$UserAccount {
   String get locale => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
   List<String> get roles => throw _privateConstructorUsedError;
+  @JsonKey(name: 'created_at')
   DateTime get createdAt => throw _privateConstructorUsedError;
 
   /// Serializes this UserAccount to a JSON map.
@@ -56,7 +57,7 @@ abstract class $UserAccountCopyWith<$Res> {
     String locale,
     String status,
     List<String> roles,
-    DateTime createdAt,
+    @JsonKey(name: 'created_at') DateTime createdAt,
   });
 }
 
@@ -141,7 +142,7 @@ abstract class _$$UserAccountImplCopyWith<$Res>
     String locale,
     String status,
     List<String> roles,
-    DateTime createdAt,
+    @JsonKey(name: 'created_at') DateTime createdAt,
   });
 }
 
@@ -218,7 +219,7 @@ class _$UserAccountImpl implements _UserAccount {
     required this.locale,
     required this.status,
     final List<String> roles = const <String>[],
-    required this.createdAt,
+    @JsonKey(name: 'created_at') required this.createdAt,
   }) : _roles = roles;
 
   factory _$UserAccountImpl.fromJson(Map<String, dynamic> json) =>
@@ -247,6 +248,7 @@ class _$UserAccountImpl implements _UserAccount {
   }
 
   @override
+  @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
   @override
@@ -308,7 +310,7 @@ abstract class _UserAccount implements UserAccount {
     required final String locale,
     required final String status,
     final List<String> roles,
-    required final DateTime createdAt,
+    @JsonKey(name: 'created_at') required final DateTime createdAt,
   }) = _$UserAccountImpl;
 
   factory _UserAccount.fromJson(Map<String, dynamic> json) =
@@ -330,6 +332,7 @@ abstract class _UserAccount implements UserAccount {
   @override
   List<String> get roles;
   @override
+  @JsonKey(name: 'created_at')
   DateTime get createdAt;
 
   /// Create a copy of UserAccount

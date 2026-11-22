@@ -23,13 +23,17 @@ class AfAppLogo extends StatelessWidget {
           child: const Icon(Icons.eco, color: AfColors.brandPrimary, size: 24),
         ),
         const SizedBox(width: 10),
-        Text(
-          'AfriSmart',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: foreground,
-            letterSpacing: -0.5,
+        Flexible(
+          child: Text(
+            'AfriSmart',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: foreground,
+              letterSpacing: -0.5,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
           ),
         ),
       ],

@@ -17,7 +17,7 @@ _$UserAccountImpl _$$UserAccountImplFromJson(Map<String, dynamic> json) =>
       roles:
           (json['roles'] as List<dynamic>?)?.map((e) => e as String).toList() ??
           const <String>[],
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt: DateTime.parse(json['created_at'] as String),
     );
 
 Map<String, dynamic> _$$UserAccountImplToJson(_$UserAccountImpl instance) =>
@@ -29,7 +29,7 @@ Map<String, dynamic> _$$UserAccountImplToJson(_$UserAccountImpl instance) =>
       'locale': instance.locale,
       'status': instance.status,
       'roles': instance.roles,
-      'createdAt': instance.createdAt.toIso8601String(),
+      'created_at': instance.createdAt.toIso8601String(),
     };
 
 _$AuthTokensImpl _$$AuthTokensImplFromJson(Map<String, dynamic> json) =>

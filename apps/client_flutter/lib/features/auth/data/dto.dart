@@ -13,7 +13,7 @@ class UserAccount with _$UserAccount {
     required String locale,
     required String status,
     @Default(<String>[]) List<String> roles,
-    required DateTime createdAt,
+    @JsonKey(name: 'created_at') required DateTime createdAt,
   }) = _UserAccount;
 
   factory UserAccount.fromJson(Map<String, dynamic> json) =>

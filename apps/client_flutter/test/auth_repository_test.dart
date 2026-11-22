@@ -1,0 +1,211 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:afri_smart/core/network/api_exception.dart';
+import 'package:afri_smart/core/storage/token_store.dart';
+import 'package:afri_smart/features/auth/data/auth_api.dart';
+import 'package:afri_smart/features/auth/data/auth_repository.dart';
+
+class _MemTokenStore extends TokenStore {
+  final Map<String, String?> values = {};
+
+  _MemTokenStore() : super();
+
+  @override
+  Future<String?> readAccessToken() async => values['access_token'];
+
+  @override
+  Future<String?> readRefreshToken() async => values['refresh_token'];
+
+  @override
+  Future<void> save({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    values['access_token'] = accessToken;
+    values['refresh_token'] = refreshToken;
+  }
+
+  @override
+  Future<void> clear() async {
+    values['access_token'] = null;
+    values['refresh_token'] = null;
+  }
+}
+
+class _StubAdapter implements HttpClientAdapter {
+  final Map<String, (int, Map<String, dynamic>)> routes;
+  final List<(String, Map<String, dynamic>)> requests = [];
+
+  _StubAdapter(this.routes);
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final body = requestStream == null
+        ? null
+        : await utf8.decoder.bind(requestStream).join();
+    requests.add((
+      '${options.method} ${options.uri.path}',
+      body == null || body.isEmpty ? <String, dynamic>{} : jsonDecode(body),
+    ));
+    final match = routes['${options.method} ${options.uri.path}'];
+    if (match == null) {
+      return ResponseBody.fromString('{"code":"NOT_FOUND"}', 404,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          });
+    }
+    return ResponseBody.fromString(jsonEncode(match.$2), match.$1,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        });
+  }
+}
+
+const _tokensV1 = {
+  'access_token': 'access-v1',
+  'refresh_token': 'refresh-v1',
+  'session_id': 'sess-1',
+};
+
+const _tokensV2 = {
+  'access_token': 'access-v2',
+  'refresh_token': 'refresh-v2',
+  'session_id': 'sess-1',
+};
+
+const _userJson = {
+  'id': 'b17ec96b-2f4e-5c31-9a4d-8f5d1a2b3c4e',
+  'full_name': 'Moussa Diop',
+  'email': 'moussa@example.sn',
+  'phone': null,
+  'locale': 'fr',
+  'status': 'active',
+  'roles': ['user'],
+  'created_at': '2026-01-01T00:00:00Z',
+};
+
+AuthRepository _repository(TokenStore store, _StubAdapter adapter) {
+  final dio = Dio(BaseOptions(baseUrl: 'http://test'))
+    ..httpClientAdapter = adapter;
+  return AuthRepository(AuthApi(dio), store);
+}
+
+void main() {
+  test('login sauvegarde les tokens puis charge le profil', () async {
+    final adapter = _StubAdapter({
+      'POST /auth/login': (200, _tokensV1),
+      'GET /users/me': (200, _userJson),
+    });
+    final store = _MemTokenStore();
+    final repository = _repository(store, adapter);
+
+    final user = await repository.login(
+      identifier: 'moussa@example.sn',
+      password: 'Passw0rd!2026',
+      rememberMe: true,
+    );
+
+    expect(user.fullName, 'Moussa Diop');
+    expect(store.values['access_token'], 'access-v1');
+    expect(store.values['refresh_token'], 'refresh-v1');
+    expect(adapter.requests.any((r) => r.$1 == 'POST /auth/login'), isTrue);
+    expect(
+      adapter.requests.firstWhere((r) => r.$1 == 'POST /auth/login').$2,
+      {
+        'identifier': 'moussa@example.sn',
+        'password': 'Passw0rd!2026',
+        'remember_me': true,
+      },
+    );
+  });
+
+  test('restoreSession restaure la session et applique la rotation des tokens',
+      () async {
+    final adapter = _StubAdapter({
+      'POST /auth/refresh': (200, _tokensV2),
+      'GET /users/me': (200, _userJson),
+    });
+    final store = _MemTokenStore();
+    await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
+    final repository = _repository(store, adapter);
+
+    final user = await repository.restoreSession();
+
+    expect(user?.fullName, 'Moussa Diop');
+    expect(store.values['access_token'], 'access-v2');
+    expect(store.values['refresh_token'], 'refresh-v2');
+  });
+
+  test('restoreSession efface les tokens quand le refresh est refusé',
+      () async {
+    final adapter = _StubAdapter({
+      'POST /auth/refresh': (401, {'code': 'AUTH', 'message': 'invalide'}),
+    });
+    final store = _MemTokenStore();
+    await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
+    final repository = _repository(store, adapter);
+
+    final user = await repository.restoreSession();
+
+    expect(user, isNull);
+    expect(store.values['access_token'], isNull);
+    expect(store.values['refresh_token'], isNull);
+  });
+
+  test('restoreSession sans token stocké ne contacte pas le serveur', () async {
+    final adapter = _StubAdapter({});
+    final repository = _repository(_MemTokenStore(), adapter);
+
+    final user = await repository.restoreSession();
+
+    expect(user, isNull);
+    expect(adapter.requests, isEmpty);
+  });
+
+  test('logout efface les tokens même si le serveur est injoignable',
+      () async {
+    final adapter = _StubAdapter({
+      'POST /auth/logout': (500, {'code': 'SERVER'}),
+    });
+    final store = _MemTokenStore();
+    await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
+    final repository = _repository(store, adapter);
+
+    await repository.logout();
+
+    expect(store.values['access_token'], isNull);
+    expect(store.values['refresh_token'], isNull);
+  });
+
+  test('login en échec lève ApiException et ne sauvegarde rien', () async {
+    final adapter = _StubAdapter({
+      'POST /auth/login': (401, {'code': 'AUTH', 'message': 'Identifiants invalides'}),
+    });
+    final store = _MemTokenStore();
+    final repository = _repository(store, adapter);
+
+    await expectLater(
+      repository.login(
+        identifier: 'moussa@example.sn',
+        password: 'Mauvais!123',
+        rememberMe: false,
+      ),
+      throwsA(isA<ApiException>()
+          .having((e) => e.code, 'code', 'AUTH')
+          .having((e) => e.message, 'message', 'Identifiants invalides')),
+    );
+    expect(store.values['access_token'], isNull);
+    expect(store.values['refresh_token'], isNull);
+  });
+}

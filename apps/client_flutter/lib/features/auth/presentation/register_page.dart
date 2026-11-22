@@ -144,11 +144,14 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  l10n.haveAccountQuestion,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AfColors.textSecondary,
+                Flexible(
+                  child: Text(
+                    l10n.haveAccountQuestion,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AfColors.textSecondary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 TextButton(

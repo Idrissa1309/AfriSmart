@@ -87,14 +87,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  l10n.rememberMe,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AfColors.textPrimary,
+                Flexible(
+                  child: Text(
+                    l10n.rememberMe,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AfColors.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 4),
                 TextButton(
                   onPressed: () => context.go(Routes.forgotPassword),
                   child: Text(l10n.forgotPasswordLink),
@@ -111,11 +114,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  l10n.noAccountQuestion,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AfColors.textSecondary,
+                Flexible(
+                  child: Text(
+                    l10n.noAccountQuestion,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AfColors.textSecondary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 TextButton(
