@@ -49,6 +49,22 @@ class AuthController extends AsyncNotifier<UserAccount?> {
     );
   }
 
+  Future<void> updateProfile({
+    String? fullName,
+    String? email,
+    String? phone,
+    String? locale,
+  }) async {
+    if (state.value == null) return;
+    final updated = await ref.read(authRepositoryProvider).updateProfile(
+          fullName: fullName,
+          email: email,
+          phone: phone,
+          locale: locale,
+        );
+    state = AsyncData(updated);
+  }
+
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);

@@ -1,11 +1,16 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter
-from sqlalchemy import select
+from fastapi import APIRouter, Query
+from sqlalchemy import func, or_, select
 
 from app.core.deps import CurrentUser, SessionDep
-from app.core.errors import forbidden_error, not_found_error, validation_error
+from app.core.errors import (
+    conflict_error,
+    forbidden_error,
+    not_found_error,
+    validation_error,
+)
 from app.models.session import UserSession
 from app.models.user import Role, User, UserPreference
 
@@ -32,14 +37,58 @@ async def get_me(user: CurrentUser) -> UserOut:
 
 @router.patch("/me", response_model=UserOut)
 async def update_me(data: UserUpdateIn, user: CurrentUser, session: SessionDep) -> UserOut:
+    if data.email is not None and data.email != user.email:
+        await _assert_contact_free(session, email=data.email)
+    if data.phone is not None and data.phone != user.phone:
+        await _assert_contact_free(session, phone=data.phone)
     if data.full_name is not None:
         user.full_name = data.full_name.strip()
     if data.locale is not None:
         user.locale = data.locale
+    user.email = data.email if data.email is not None else user.email
+    user.phone = data.phone if data.phone is not None else user.phone
     session.add(user)
     await session.commit()
     await session.refresh(user)
     return UserOut.from_user(user)
+
+
+@router.get("", response_model=list[UserOut])
+async def list_users(
+    caller: CurrentUser,
+    session: SessionDep,
+    q: str | None = Query(default=None, max_length=120),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+) -> list[UserOut]:
+    if "admin" not in caller.role_codes:
+        raise forbidden_error("Rôle insuffisant")
+    stmt = select(User).where(User.deleted_at.is_(None))
+    if q:
+        pattern = f"%{q.strip()}%"
+        stmt = stmt.where(
+            or_(
+                User.full_name.ilike(pattern),
+                User.email.ilike(pattern),
+                User.phone.ilike(pattern),
+            )
+        )
+    stmt = stmt.order_by(User.created_at.desc()).limit(limit).offset(offset)
+    result = await session.execute(stmt)
+    return [UserOut.from_user(u) for u in result.scalars().all()]
+
+
+async def _assert_contact_free(
+    session: SessionDep, email: str | None = None, phone: str | None = None
+) -> None:
+    stmt = select(User.id).where(User.deleted_at.is_(None))
+    if email is not None:
+        stmt = stmt.where(User.email == email)
+    else:
+        stmt = stmt.where(User.phone == phone)
+    taken = (await session.execute(stmt)).scalar_one_or_none()
+    if taken is not None:
+        raise conflict_error("Un compte existe déjà avec cet email ou ce téléphone")
 
 
 @router.patch("/{user_id}/roles", response_model=UserOut)

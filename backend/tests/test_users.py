@@ -1,4 +1,9 @@
+import uuid
+
 import pytest
+from sqlalchemy import select
+
+from app.models.user import Role, User
 
 API = "/api/v1/auth"
 USERS = "/api/v1/users"
@@ -16,6 +21,14 @@ async def setup_user(client, email, password="Passw0rd!2026"):
     tokens = (await client.post(f"{API}/login", json={"identifier": email, "password": password})).json()
     headers = {"Authorization": f"Bearer {tokens['access_token']}"}
     return tokens, headers
+
+
+async def grant_role(db_session, user_id: str, codes: list[str]) -> None:
+    result = await db_session.execute(select(User).where(User.id == uuid.UUID(user_id)))
+    user = result.scalar_one()
+    result = await db_session.execute(select(Role).where(Role.code.in_(codes)))
+    user.roles = result.scalars().all()
+    await db_session.commit()
 
 
 @pytest.mark.asyncio
@@ -92,3 +105,72 @@ async def test_users_cannot_access_admin_only_endpoint_without_role(client):
     me = await client.get(f"{USERS}/me", headers=headers)
     assert me.status_code == 200
     assert me.json()["roles"] == ["user"]
+
+
+@pytest.mark.asyncio
+async def test_update_me_email_phone_and_uniqueness(client):
+    _, headers = await setup_user(client, "contact@example.sn")
+
+    patched = await client.patch(
+        f"{USERS}/me",
+        headers=headers,
+        json={"email": "contact@example.sn", "phone": "+221770102030", "locale": "wo"},
+    )
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["phone"] == "+221770102030"
+    assert patched.json()["locale"] == "wo"
+
+    # Conserver ses propres valeurs ne déclenche pas de faux conflit.
+    again = await client.patch(
+        f"{USERS}/me", headers=headers, json={"phone": "+221770102030"}
+    )
+    assert again.status_code == 200
+
+    other, other_headers = await setup_user(client, "contact2@example.sn")
+    conflict_email = await client.patch(
+        f"{USERS}/me", headers=other_headers, json={"email": "contact@example.sn"}
+    )
+    assert conflict_email.status_code == 409
+    conflict_phone = await client.patch(
+        f"{USERS}/me", headers=other_headers, json={"phone": "+221770102030"}
+    )
+    assert conflict_phone.status_code == 409
+
+    # Le compte conflictuel garde ses identifiants d'origine.
+    me = await client.get(f"{USERS}/me", headers=other_headers)
+    assert me.json()["email"] == "contact2@example.sn"
+    assert me.json()["phone"] is None
+
+
+@pytest.mark.asyncio
+async def test_admin_lists_users_with_search(client, db_session):
+    _, admin_headers = await setup_user(client, "admin-list@example.sn")
+    me = await client.get(f"{USERS}/me", headers=admin_headers)
+    await grant_role(db_session, me.json()["id"], ["admin"])
+
+    forbidden = await client.get(f"{USERS}", headers={"Authorization": "Bearer x"})
+    assert forbidden.status_code == 401
+
+    _, user_headers = await setup_user(client, "member-list@example.sn")
+    forbidden_user = await client.get(f"{USERS}", headers=user_headers)
+    assert forbidden_user.status_code == 403
+
+    await setup_user(client, "moussa-search@example.sn")
+    listed = await client.get(f"{USERS}", headers=admin_headers)
+    assert listed.status_code == 200, listed.text
+    emails = [entry["email"] for entry in listed.json()]
+    assert "admin-list@example.sn" in emails
+    assert "moussa-search@example.sn" in emails
+    assert all("roles" in entry and "status" in entry for entry in listed.json())
+
+    searched = await client.get(
+        f"{USERS}", headers=admin_headers, params={"q": "moussa-search"}
+    )
+    assert searched.status_code == 200
+    assert [entry["email"] for entry in searched.json()] == ["moussa-search@example.sn"]
+
+    empty = await client.get(
+        f"{USERS}", headers=admin_headers, params={"q": "inconnu-au-bataillon"}
+    )
+    assert empty.status_code == 200
+    assert empty.json() == []

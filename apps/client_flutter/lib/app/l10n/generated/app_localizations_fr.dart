@@ -848,4 +848,96 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get irrHypotheses => 'Hypothèses de calcul';
+
+  @override
+  String get profileInfoTitle => 'Informations';
+
+  @override
+  String get fieldEmail => 'Email';
+
+  @override
+  String get fieldPhone => 'Téléphone';
+
+  @override
+  String get profileLanguage => 'Langue préférée';
+
+  @override
+  String get profileSave => 'Enregistrer les modifications';
+
+  @override
+  String get profileSaved => 'Profil mis à jour';
+
+  @override
+  String get adminTitle => 'Administration';
+
+  @override
+  String get adminSubtitle => 'Gérez la plateforme et ses utilisateurs';
+
+  @override
+  String get adminSearchHint => 'Rechercher un utilisateur…';
+
+  @override
+  String get adminEmpty => 'Aucun utilisateur trouvé';
+
+  @override
+  String get adminSuspended => 'Suspendu';
+
+  @override
+  String get adminRoleUser => 'Utilisateur';
+
+  @override
+  String get adminRoleContributor => 'Contributeur';
+
+  @override
+  String get adminRoleExpert => 'Expert / réviseur';
+
+  @override
+  String get adminRoleAdmin => 'Administrateur';
+
+  @override
+  String adminRolesTitle(Object name) {
+    return 'Rôles de $name';
+  }
+
+  @override
+  String get adminSaveRoles => 'Enregistrer les rôles';
+
+  @override
+  String get dashboardToday => 'Aujourd\'hui';
+
+  @override
+  String get activityAiQuestion => 'Question IA posée';
+
+  @override
+  String get activityHealthNote => 'Note santé';
+
+  @override
+  String get activityFarmAdded => 'Exploitation ajoutée';
+
+  @override
+  String get timeNow => 'à l\'instant';
+
+  @override
+  String timeMinutesAgo(int n) {
+    return 'il y a $n min';
+  }
+
+  @override
+  String timeHoursAgo(int n) {
+    return 'il y a $n h';
+  }
+
+  @override
+  String timeDaysAgo(int n) {
+    return 'il y a $n j';
+  }
+
+  @override
+  String get settingsSaved => 'Préférences enregistrées';
+
+  @override
+  String get settingsUnitsMetric => 'Métrique';
+
+  @override
+  String get settingsUnitsImperial => 'Impérial';
 }

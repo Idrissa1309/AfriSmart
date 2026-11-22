@@ -81,6 +81,25 @@ class AuthRepository {
     await _store.clear();
   }
 
+  Future<UserAccount> updateProfile({
+    String? fullName,
+    String? email,
+    String? phone,
+    String? locale,
+  }) async {
+    try {
+      final data = await _api.updateMe(
+        fullName: fullName,
+        email: email,
+        phone: phone,
+        locale: locale,
+      );
+      return UserAccount.fromJson(data);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<({String message, String? devToken})> forgotPassword(String identifier) async {
     try {
       final data = await _api.forgotPassword(identifier);

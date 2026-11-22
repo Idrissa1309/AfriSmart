@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 
 class UserOut(BaseModel):
@@ -31,6 +31,8 @@ class UserOut(BaseModel):
 class UserUpdateIn(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
     locale: str | None = Field(default=None, min_length=2, max_length=10)
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=20)
 
 
 class RolesUpdateIn(BaseModel):

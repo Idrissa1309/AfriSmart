@@ -1695,6 +1695,174 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Hypothèses de calcul'**
   String get irrHypotheses;
+
+  /// No description provided for @profileInfoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get profileInfoTitle;
+
+  /// No description provided for @fieldEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Email'**
+  String get fieldEmail;
+
+  /// No description provided for @fieldPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get fieldPhone;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue préférée'**
+  String get profileLanguage;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer les modifications'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil mis à jour'**
+  String get profileSaved;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administration'**
+  String get adminTitle;
+
+  /// No description provided for @adminSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérez la plateforme et ses utilisateurs'**
+  String get adminSubtitle;
+
+  /// No description provided for @adminSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un utilisateur…'**
+  String get adminSearchHint;
+
+  /// No description provided for @adminEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun utilisateur trouvé'**
+  String get adminEmpty;
+
+  /// No description provided for @adminSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendu'**
+  String get adminSuspended;
+
+  /// No description provided for @adminRoleUser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateur'**
+  String get adminRoleUser;
+
+  /// No description provided for @adminRoleContributor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contributeur'**
+  String get adminRoleContributor;
+
+  /// No description provided for @adminRoleExpert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expert / réviseur'**
+  String get adminRoleExpert;
+
+  /// No description provided for @adminRoleAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administrateur'**
+  String get adminRoleAdmin;
+
+  /// No description provided for @adminRolesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôles de {name}'**
+  String adminRolesTitle(Object name);
+
+  /// No description provided for @adminSaveRoles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer les rôles'**
+  String get adminSaveRoles;
+
+  /// No description provided for @dashboardToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get dashboardToday;
+
+  /// No description provided for @activityAiQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question IA posée'**
+  String get activityAiQuestion;
+
+  /// No description provided for @activityHealthNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note santé'**
+  String get activityHealthNote;
+
+  /// No description provided for @activityFarmAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exploitation ajoutée'**
+  String get activityFarmAdded;
+
+  /// No description provided for @timeNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'à l\'instant'**
+  String get timeNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {n} min'**
+  String timeMinutesAgo(int n);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {n} h'**
+  String timeHoursAgo(int n);
+
+  /// No description provided for @timeDaysAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {n} j'**
+  String timeDaysAgo(int n);
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préférences enregistrées'**
+  String get settingsSaved;
+
+  /// No description provided for @settingsUnitsMetric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Métrique'**
+  String get settingsUnitsMetric;
+
+  /// No description provided for @settingsUnitsImperial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impérial'**
+  String get settingsUnitsImperial;
 }
 
 class _AppLocalizationsDelegate

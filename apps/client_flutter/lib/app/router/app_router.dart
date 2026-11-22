@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/providers/auth_controller.dart';
+import '../../features/admin/presentation/admin_page.dart';
 import '../../features/agriculture/presentation/agriculture_home_page.dart';
 import '../../features/agriculture/presentation/farm_detail_page.dart';
 import '../../features/agriculture/presentation/irrigation_page.dart';
@@ -145,6 +146,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.settings,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: Routes.administration,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AdminPage(),
       ),
     ],
   );

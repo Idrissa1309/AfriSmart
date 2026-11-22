@@ -61,6 +61,7 @@ class _DesktopShell extends ConsumerWidget {
     final name = user?.fullName ?? '';
     final firstName = name.split(' ').first;
     final destinations = _ShellNav.destinations(l10n);
+    final isAdmin = (user?.roles ?? const []).contains('admin');
 
     return Scaffold(
       body: Row(
@@ -85,6 +86,15 @@ class _DesktopShell extends ConsumerWidget {
                       initialLocation: index == navigationShell.currentIndex,
                     ),
                   ),
+                if (isAdmin) ...[
+                  const Divider(color: Colors.white24, indent: 20, endIndent: 20),
+                  _SideNavItem(
+                    icon: Icons.admin_panel_settings_outlined,
+                    label: l10n.adminTitle,
+                    active: false,
+                    onTap: () => context.push(Routes.administration),
+                  ),
+                ],
                 const Divider(color: Colors.white24, indent: 20, endIndent: 20),
                 _SideNavItem(
                   icon: Icons.person_outline,

@@ -50,6 +50,21 @@ class AuthApi {
     return (response.data as Map).cast<String, dynamic>();
   }
 
+  Future<Map<String, dynamic>> updateMe({
+    String? fullName,
+    String? email,
+    String? phone,
+    String? locale,
+  }) async {
+    final response = await _dio.patch('/users/me', data: {
+      'full_name': ?fullName,
+      'email': ?email,
+      'phone': ?phone,
+      'locale': ?locale,
+    });
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
   Future<Map<String, dynamic>> forgotPassword(String identifier) async {
     final response =
         await _dio.post('/auth/password/forgot', data: {'identifier': identifier});
