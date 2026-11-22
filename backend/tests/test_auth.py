@@ -1,0 +1,157 @@
+import pytest
+
+API = "/api/v1/auth"
+
+
+async def register_user(client, email="moussa@example.sn", password="Passw0rd!2026", **overrides):
+    payload = {
+        "full_name": "Moussa Diop",
+        "email": email,
+        "password": password,
+        "accept_terms": True,
+    }
+    payload.update(overrides)
+    response = await client.post(f"{API}/register", json=payload)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def login(client, identifier="moussa@example.sn", password="Passw0rd!2026", **extra):
+    body = {"identifier": identifier, "password": password}
+    body.update(extra)
+    return await client.post(f"{API}/login", json=body)
+
+
+def auth_header(tokens: dict) -> dict:
+    return {"Authorization": f"Bearer {tokens['access_token']}"}
+
+
+@pytest.mark.asyncio
+async def test_register_login_me_refresh_logout(client):
+    user = await register_user(client)
+    assert user["full_name"] == "Moussa Diop"
+    assert user["roles"] == ["user"]
+    assert user["email"] == "moussa@example.sn"
+
+    login_resp = await login(client)
+    assert login_resp.status_code == 200, login_resp.text
+    tokens = login_resp.json()
+    assert tokens["access_token"] and tokens["refresh_token"]
+
+    me = await client.get("/api/v1/users/me", headers=auth_header(tokens))
+    assert me.status_code == 200
+    assert me.json()["id"] == user["id"]
+
+    refresh_resp = await client.post(f"{API}/refresh", json={"refresh_token": tokens["refresh_token"]})
+    assert refresh_resp.status_code == 200
+    new_tokens = refresh_resp.json()
+    assert new_tokens["refresh_token"] != tokens["refresh_token"]
+
+    # Ancien refresh révoqué par rotation
+    old_refresh = await client.post(f"{API}/refresh", json={"refresh_token": tokens["refresh_token"]})
+    assert old_refresh.status_code == 401
+
+    logout_resp = await client.post(f"{API}/logout", json={"refresh_token": new_tokens["refresh_token"]})
+    assert logout_resp.status_code == 204
+    after_logout = await client.post(f"{API}/refresh", json={"refresh_token": new_tokens["refresh_token"]})
+    assert after_logout.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_register_requires_email_or_phone(client):
+    resp = await client.post(
+        f"{API}/register",
+        json={"full_name": "Sans Contact", "password": "Passw0rd!2026", "accept_terms": True},
+    )
+    assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_register_requires_terms_acceptance(client):
+    resp = await client.post(
+        f"{API}/register",
+        json={
+            "full_name": "Sans Consentement",
+            "email": "consent@example.sn",
+            "password": "Passw0rd!2026",
+            "accept_terms": False,
+        },
+    )
+    assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_duplicate_email_conflict(client):
+    await register_user(client, email="double@example.sn")
+    resp = await client.post(
+        f"{API}/register",
+        json={
+            "full_name": "Double Compte",
+            "email": "double@example.sn",
+            "password": "Passw0rd!2026",
+            "accept_terms": True,
+        },
+    )
+    assert resp.status_code == 409
+    body = resp.json()
+    assert body["code"] == "CONFLICT"
+    assert body["request_id"]
+
+
+@pytest.mark.asyncio
+async def test_login_wrong_password_and_missing_user(client):
+    await register_user(client, email="errone@example.sn")
+    bad_password = await login(client, password="Mauvais!123")
+    assert bad_password.status_code == 401
+    assert bad_password.json()["code"] == "AUTH"
+
+    unknown = await login(client, identifier="inconnu@example.sn")
+    assert unknown.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_login_with_phone_identifier(client):
+    await register_user(
+        client,
+        email=None,
+        phone="+221771234567",
+        password="Passw0rd!2026",
+    )
+    resp = await client.post(
+        f"{API}/login",
+        json={"identifier": "+221 77 123 45 67", "password": "Passw0rd!2026"},
+    )
+    assert resp.status_code == 200, resp.text
+
+
+@pytest.mark.asyncio
+async def test_forgot_and_reset_password(client):
+    await register_user(client, email="reset@example.sn")
+    tokens = (await login(client, identifier="reset@example.sn")).json()
+
+    forgot = await client.post(f"{API}/password/forgot", json={"identifier": "reset@example.sn"})
+    assert forgot.status_code == 200
+    dev_token = forgot.json()["dev_token"]
+    assert dev_token
+
+    reset = await client.post(
+        f"{API}/password/reset",
+        json={"token": dev_token, "new_password": "Nouveau!2026"},
+    )
+    assert reset.status_code == 204
+
+    # Les sessions actives sont révoquées après reset
+    old_refresh = await client.post(f"{API}/refresh", json={"refresh_token": tokens["refresh_token"]})
+    assert old_refresh.status_code == 401
+
+    old_login = await login(client, identifier="reset@example.sn", password="Passw0rd!2026")
+    assert old_login.status_code == 401
+    new_login = await login(client, identifier="reset@example.sn", password="Nouveau!2026")
+    assert new_login.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_me_requires_auth(client):
+    resp = await client.get("/api/v1/users/me")
+    assert resp.status_code == 401
+    assert resp.json()["code"] == "AUTH"

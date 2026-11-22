@@ -1,0 +1,68 @@
+import 'package:dio/dio.dart';
+
+class AuthApi {
+  final Dio _dio;
+
+  AuthApi(this._dio);
+
+  Future<Map<String, dynamic>> register({
+    required String fullName,
+    String? email,
+    String? phone,
+    required String password,
+    required bool acceptTerms,
+  }) async {
+    final response = await _dio.post('/auth/register', data: {
+      'full_name': fullName,
+      'email': ?email,
+      'phone': ?phone,
+      'password': password,
+      'accept_terms': acceptTerms,
+    });
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> login({
+    required String identifier,
+    required String password,
+    required bool rememberMe,
+  }) async {
+    final response = await _dio.post('/auth/login', data: {
+      'identifier': identifier,
+      'password': password,
+      'remember_me': rememberMe,
+    });
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> refresh(String refreshToken) async {
+    final response = await _dio
+        .post('/auth/refresh', data: {'refresh_token': refreshToken});
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<void> logout(String refreshToken) async {
+    await _dio.post('/auth/logout', data: {'refresh_token': refreshToken});
+  }
+
+  Future<Map<String, dynamic>> me() async {
+    final response = await _dio.get('/users/me');
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> forgotPassword(String identifier) async {
+    final response =
+        await _dio.post('/auth/password/forgot', data: {'identifier': identifier});
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    await _dio.post('/auth/password/reset', data: {
+      'token': token,
+      'new_password': newPassword,
+    });
+  }
+}

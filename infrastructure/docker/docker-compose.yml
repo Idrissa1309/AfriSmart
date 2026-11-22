@@ -1,0 +1,44 @@
+name: afri-smart
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: afri_smart_db
+    environment:
+      POSTGRES_USER: afri_smart
+      POSTGRES_PASSWORD: afri_smart
+      POSTGRES_DB: afri_smart
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afri_smart -d afri_smart"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    container_name: afri_smart_redis
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    container_name: afri_smart_api
+    environment:
+      AFRISMART_DATABASE_URL: postgresql+asyncpg://afri_smart:afri_smart@db:5432/afri_smart
+      AFRISMART_JWT_SECRET: change-me-in-prod
+      AFRISMART_CORS_ORIGINS: '["http://localhost:8080","http://localhost:3000"]'
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  pgdata:
