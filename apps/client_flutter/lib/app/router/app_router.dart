@@ -8,6 +8,8 @@ import '../../features/agriculture/presentation/farm_detail_page.dart';
 import '../../features/auth/presentation/forgot_password_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
+import '../../features/botany/presentation/botanical_home_page.dart';
+import '../../features/botany/presentation/plant_detail_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/health/presentation/disease_detail_page.dart';
 import '../../features/health/presentation/health_home_page.dart';
@@ -102,8 +104,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.botanique,
-                builder: (context, state) =>
-                    const ModulePlaceholderPage.botanique(),
+                builder: (context, state) => const BotanyHomePage(),
+                routes: [
+                  GoRoute(
+                    path: 'plante/:slug',
+                    builder: (context, state) => PlantDetailPage(
+                      slug: state.pathParameters['slug']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

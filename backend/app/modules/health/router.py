@@ -13,6 +13,13 @@ from app.models.health import (
     HealthSource,
 )
 from app.models.user import User
+from app.core.editorial import (
+    TransitionIn,
+    apply_transition,
+    check_transition,
+    slugify,
+    validate_source_ids,
+)
 from .schemas import (
     CategoriesOut,
     EmergencyContactIn,
@@ -24,12 +31,7 @@ from .schemas import (
     HealthDiseaseUpdateIn,
     HealthSourceIn,
     HealthSourceOut,
-    TransitionIn,
-    apply_transition,
-    check_transition,
-    slugify,
     validate_category,
-    validate_source_ids,
     validate_source_kind,
 )
 

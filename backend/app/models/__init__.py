@@ -9,6 +9,12 @@ from app.models.agriculture import (
     Revenue,
 )
 from app.models.audit import AuditLog
+from app.models.botanical import (
+    BENEFIT_LEVELS,
+    PLANT_CATEGORIES,
+    PREPARATION_KINDS,
+    BotanicalPlant,
+)
 from app.models.health import (
     CLINICAL_CATEGORIES,
     CLINICAL_CATEGORY_LABELS,
@@ -32,6 +38,7 @@ from app.models.user import (
 __all__ = [
     "Activity",
     "AuditLog",
+    "BENEFIT_LEVELS",
     "CLINICAL_CATEGORIES",
     "CLINICAL_CATEGORY_LABELS",
     "Campaign",
@@ -46,7 +53,9 @@ __all__ = [
     "Parcel",
     "PasswordResetToken",
     "Permission",
+    "PLANT_CATEGORIES",
     "Planting",
+    "PREPARATION_KINDS",
     "Revenue",
     "Role",
     "RolePermission",

@@ -559,4 +559,112 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthNoEmergency => 'Aucun contact d\'urgence configuré.';
+
+  @override
+  String get botSubtitle => 'Explorez nos plantes vérifiées et leurs usages';
+
+  @override
+  String get botSearchHint => 'Rechercher parmi nos plantes…';
+
+  @override
+  String get botAllCategories => 'Toutes';
+
+  @override
+  String get botAllRegions => 'Toutes régions';
+
+  @override
+  String get botEmpty => 'Aucune plante disponible pour le moment.';
+
+  @override
+  String get botRetry => 'Réessayer';
+
+  @override
+  String botFamily(String family) {
+    return 'Famille : $family';
+  }
+
+  @override
+  String botHabitat(String habitat) {
+    return 'Habitat : $habitat';
+  }
+
+  @override
+  String get botWolofLabel => 'Wolof';
+
+  @override
+  String get botPulaarLabel => 'Pulaar';
+
+  @override
+  String get botBenefits => 'Bénéfices';
+
+  @override
+  String get botLevelAlimentaire => 'Alimentaire';
+
+  @override
+  String get botLevelTraditionnelle => 'Traditionnelle';
+
+  @override
+  String get botLevelEtudes => 'Études scientifiques';
+
+  @override
+  String get botLevelClinique => 'Preuve clinique';
+
+  @override
+  String get botTraditionalUsages => 'Usages traditionnels';
+
+  @override
+  String get botTraditionalNotice =>
+      'Les usages traditionnels ne préjugent pas d\'une efficacité médicale.';
+
+  @override
+  String get botPrecautions => 'Précautions';
+
+  @override
+  String get botPrecautionsNotice =>
+      'À lire avant toute préparation ou consommation.';
+
+  @override
+  String get botSafetyNotEstablished => 'Sécurité non établie';
+
+  @override
+  String get botSafetyNotice =>
+      'La sécurité d\'emploi de cette plante n\'est pas établie. Restez prudent.';
+
+  @override
+  String get botNoConsumptionValidation =>
+      'AfriSmart ne valide aucune consommation thérapeutique : demandez l\'avis d\'un professionnel de santé.';
+
+  @override
+  String get botPreparations => 'Préparations alimentaires';
+
+  @override
+  String get botPreparationsNotice =>
+      'Ces préparations sont alimentaires, jamais un traitement.';
+
+  @override
+  String get botIngredients => 'Ingrédients';
+
+  @override
+  String get botSteps => 'Étapes';
+
+  @override
+  String get botSources => 'Sources';
+
+  @override
+  String get botCatAlimentaire => 'Alimentaire';
+
+  @override
+  String get botCatMedicinale => 'Médicinale';
+
+  @override
+  String get botCatAromatique => 'Aromatique';
+
+  @override
+  String get botCatCondimentaire => 'Condimentaire';
+
+  @override
+  String get botCatOrnementale => 'Ornementale';
+
+  @override
+  String get botCatAutre => 'Autre';
 }

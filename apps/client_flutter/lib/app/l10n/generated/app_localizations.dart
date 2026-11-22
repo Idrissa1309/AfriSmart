@@ -1155,6 +1155,204 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun contact d\'urgence configuré.'**
   String get healthNoEmergency;
+
+  /// No description provided for @botSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorez nos plantes vérifiées et leurs usages'**
+  String get botSubtitle;
+
+  /// No description provided for @botSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher parmi nos plantes…'**
+  String get botSearchHint;
+
+  /// No description provided for @botAllCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get botAllCategories;
+
+  /// No description provided for @botAllRegions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes régions'**
+  String get botAllRegions;
+
+  /// No description provided for @botEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune plante disponible pour le moment.'**
+  String get botEmpty;
+
+  /// No description provided for @botRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get botRetry;
+
+  /// No description provided for @botFamily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Famille : {family}'**
+  String botFamily(String family);
+
+  /// No description provided for @botHabitat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Habitat : {habitat}'**
+  String botHabitat(String habitat);
+
+  /// No description provided for @botWolofLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Wolof'**
+  String get botWolofLabel;
+
+  /// No description provided for @botPulaarLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pulaar'**
+  String get botPulaarLabel;
+
+  /// No description provided for @botBenefits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéfices'**
+  String get botBenefits;
+
+  /// No description provided for @botLevelAlimentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimentaire'**
+  String get botLevelAlimentaire;
+
+  /// No description provided for @botLevelTraditionnelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traditionnelle'**
+  String get botLevelTraditionnelle;
+
+  /// No description provided for @botLevelEtudes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Études scientifiques'**
+  String get botLevelEtudes;
+
+  /// No description provided for @botLevelClinique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Preuve clinique'**
+  String get botLevelClinique;
+
+  /// No description provided for @botTraditionalUsages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usages traditionnels'**
+  String get botTraditionalUsages;
+
+  /// No description provided for @botTraditionalNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les usages traditionnels ne préjugent pas d\'une efficacité médicale.'**
+  String get botTraditionalNotice;
+
+  /// No description provided for @botPrecautions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précautions'**
+  String get botPrecautions;
+
+  /// No description provided for @botPrecautionsNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'À lire avant toute préparation ou consommation.'**
+  String get botPrecautionsNotice;
+
+  /// No description provided for @botSafetyNotEstablished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité non établie'**
+  String get botSafetyNotEstablished;
+
+  /// No description provided for @botSafetyNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'La sécurité d\'emploi de cette plante n\'est pas établie. Restez prudent.'**
+  String get botSafetyNotice;
+
+  /// No description provided for @botNoConsumptionValidation.
+  ///
+  /// In fr, this message translates to:
+  /// **'AfriSmart ne valide aucune consommation thérapeutique : demandez l\'avis d\'un professionnel de santé.'**
+  String get botNoConsumptionValidation;
+
+  /// No description provided for @botPreparations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparations alimentaires'**
+  String get botPreparations;
+
+  /// No description provided for @botPreparationsNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces préparations sont alimentaires, jamais un traitement.'**
+  String get botPreparationsNotice;
+
+  /// No description provided for @botIngredients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ingrédients'**
+  String get botIngredients;
+
+  /// No description provided for @botSteps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étapes'**
+  String get botSteps;
+
+  /// No description provided for @botSources.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sources'**
+  String get botSources;
+
+  /// No description provided for @botCatAlimentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimentaire'**
+  String get botCatAlimentaire;
+
+  /// No description provided for @botCatMedicinale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médicinale'**
+  String get botCatMedicinale;
+
+  /// No description provided for @botCatAromatique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aromatique'**
+  String get botCatAromatique;
+
+  /// No description provided for @botCatCondimentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Condimentaire'**
+  String get botCatCondimentaire;
+
+  /// No description provided for @botCatOrnementale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ornementale'**
+  String get botCatOrnementale;
+
+  /// No description provided for @botCatAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get botCatAutre;
 }
 
 class _AppLocalizationsDelegate

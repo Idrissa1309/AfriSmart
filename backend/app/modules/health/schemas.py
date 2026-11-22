@@ -1,10 +1,7 @@
-import re
-import unicodedata
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 
 from app.core.errors import validation_error
 from app.models.health import (
@@ -211,81 +208,3 @@ def validate_category(category: str) -> None:
 def validate_source_kind(kind: str) -> None:
     if kind not in SOURCE_KINDS:
         raise validation_error("Type de source inconnu", "kind")
-
-
-def slugify(text: str) -> str:
-    normalized = unicodedata.normalize("NFD", text.lower())
-    without_accents = "".join(c for c in normalized if not unicodedata.combining(c))
-    slug = re.sub(r"[^a-z0-9]+", "-", without_accents).strip("-")
-    return slug or "fiche"
-
-
-async def validate_source_ids(session, source_ids: list[str]) -> None:
-    unique = {sid for sid in source_ids}
-    parsed: list[uuid.UUID] = []
-    for sid in unique:
-        try:
-            parsed.append(uuid.UUID(sid))
-        except ValueError:
-            raise validation_error(f"Identifiant de source invalide : {sid}")
-    if not parsed:
-        return
-    result = await session.execute(
-        select(HealthSource).where(HealthSource.id.in_(parsed))
-    )
-    found = {str(row.id) for row in result.scalars()}
-    missing = unique - found
-    if missing:
-        raise validation_error("Source inconnue du registre", "source_ids")
-
-
-def _now() -> datetime:
-    return datetime.now(timezone.utc)
-
-
-async def check_transition(disease: HealthDisease, action: str) -> str:
-    """Vérifie la transition demandée (hors rôles) et renvoie le statut cible."""
-    allowed_from: dict[str, set[str]] = {
-        "submit": {"brouillon"},
-        "validate": {"en_revision"},
-        "publish": {"valide", "suspendu"},
-        "suspend": {"publie"},
-        "archive": {"brouillon", "en_revision", "valide", "publie", "suspendu"},
-    }
-    if action not in allowed_from:
-        raise validation_error("Action de workflow inconnue", "action")
-    if disease.status not in allowed_from[action]:
-        raise validation_error(
-            f"Transition « {action} » impossible depuis le statut « {disease.status} »"
-        )
-    if action == "publish":
-        if not (disease.source_ids or []):
-            raise validation_error(
-                "Aucune fiche ne peut être publiée sans source", "source_ids"
-            )
-        if disease.reviewed_at is None:
-            raise validation_error(
-                "Aucune fiche ne peut être publiée sans révision validée", "reviewed_at"
-            )
-        if disease.next_revision_date is None:
-            raise validation_error(
-                "Une date de prochaine révision est requise avant publication",
-                "next_revision_date",
-            )
-    target = {
-        "submit": "en_revision",
-        "validate": "valide",
-        "publish": "publie",
-        "suspend": "suspendu",
-        "archive": "archive",
-    }
-    return target[action]
-
-
-def apply_transition(disease: HealthDisease, action: str, target: str, user) -> None:
-    disease.status = target
-    if action == "validate":
-        disease.reviewed_at = _now()
-        disease.reviewed_by = user.id
-    if action == "publish":
-        disease.published_at = _now()
