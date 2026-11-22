@@ -1023,6 +1023,138 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autre'**
   String get catAutre;
+
+  /// No description provided for @healthSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comprendre, prévenir et agir pour votre santé'**
+  String get healthSubtitle;
+
+  /// No description provided for @healthSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une maladie…'**
+  String get healthSearchHint;
+
+  /// No description provided for @healthAllCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get healthAllCategories;
+
+  /// No description provided for @healthEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune fiche disponible pour le moment.'**
+  String get healthEmpty;
+
+  /// No description provided for @healthRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get healthRetry;
+
+  /// No description provided for @healthEmergency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacts d\'urgence'**
+  String get healthEmergency;
+
+  /// No description provided for @healthWarningSigns.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signes d\'alerte — consultez un professionnel de santé'**
+  String get healthWarningSigns;
+
+  /// No description provided for @healthSymptoms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Symptômes'**
+  String get healthSymptoms;
+
+  /// No description provided for @healthPrevention.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévention'**
+  String get healthPrevention;
+
+  /// No description provided for @healthNutrition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nutrition'**
+  String get healthNutrition;
+
+  /// No description provided for @healthSources.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sources'**
+  String get healthSources;
+
+  /// No description provided for @healthLastReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révisé le {date}'**
+  String healthLastReview(String date);
+
+  /// No description provided for @healthNextReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine révision : {date}'**
+  String healthNextReview(String date);
+
+  /// No description provided for @healthPublishedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publié le {date}'**
+  String healthPublishedOn(String date);
+
+  /// No description provided for @healthCatRespiratoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Respiratoire'**
+  String get healthCatRespiratoire;
+
+  /// No description provided for @healthCatCardiovasculaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cardiovasculaire'**
+  String get healthCatCardiovasculaire;
+
+  /// No description provided for @healthCatMetabolique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Métabolique'**
+  String get healthCatMetabolique;
+
+  /// No description provided for @healthCatDigestive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Digestive'**
+  String get healthCatDigestive;
+
+  /// No description provided for @healthCatInfectieuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Infectieuse'**
+  String get healthCatInfectieuse;
+
+  /// No description provided for @healthCatDermatologique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dermatologique'**
+  String get healthCatDermatologique;
+
+  /// No description provided for @healthCatChronique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chronique'**
+  String get healthCatChronique;
+
+  /// No description provided for @healthNoEmergency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun contact d\'urgence configuré.'**
+  String get healthNoEmergency;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ class AfTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final bool enabled;
   final String? initialValue;
 
@@ -26,6 +27,7 @@ class AfTextField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.onSubmitted,
+    this.onChanged,
     this.enabled = true,
     this.initialValue,
   });
@@ -60,6 +62,7 @@ class _AfTextFieldState extends State<AfTextField> {
           textInputAction: widget.textInputAction,
           enabled: widget.enabled,
           onFieldSubmitted: widget.onSubmitted,
+          onChanged: widget.onChanged,
           decoration: InputDecoration(
             hintText: widget.hint,
             prefixIcon: widget.prefixIcon != null

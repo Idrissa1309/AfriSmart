@@ -9,6 +9,8 @@ import '../../features/auth/presentation/forgot_password_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
+import '../../features/health/presentation/disease_detail_page.dart';
+import '../../features/health/presentation/health_home_page.dart';
 import '../../features/landing/presentation/landing_page.dart';
 import '../../features/modules/presentation/module_placeholder_page.dart';
 import '../../features/settings/presentation/profile_page.dart';
@@ -84,7 +86,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.sante,
-                builder: (context, state) => const ModulePlaceholderPage.sante(),
+                builder: (context, state) => const HealthHomePage(),
+                routes: [
+                  GoRoute(
+                    path: 'maladie/:slug',
+                    builder: (context, state) => DiseaseDetailPage(
+                      slug: state.pathParameters['slug']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

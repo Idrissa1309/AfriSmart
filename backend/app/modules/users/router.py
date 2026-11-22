@@ -1,16 +1,18 @@
 from datetime import datetime, timezone
+from uuid import UUID
 
 from fastapi import APIRouter
 from sqlalchemy import select
 
 from app.core.deps import CurrentUser, SessionDep
-from app.core.errors import not_found_error
+from app.core.errors import forbidden_error, not_found_error, validation_error
 from app.models.session import UserSession
-from app.models.user import User, UserPreference
+from app.models.user import Role, User, UserPreference
 
 from .schemas import (
     PreferencesOut,
     PreferencesUpdateIn,
+    RolesUpdateIn,
     SessionOut,
     UserOut,
     UserUpdateIn,
@@ -38,6 +40,38 @@ async def update_me(data: UserUpdateIn, user: CurrentUser, session: SessionDep) 
     await session.commit()
     await session.refresh(user)
     return UserOut.from_user(user)
+
+
+@router.patch("/{user_id}/roles", response_model=UserOut)
+async def set_roles(
+    user_id: str, data: RolesUpdateIn, caller: CurrentUser, session: SessionDep
+) -> UserOut:
+    if "admin" not in caller.role_codes:
+        raise forbidden_error("Rôle insuffisant")
+    result = await session.execute(
+        select(User).where(User.id == _parse_user_id(user_id), User.deleted_at.is_(None))
+    )
+    target = result.scalar_one_or_none()
+    if target is None:
+        raise not_found_error("Utilisateur introuvable")
+    if target.id == caller.id and "admin" not in data.roles:
+        raise validation_error("Impossible de retirer votre propre rôle administrateur")
+    result = await session.execute(select(Role).where(Role.code.in_(data.roles)))
+    roles = result.scalars().all()
+    if len(roles) != len(set(data.roles)):
+        raise validation_error("Rôle inconnu", "roles")
+    target.roles = roles
+    session.add(target)
+    await session.commit()
+    await session.refresh(target)
+    return UserOut.from_user(target)
+
+
+def _parse_user_id(value: str) -> UUID:
+    try:
+        return UUID(value)
+    except ValueError:
+        raise not_found_error("Utilisateur introuvable")
 
 
 @router.get("/me/preferences", response_model=PreferencesOut)

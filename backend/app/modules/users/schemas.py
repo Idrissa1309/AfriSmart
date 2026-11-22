@@ -33,6 +33,10 @@ class UserUpdateIn(BaseModel):
     locale: str | None = Field(default=None, min_length=2, max_length=10)
 
 
+class RolesUpdateIn(BaseModel):
+    roles: list[str] = Field(min_length=1)
+
+
 class PreferencesOut(BaseModel):
     language: str
     currency: str

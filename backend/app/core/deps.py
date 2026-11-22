@@ -49,3 +49,12 @@ def require_role(code: str):
         return user
 
     return checker
+
+
+def require_any_role(*codes: str):
+    async def checker(user: CurrentUser) -> User:
+        if not any(code in user.role_codes for code in codes):
+            raise forbidden_error("Rôle insuffisant")
+        return user
+
+    return checker

@@ -486,4 +486,77 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get catAutre => 'Autre';
+
+  @override
+  String get healthSubtitle => 'Comprendre, prévenir et agir pour votre santé';
+
+  @override
+  String get healthSearchHint => 'Rechercher une maladie…';
+
+  @override
+  String get healthAllCategories => 'Tous';
+
+  @override
+  String get healthEmpty => 'Aucune fiche disponible pour le moment.';
+
+  @override
+  String get healthRetry => 'Réessayer';
+
+  @override
+  String get healthEmergency => 'Contacts d\'urgence';
+
+  @override
+  String get healthWarningSigns =>
+      'Signes d\'alerte — consultez un professionnel de santé';
+
+  @override
+  String get healthSymptoms => 'Symptômes';
+
+  @override
+  String get healthPrevention => 'Prévention';
+
+  @override
+  String get healthNutrition => 'Nutrition';
+
+  @override
+  String get healthSources => 'Sources';
+
+  @override
+  String healthLastReview(String date) {
+    return 'Révisé le $date';
+  }
+
+  @override
+  String healthNextReview(String date) {
+    return 'Prochaine révision : $date';
+  }
+
+  @override
+  String healthPublishedOn(String date) {
+    return 'Publié le $date';
+  }
+
+  @override
+  String get healthCatRespiratoire => 'Respiratoire';
+
+  @override
+  String get healthCatCardiovasculaire => 'Cardiovasculaire';
+
+  @override
+  String get healthCatMetabolique => 'Métabolique';
+
+  @override
+  String get healthCatDigestive => 'Digestive';
+
+  @override
+  String get healthCatInfectieuse => 'Infectieuse';
+
+  @override
+  String get healthCatDermatologique => 'Dermatologique';
+
+  @override
+  String get healthCatChronique => 'Chronique';
+
+  @override
+  String get healthNoEmergency => 'Aucun contact d\'urgence configuré.';
 }

@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.core.errors import AppError, app_error_handler, generic_error_handler
 from app.modules.agriculture.router import router as agriculture_router
 from app.modules.auth.router import router as auth_router
+from app.modules.health.router import router as health_router
 from app.modules.users.router import router as users_router
 
 app = FastAPI(
@@ -47,6 +48,7 @@ app.add_exception_handler(Exception, generic_error_handler)
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(users_router, prefix="/api/v1")
 app.include_router(agriculture_router, prefix="/api/v1")
+app.include_router(health_router, prefix="/api/v1")
 
 
 @app.get("/health")
