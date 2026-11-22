@@ -101,3 +101,59 @@ Map<String, dynamic> _$$EmergencyContactImplToJson(
   'description': instance.description,
   'sort_order': instance.sortOrder,
 };
+
+_$HealthPreferencesImpl _$$HealthPreferencesImplFromJson(
+  Map<String, dynamic> json,
+) => _$HealthPreferencesImpl(
+  language: json['language'] as String,
+  currency: json['currency'] as String,
+  unitsProfile: json['units_profile'] as String,
+  dateFormat: json['date_format'] as String,
+  healthTrackingConsent: json['health_tracking_consent'] as bool? ?? false,
+);
+
+Map<String, dynamic> _$$HealthPreferencesImplToJson(
+  _$HealthPreferencesImpl instance,
+) => <String, dynamic>{
+  'language': instance.language,
+  'currency': instance.currency,
+  'units_profile': instance.unitsProfile,
+  'date_format': instance.dateFormat,
+  'health_tracking_consent': instance.healthTrackingConsent,
+};
+
+_$PersonalNoteImpl _$$PersonalNoteImplFromJson(Map<String, dynamic> json) =>
+    _$PersonalNoteImpl(
+      id: json['id'] as String,
+      recordedAt: json['recorded_at'] as String,
+      title: json['title'] as String?,
+      body: json['body'] as String,
+    );
+
+Map<String, dynamic> _$$PersonalNoteImplToJson(_$PersonalNoteImpl instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'recorded_at': instance.recordedAt,
+      'title': instance.title,
+      'body': instance.body,
+    };
+
+_$PersonalMeasurementImpl _$$PersonalMeasurementImplFromJson(
+  Map<String, dynamic> json,
+) => _$PersonalMeasurementImpl(
+  id: json['id'] as String,
+  measuredAt: json['measured_at'] as String,
+  metric: json['metric'] as String,
+  value: (json['value'] as num).toDouble(),
+  unit: json['unit'] as String,
+);
+
+Map<String, dynamic> _$$PersonalMeasurementImplToJson(
+  _$PersonalMeasurementImpl instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'measured_at': instance.measuredAt,
+  'metric': instance.metric,
+  'value': instance.value,
+  'unit': instance.unit,
+};

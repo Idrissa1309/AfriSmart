@@ -16,5 +16,14 @@ class Settings(BaseSettings):
     login_rate_limit_attempts: int = 10
     login_rate_limit_window_seconds: int = 300
 
+    # IA : provider « echo » (composition déterministe des sources) par défaut ;
+    # « openai-compatible » nécessite une clé configurée hors du dépôt.
+    ai_provider: str = "echo"
+    ai_model: str = "placeholder-chat-model"
+    ai_api_key: str = ""
+    ai_base_url: str = "https://api.example.com/v1"
+    ai_cost_per_1k_prompt: float = 0.0000015
+    ai_cost_per_1k_completion: float = 0.000002
+
 
 settings = Settings()

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/providers/auth_controller.dart';
 import '../../features/agriculture/presentation/agriculture_home_page.dart';
 import '../../features/agriculture/presentation/farm_detail_page.dart';
+import '../../features/agriculture/presentation/irrigation_page.dart';
+import '../../features/ai_assistant/presentation/chat_page.dart';
 import '../../features/auth/presentation/forgot_password_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
@@ -13,8 +15,8 @@ import '../../features/botany/presentation/plant_detail_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/health/presentation/disease_detail_page.dart';
 import '../../features/health/presentation/health_home_page.dart';
+import '../../features/health/presentation/personal_health_page.dart';
 import '../../features/landing/presentation/landing_page.dart';
-import '../../features/modules/presentation/module_placeholder_page.dart';
 import '../../features/settings/presentation/profile_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/shell/presentation/app_shell.dart';
@@ -80,6 +82,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       farmId: state.pathParameters['farmId']!,
                     ),
                   ),
+                  GoRoute(
+                    path: 'irrigation',
+                    builder: (context, state) => const IrrigationPage(),
+                  ),
                 ],
               ),
             ],
@@ -95,6 +101,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => DiseaseDetailPage(
                       slug: state.pathParameters['slug']!,
                     ),
+                  ),
+                  GoRoute(
+                    path: 'personnel',
+                    builder: (context, state) => const PersonalHealthPage(),
                   ),
                 ],
               ),
@@ -120,8 +130,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.assistant,
-                builder: (context, state) =>
-                    const ModulePlaceholderPage.assistant(),
+                builder: (context, state) => const AiChatPage(),
               ),
             ],
           ),

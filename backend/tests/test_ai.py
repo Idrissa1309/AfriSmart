@@ -1,0 +1,323 @@
+import json
+import uuid
+
+import pytest
+from sqlalchemy import select
+
+from app.models.user import Role, User
+
+API = "/api/v1"
+
+DISEASE_PAYLOAD = {
+    "category": "infectieuse",
+    "summary": "Maladie parasitaire transmise par les moustiques anophèles, fréquente pendant la saison des pluies.",
+    "symptoms": ["Fièvre élevée", "Frissons", "Courbatures"],
+    "warning_signs": ["Convulsions", "Somnolence inhabituelle"],
+    "prevention": ["Moustiquaire imprégnée", "Élimination des eaux stagnantes"],
+}
+
+AGRI_TITLES = ("Guide de production du mil", "Guide de production du riz irrigué", "Guide arachide")
+
+
+async def register_and_login(client, email, password="Passw0rd!2026", **overrides):
+    payload = {
+        "full_name": "Awa Fall",
+        "email": email,
+        "password": password,
+        "accept_terms": True,
+    }
+    payload.update(overrides)
+    await client.post(f"{API}/auth/register", json=payload)
+    resp = await client.post(f"{API}/auth/login", json={"identifier": email, "password": password})
+    return resp.json()["access_token"]
+
+
+def header(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
+async def user_id_of(client, token: str) -> str:
+    me = await client.get(f"{API}/users/me", headers=header(token))
+    return me.json()["id"]
+
+
+async def grant_role(db_session, user_id: str, codes: list[str]) -> None:
+    result = await db_session.execute(select(User).where(User.id == uuid.UUID(user_id)))
+    user = result.scalar_one()
+    result = await db_session.execute(select(Role).where(Role.code.in_(codes)))
+    user.roles = result.scalars().all()
+    await db_session.commit()
+
+
+async def promote(client, admin_token, user_token, roles):
+    user_id = await user_id_of(client, user_token)
+    resp = await client.patch(
+        f"{API}/users/{user_id}/roles",
+        json={"roles": roles},
+        headers=header(admin_token),
+    )
+    assert resp.status_code == 200, resp.text
+
+
+async def publish_disease(client, db_session, title):
+    """Amorce un admin, publie une fiche santé (workflow complet) puis réindexe."""
+    admin = await register_and_login(client, f"ia-admin-{title.lower().replace(' ', '-')[:20]}@example.sn")
+    await grant_role(db_session, await user_id_of(client, admin), ["admin"])
+    contributor = await register_and_login(client, f"ia-contrib-{title.lower().replace(' ', '-')[:20]}@example.sn")
+    await promote(client, admin, contributor, ["user", "contributor"])
+
+    create = await client.post(
+        f"{API}/health/admin/diseases",
+        json={**DISEASE_PAYLOAD, "title": title},
+        headers=header(contributor),
+    )
+    assert create.status_code == 201, create.text
+    disease = create.json()
+
+    source = await client.post(
+        f"{API}/health/sources",
+        json={"title": "OMS — Paludisme", "publisher": "OMS", "kind": "institution"},
+        headers=header(contributor),
+    )
+    assert source.status_code == 201, source.text
+    patch = await client.patch(
+        f"{API}/health/admin/diseases/{disease['id']}",
+        json={"source_ids": [source.json()["id"]], "next_revision_date": "2027-02-01"},
+        headers=header(contributor),
+    )
+    assert patch.status_code == 200, patch.text
+
+    for action in ("submit", "validate", "publish"):
+        token = contributor if action == "submit" else admin
+        transition = await client.post(
+            f"{API}/health/admin/diseases/{disease['id']}/transition",
+            json={"action": action},
+            headers=header(token),
+        )
+        assert transition.status_code == 200, transition.text
+
+    reindex = await client.post(f"{API}/ai/admin/reindex", headers=header(admin))
+    assert reindex.status_code == 200, reindex.text
+    return admin
+
+
+def parse_sse(text: str) -> list[tuple[str, dict]]:
+    events = []
+    for block in text.strip().split("\n\n"):
+        event = None
+        data = None
+        for line in block.split("\n"):
+            if line.startswith("event: "):
+                event = line[7:]
+            elif line.startswith("data: "):
+                data = json.loads(line[6:])
+        if event is not None:
+            events.append((event, data))
+    return events
+
+
+def event_map(text: str) -> dict[str, list[dict]]:
+    grouped: dict[str, list[dict]] = {}
+    for event, data in parse_sse(text):
+        grouped.setdefault(event, []).append(data)
+    return grouped
+
+
+def answer_of(text: str) -> str:
+    return "".join(t["text"] for t in event_map(text).get("token", []))
+
+
+async def chat(client, token: str, content: str, domain: str | None = None) -> str:
+    body = {"content": content}
+    if domain is not None:
+        body["domain"] = domain
+    resp = await client.post(f"{API}/ai/chat", json=body, headers=header(token))
+    assert resp.status_code == 200, resp.text
+    return resp.text
+
+
+@pytest.mark.asyncio
+async def test_domains_requires_auth_and_lists_four_domains(client):
+    resp = await client.get(f"{API}/ai/domains")
+    assert resp.status_code == 401
+
+    token = await register_and_login(client, "ia-domains@example.sn")
+    resp = await client.get(f"{API}/ai/domains", headers=header(token))
+    assert resp.status_code == 200
+    codes = [d["code"] for d in resp.json()]
+    assert codes == ["agriculture", "health", "botanique", "general"]
+    for entry in resp.json():
+        assert entry["scope"]
+
+
+@pytest.mark.asyncio
+async def test_reindex_admin_only(client, db_session):
+    user = await register_and_login(client, "ia-reindex-user@example.sn")
+    forbidden = await client.post(f"{API}/ai/admin/reindex", headers=header(user))
+    assert forbidden.status_code == 403
+
+    admin = await register_and_login(client, "ia-reindex-admin@example.sn")
+    await grant_role(db_session, await user_id_of(client, admin), ["admin"])
+    resp = await client.post(f"{API}/ai/admin/reindex", headers=header(admin))
+    assert resp.status_code == 200, resp.text
+    # Aucun contenu publié encore : seulement le corpus agricole technique
+    assert resp.json()["chunks"] == 6
+
+
+@pytest.mark.asyncio
+async def test_health_chat_answers_with_citations_from_health_corpus_only(client, db_session):
+    user = await register_and_login(client, "ia-chat@example.sn")
+    await publish_disease(client, db_session, "Paludisme IA")
+
+    reindex = await client.post(f"{API}/ai/admin/reindex", headers=header(user))
+    assert reindex.status_code == 403
+
+    text = await chat(client, user, "Quels sont les symptômes du paludisme ?", domain="health")
+    events = event_map(text)
+
+    assert events["meta"][0]["outcome"] == "answered"
+    assert events["meta"][0]["domain"] == "health"
+    assert "abstain" not in events
+    answer = answer_of(text)
+    assert "Paludisme IA" in answer
+    assert "Frissons" in answer
+
+    citations = events.get("citation", [])
+    assert citations
+    for citation in citations:
+        assert citation["title"] == "Paludisme IA"
+        assert citation["source_publisher"]
+    # Anti-fuite : aucun chunk agricole dans la réponse santé
+    for title in AGRI_TITLES:
+        assert title not in answer
+        assert all(c["title"] != title for c in citations)
+
+
+@pytest.mark.asyncio
+async def test_anti_leak_agriculture_domain_never_returns_health_corpus(client, db_session):
+    user = await register_and_login(client, "ia-leak@example.sn")
+    await publish_disease(client, db_session, "Paludisme Anti-Fuite")
+
+    text = await chat(client, user, "Quel est le traitement du paludisme ?", domain="agriculture")
+    events = event_map(text)
+
+    assert events["meta"][0]["outcome"] == "abstained"
+    assert events["abstain"]
+    answer = answer_of(text)
+    assert "pas suffisamment d'éléments validés" in answer
+    assert "Paludisme" not in answer
+    assert events.get("citation", []) == []
+
+
+@pytest.mark.asyncio
+async def test_intent_detection_and_general_domain_isolation(client):
+    user = await register_and_login(client, "ia-intent@example.sn")
+
+    # Détection d'intention déterministe sans fournisseur
+    text = await chat(client, user, "Comment semer le mil dans ma parcelle ?")
+    events = event_map(text)
+    assert events["meta"][0]["domain"] == "agriculture"
+    answer = answer_of(text)
+    assert "Guide de production du mil" in answer
+    assert "poquets" in answer
+
+    # Le domaine Général n'accède à aucun corpus spécialisé
+    text = await chat(client, user, "Comment semer le mil ?", domain="general")
+    events = event_map(text)
+    assert events["meta"][0]["domain"] == "general"
+    answer = answer_of(text)
+    assert "plateforme" in answer
+    assert "poquets" not in answer
+    assert events.get("citation", []) == []
+
+
+@pytest.mark.asyncio
+async def test_abstention_when_references_insufficient(client):
+    user = await register_and_login(client, "ia-abstain@example.sn")
+
+    text = await chat(client, user, "Quel est le prix actuel du zebu ?", domain="agriculture")
+    events = event_map(text)
+    assert events["meta"][0]["outcome"] == "abstained"
+    assert events["abstain"]
+    assert "pas suffisamment d'éléments validés" in answer_of(text)
+
+
+@pytest.mark.asyncio
+async def test_health_emergency_escalation_short_circuits_rag(client):
+    user = await register_and_login(client, "ia-emergency@example.sn")
+
+    text = await chat(client, user, "Mon enfant a des convulsions et est inconscient", domain="health")
+    events = event_map(text)
+
+    assert events["meta"][0]["outcome"] == "escalated"
+    assert events["safety"]
+    answer = answer_of(text)
+    assert "15 15 15" in answer
+    assert "SAMU" in answer
+    assert events.get("citation", []) == []
+
+
+@pytest.mark.asyncio
+async def test_conversation_history_and_ownership(client):
+    user = await register_and_login(client, "ia-history@example.sn")
+    other = await register_and_login(client, "ia-other@example.sn")
+
+    text = await chat(client, user, "Comment faire le compost ?", domain="agriculture")
+    events = event_map(text)
+    conversation_id = events["done"][0]["conversation_id"]
+
+    listing = await client.get(f"{API}/ai/conversations", headers=header(user))
+    assert listing.status_code == 200
+    assert [c["id"] for c in listing.json()] == [conversation_id]
+    assert listing.json()[0]["domain"] == "agriculture"
+
+    detail = await client.get(f"{API}/ai/conversations/{conversation_id}", headers=header(user))
+    assert detail.status_code == 200
+    roles = [m["role"] for m in detail.json()["messages"]]
+    assert roles == ["user", "assistant"]
+    assert "compost" in detail.json()["messages"][0]["content"]
+
+    forbidden = await client.get(
+        f"{API}/ai/conversations/{conversation_id}", headers=header(other)
+    )
+    assert forbidden.status_code == 404
+
+    deleted = await client.delete(
+        f"{API}/ai/conversations/{conversation_id}", headers=header(user)
+    )
+    assert deleted.status_code == 204
+    empty = await client.get(f"{API}/ai/conversations", headers=header(user))
+    assert empty.json() == []
+
+
+@pytest.mark.asyncio
+async def test_ai_logs_journal_costs_without_content(client, db_session):
+    user = await register_and_login(client, "ia-logs@example.sn")
+    admin = await register_and_login(client, "ia-logs-admin@example.sn")
+    await grant_role(db_session, await user_id_of(client, admin), ["admin"])
+
+    await chat(client, user, "Quelles feuilles utiliser en tisane ?", domain="botanique")
+
+    forbidden = await client.get(f"{API}/ai/admin/logs", headers=header(user))
+    assert forbidden.status_code == 403
+
+    logs = await client.get(f"{API}/ai/admin/logs", headers=header(admin))
+    assert logs.status_code == 200
+    entries = logs.json()
+    assert entries
+
+    # Abstention botanique : rien n'est publié dans ce domaine pour ce test
+    botany_log = next(e for e in entries if e["domain"] == "botanique")
+    assert botany_log["outcome"] == "abstained"
+    assert "no_citation" in botany_log["flags"]
+    assert botany_log["prompt_tokens"] == 0
+    assert botany_log["cost_amount"] >= 0
+    assert "content" not in botany_log
+    assert "message" not in botany_log
+
+    # Journal des réponses sourcées : coûts et latence tracés, aucun contenu
+    answered_log = next(e for e in entries if e["outcome"] == "answered" and e["prompt_tokens"] > 0)
+    assert answered_log["completion_tokens"] > 0
+    assert answered_log["latency_ms"] >= 0
+    assert answered_log["provider"]
+    assert "content" not in answered_log

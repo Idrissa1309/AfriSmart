@@ -1010,3 +1010,749 @@ abstract class _EmergencyContact implements EmergencyContact {
   _$$EmergencyContactImplCopyWith<_$EmergencyContactImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+HealthPreferences _$HealthPreferencesFromJson(Map<String, dynamic> json) {
+  return _HealthPreferences.fromJson(json);
+}
+
+/// @nodoc
+mixin _$HealthPreferences {
+  String get language => throw _privateConstructorUsedError;
+  String get currency => throw _privateConstructorUsedError;
+  @JsonKey(name: 'units_profile')
+  String get unitsProfile => throw _privateConstructorUsedError;
+  @JsonKey(name: 'date_format')
+  String get dateFormat => throw _privateConstructorUsedError;
+  @JsonKey(name: 'health_tracking_consent')
+  bool get healthTrackingConsent => throw _privateConstructorUsedError;
+
+  /// Serializes this HealthPreferences to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of HealthPreferences
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $HealthPreferencesCopyWith<HealthPreferences> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $HealthPreferencesCopyWith<$Res> {
+  factory $HealthPreferencesCopyWith(
+    HealthPreferences value,
+    $Res Function(HealthPreferences) then,
+  ) = _$HealthPreferencesCopyWithImpl<$Res, HealthPreferences>;
+  @useResult
+  $Res call({
+    String language,
+    String currency,
+    @JsonKey(name: 'units_profile') String unitsProfile,
+    @JsonKey(name: 'date_format') String dateFormat,
+    @JsonKey(name: 'health_tracking_consent') bool healthTrackingConsent,
+  });
+}
+
+/// @nodoc
+class _$HealthPreferencesCopyWithImpl<$Res, $Val extends HealthPreferences>
+    implements $HealthPreferencesCopyWith<$Res> {
+  _$HealthPreferencesCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of HealthPreferences
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? language = null,
+    Object? currency = null,
+    Object? unitsProfile = null,
+    Object? dateFormat = null,
+    Object? healthTrackingConsent = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            language: null == language
+                ? _value.language
+                : language // ignore: cast_nullable_to_non_nullable
+                      as String,
+            currency: null == currency
+                ? _value.currency
+                : currency // ignore: cast_nullable_to_non_nullable
+                      as String,
+            unitsProfile: null == unitsProfile
+                ? _value.unitsProfile
+                : unitsProfile // ignore: cast_nullable_to_non_nullable
+                      as String,
+            dateFormat: null == dateFormat
+                ? _value.dateFormat
+                : dateFormat // ignore: cast_nullable_to_non_nullable
+                      as String,
+            healthTrackingConsent: null == healthTrackingConsent
+                ? _value.healthTrackingConsent
+                : healthTrackingConsent // ignore: cast_nullable_to_non_nullable
+                      as bool,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$HealthPreferencesImplCopyWith<$Res>
+    implements $HealthPreferencesCopyWith<$Res> {
+  factory _$$HealthPreferencesImplCopyWith(
+    _$HealthPreferencesImpl value,
+    $Res Function(_$HealthPreferencesImpl) then,
+  ) = __$$HealthPreferencesImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    String language,
+    String currency,
+    @JsonKey(name: 'units_profile') String unitsProfile,
+    @JsonKey(name: 'date_format') String dateFormat,
+    @JsonKey(name: 'health_tracking_consent') bool healthTrackingConsent,
+  });
+}
+
+/// @nodoc
+class __$$HealthPreferencesImplCopyWithImpl<$Res>
+    extends _$HealthPreferencesCopyWithImpl<$Res, _$HealthPreferencesImpl>
+    implements _$$HealthPreferencesImplCopyWith<$Res> {
+  __$$HealthPreferencesImplCopyWithImpl(
+    _$HealthPreferencesImpl _value,
+    $Res Function(_$HealthPreferencesImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of HealthPreferences
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? language = null,
+    Object? currency = null,
+    Object? unitsProfile = null,
+    Object? dateFormat = null,
+    Object? healthTrackingConsent = null,
+  }) {
+    return _then(
+      _$HealthPreferencesImpl(
+        language: null == language
+            ? _value.language
+            : language // ignore: cast_nullable_to_non_nullable
+                  as String,
+        currency: null == currency
+            ? _value.currency
+            : currency // ignore: cast_nullable_to_non_nullable
+                  as String,
+        unitsProfile: null == unitsProfile
+            ? _value.unitsProfile
+            : unitsProfile // ignore: cast_nullable_to_non_nullable
+                  as String,
+        dateFormat: null == dateFormat
+            ? _value.dateFormat
+            : dateFormat // ignore: cast_nullable_to_non_nullable
+                  as String,
+        healthTrackingConsent: null == healthTrackingConsent
+            ? _value.healthTrackingConsent
+            : healthTrackingConsent // ignore: cast_nullable_to_non_nullable
+                  as bool,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$HealthPreferencesImpl implements _HealthPreferences {
+  const _$HealthPreferencesImpl({
+    required this.language,
+    required this.currency,
+    @JsonKey(name: 'units_profile') required this.unitsProfile,
+    @JsonKey(name: 'date_format') required this.dateFormat,
+    @JsonKey(name: 'health_tracking_consent')
+    this.healthTrackingConsent = false,
+  });
+
+  factory _$HealthPreferencesImpl.fromJson(Map<String, dynamic> json) =>
+      _$$HealthPreferencesImplFromJson(json);
+
+  @override
+  final String language;
+  @override
+  final String currency;
+  @override
+  @JsonKey(name: 'units_profile')
+  final String unitsProfile;
+  @override
+  @JsonKey(name: 'date_format')
+  final String dateFormat;
+  @override
+  @JsonKey(name: 'health_tracking_consent')
+  final bool healthTrackingConsent;
+
+  @override
+  String toString() {
+    return 'HealthPreferences(language: $language, currency: $currency, unitsProfile: $unitsProfile, dateFormat: $dateFormat, healthTrackingConsent: $healthTrackingConsent)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$HealthPreferencesImpl &&
+            (identical(other.language, language) ||
+                other.language == language) &&
+            (identical(other.currency, currency) ||
+                other.currency == currency) &&
+            (identical(other.unitsProfile, unitsProfile) ||
+                other.unitsProfile == unitsProfile) &&
+            (identical(other.dateFormat, dateFormat) ||
+                other.dateFormat == dateFormat) &&
+            (identical(other.healthTrackingConsent, healthTrackingConsent) ||
+                other.healthTrackingConsent == healthTrackingConsent));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    language,
+    currency,
+    unitsProfile,
+    dateFormat,
+    healthTrackingConsent,
+  );
+
+  /// Create a copy of HealthPreferences
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$HealthPreferencesImplCopyWith<_$HealthPreferencesImpl> get copyWith =>
+      __$$HealthPreferencesImplCopyWithImpl<_$HealthPreferencesImpl>(
+        this,
+        _$identity,
+      );
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$HealthPreferencesImplToJson(this);
+  }
+}
+
+abstract class _HealthPreferences implements HealthPreferences {
+  const factory _HealthPreferences({
+    required final String language,
+    required final String currency,
+    @JsonKey(name: 'units_profile') required final String unitsProfile,
+    @JsonKey(name: 'date_format') required final String dateFormat,
+    @JsonKey(name: 'health_tracking_consent') final bool healthTrackingConsent,
+  }) = _$HealthPreferencesImpl;
+
+  factory _HealthPreferences.fromJson(Map<String, dynamic> json) =
+      _$HealthPreferencesImpl.fromJson;
+
+  @override
+  String get language;
+  @override
+  String get currency;
+  @override
+  @JsonKey(name: 'units_profile')
+  String get unitsProfile;
+  @override
+  @JsonKey(name: 'date_format')
+  String get dateFormat;
+  @override
+  @JsonKey(name: 'health_tracking_consent')
+  bool get healthTrackingConsent;
+
+  /// Create a copy of HealthPreferences
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$HealthPreferencesImplCopyWith<_$HealthPreferencesImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+PersonalNote _$PersonalNoteFromJson(Map<String, dynamic> json) {
+  return _PersonalNote.fromJson(json);
+}
+
+/// @nodoc
+mixin _$PersonalNote {
+  String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'recorded_at')
+  String get recordedAt => throw _privateConstructorUsedError;
+  String? get title => throw _privateConstructorUsedError;
+  String get body => throw _privateConstructorUsedError;
+
+  /// Serializes this PersonalNote to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of PersonalNote
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $PersonalNoteCopyWith<PersonalNote> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $PersonalNoteCopyWith<$Res> {
+  factory $PersonalNoteCopyWith(
+    PersonalNote value,
+    $Res Function(PersonalNote) then,
+  ) = _$PersonalNoteCopyWithImpl<$Res, PersonalNote>;
+  @useResult
+  $Res call({
+    String id,
+    @JsonKey(name: 'recorded_at') String recordedAt,
+    String? title,
+    String body,
+  });
+}
+
+/// @nodoc
+class _$PersonalNoteCopyWithImpl<$Res, $Val extends PersonalNote>
+    implements $PersonalNoteCopyWith<$Res> {
+  _$PersonalNoteCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of PersonalNote
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? recordedAt = null,
+    Object? title = freezed,
+    Object? body = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            id: null == id
+                ? _value.id
+                : id // ignore: cast_nullable_to_non_nullable
+                      as String,
+            recordedAt: null == recordedAt
+                ? _value.recordedAt
+                : recordedAt // ignore: cast_nullable_to_non_nullable
+                      as String,
+            title: freezed == title
+                ? _value.title
+                : title // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            body: null == body
+                ? _value.body
+                : body // ignore: cast_nullable_to_non_nullable
+                      as String,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$PersonalNoteImplCopyWith<$Res>
+    implements $PersonalNoteCopyWith<$Res> {
+  factory _$$PersonalNoteImplCopyWith(
+    _$PersonalNoteImpl value,
+    $Res Function(_$PersonalNoteImpl) then,
+  ) = __$$PersonalNoteImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    String id,
+    @JsonKey(name: 'recorded_at') String recordedAt,
+    String? title,
+    String body,
+  });
+}
+
+/// @nodoc
+class __$$PersonalNoteImplCopyWithImpl<$Res>
+    extends _$PersonalNoteCopyWithImpl<$Res, _$PersonalNoteImpl>
+    implements _$$PersonalNoteImplCopyWith<$Res> {
+  __$$PersonalNoteImplCopyWithImpl(
+    _$PersonalNoteImpl _value,
+    $Res Function(_$PersonalNoteImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of PersonalNote
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? recordedAt = null,
+    Object? title = freezed,
+    Object? body = null,
+  }) {
+    return _then(
+      _$PersonalNoteImpl(
+        id: null == id
+            ? _value.id
+            : id // ignore: cast_nullable_to_non_nullable
+                  as String,
+        recordedAt: null == recordedAt
+            ? _value.recordedAt
+            : recordedAt // ignore: cast_nullable_to_non_nullable
+                  as String,
+        title: freezed == title
+            ? _value.title
+            : title // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        body: null == body
+            ? _value.body
+            : body // ignore: cast_nullable_to_non_nullable
+                  as String,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$PersonalNoteImpl implements _PersonalNote {
+  const _$PersonalNoteImpl({
+    required this.id,
+    @JsonKey(name: 'recorded_at') required this.recordedAt,
+    this.title,
+    required this.body,
+  });
+
+  factory _$PersonalNoteImpl.fromJson(Map<String, dynamic> json) =>
+      _$$PersonalNoteImplFromJson(json);
+
+  @override
+  final String id;
+  @override
+  @JsonKey(name: 'recorded_at')
+  final String recordedAt;
+  @override
+  final String? title;
+  @override
+  final String body;
+
+  @override
+  String toString() {
+    return 'PersonalNote(id: $id, recordedAt: $recordedAt, title: $title, body: $body)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$PersonalNoteImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.recordedAt, recordedAt) ||
+                other.recordedAt == recordedAt) &&
+            (identical(other.title, title) || other.title == title) &&
+            (identical(other.body, body) || other.body == body));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, id, recordedAt, title, body);
+
+  /// Create a copy of PersonalNote
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$PersonalNoteImplCopyWith<_$PersonalNoteImpl> get copyWith =>
+      __$$PersonalNoteImplCopyWithImpl<_$PersonalNoteImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$PersonalNoteImplToJson(this);
+  }
+}
+
+abstract class _PersonalNote implements PersonalNote {
+  const factory _PersonalNote({
+    required final String id,
+    @JsonKey(name: 'recorded_at') required final String recordedAt,
+    final String? title,
+    required final String body,
+  }) = _$PersonalNoteImpl;
+
+  factory _PersonalNote.fromJson(Map<String, dynamic> json) =
+      _$PersonalNoteImpl.fromJson;
+
+  @override
+  String get id;
+  @override
+  @JsonKey(name: 'recorded_at')
+  String get recordedAt;
+  @override
+  String? get title;
+  @override
+  String get body;
+
+  /// Create a copy of PersonalNote
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$PersonalNoteImplCopyWith<_$PersonalNoteImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+PersonalMeasurement _$PersonalMeasurementFromJson(Map<String, dynamic> json) {
+  return _PersonalMeasurement.fromJson(json);
+}
+
+/// @nodoc
+mixin _$PersonalMeasurement {
+  String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'measured_at')
+  String get measuredAt => throw _privateConstructorUsedError;
+  String get metric => throw _privateConstructorUsedError;
+  double get value => throw _privateConstructorUsedError;
+  String get unit => throw _privateConstructorUsedError;
+
+  /// Serializes this PersonalMeasurement to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of PersonalMeasurement
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $PersonalMeasurementCopyWith<PersonalMeasurement> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $PersonalMeasurementCopyWith<$Res> {
+  factory $PersonalMeasurementCopyWith(
+    PersonalMeasurement value,
+    $Res Function(PersonalMeasurement) then,
+  ) = _$PersonalMeasurementCopyWithImpl<$Res, PersonalMeasurement>;
+  @useResult
+  $Res call({
+    String id,
+    @JsonKey(name: 'measured_at') String measuredAt,
+    String metric,
+    double value,
+    String unit,
+  });
+}
+
+/// @nodoc
+class _$PersonalMeasurementCopyWithImpl<$Res, $Val extends PersonalMeasurement>
+    implements $PersonalMeasurementCopyWith<$Res> {
+  _$PersonalMeasurementCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of PersonalMeasurement
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? measuredAt = null,
+    Object? metric = null,
+    Object? value = null,
+    Object? unit = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            id: null == id
+                ? _value.id
+                : id // ignore: cast_nullable_to_non_nullable
+                      as String,
+            measuredAt: null == measuredAt
+                ? _value.measuredAt
+                : measuredAt // ignore: cast_nullable_to_non_nullable
+                      as String,
+            metric: null == metric
+                ? _value.metric
+                : metric // ignore: cast_nullable_to_non_nullable
+                      as String,
+            value: null == value
+                ? _value.value
+                : value // ignore: cast_nullable_to_non_nullable
+                      as double,
+            unit: null == unit
+                ? _value.unit
+                : unit // ignore: cast_nullable_to_non_nullable
+                      as String,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$PersonalMeasurementImplCopyWith<$Res>
+    implements $PersonalMeasurementCopyWith<$Res> {
+  factory _$$PersonalMeasurementImplCopyWith(
+    _$PersonalMeasurementImpl value,
+    $Res Function(_$PersonalMeasurementImpl) then,
+  ) = __$$PersonalMeasurementImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    String id,
+    @JsonKey(name: 'measured_at') String measuredAt,
+    String metric,
+    double value,
+    String unit,
+  });
+}
+
+/// @nodoc
+class __$$PersonalMeasurementImplCopyWithImpl<$Res>
+    extends _$PersonalMeasurementCopyWithImpl<$Res, _$PersonalMeasurementImpl>
+    implements _$$PersonalMeasurementImplCopyWith<$Res> {
+  __$$PersonalMeasurementImplCopyWithImpl(
+    _$PersonalMeasurementImpl _value,
+    $Res Function(_$PersonalMeasurementImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of PersonalMeasurement
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? measuredAt = null,
+    Object? metric = null,
+    Object? value = null,
+    Object? unit = null,
+  }) {
+    return _then(
+      _$PersonalMeasurementImpl(
+        id: null == id
+            ? _value.id
+            : id // ignore: cast_nullable_to_non_nullable
+                  as String,
+        measuredAt: null == measuredAt
+            ? _value.measuredAt
+            : measuredAt // ignore: cast_nullable_to_non_nullable
+                  as String,
+        metric: null == metric
+            ? _value.metric
+            : metric // ignore: cast_nullable_to_non_nullable
+                  as String,
+        value: null == value
+            ? _value.value
+            : value // ignore: cast_nullable_to_non_nullable
+                  as double,
+        unit: null == unit
+            ? _value.unit
+            : unit // ignore: cast_nullable_to_non_nullable
+                  as String,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$PersonalMeasurementImpl implements _PersonalMeasurement {
+  const _$PersonalMeasurementImpl({
+    required this.id,
+    @JsonKey(name: 'measured_at') required this.measuredAt,
+    required this.metric,
+    required this.value,
+    required this.unit,
+  });
+
+  factory _$PersonalMeasurementImpl.fromJson(Map<String, dynamic> json) =>
+      _$$PersonalMeasurementImplFromJson(json);
+
+  @override
+  final String id;
+  @override
+  @JsonKey(name: 'measured_at')
+  final String measuredAt;
+  @override
+  final String metric;
+  @override
+  final double value;
+  @override
+  final String unit;
+
+  @override
+  String toString() {
+    return 'PersonalMeasurement(id: $id, measuredAt: $measuredAt, metric: $metric, value: $value, unit: $unit)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$PersonalMeasurementImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.measuredAt, measuredAt) ||
+                other.measuredAt == measuredAt) &&
+            (identical(other.metric, metric) || other.metric == metric) &&
+            (identical(other.value, value) || other.value == value) &&
+            (identical(other.unit, unit) || other.unit == unit));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, id, measuredAt, metric, value, unit);
+
+  /// Create a copy of PersonalMeasurement
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$PersonalMeasurementImplCopyWith<_$PersonalMeasurementImpl> get copyWith =>
+      __$$PersonalMeasurementImplCopyWithImpl<_$PersonalMeasurementImpl>(
+        this,
+        _$identity,
+      );
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$PersonalMeasurementImplToJson(this);
+  }
+}
+
+abstract class _PersonalMeasurement implements PersonalMeasurement {
+  const factory _PersonalMeasurement({
+    required final String id,
+    @JsonKey(name: 'measured_at') required final String measuredAt,
+    required final String metric,
+    required final double value,
+    required final String unit,
+  }) = _$PersonalMeasurementImpl;
+
+  factory _PersonalMeasurement.fromJson(Map<String, dynamic> json) =
+      _$PersonalMeasurementImpl.fromJson;
+
+  @override
+  String get id;
+  @override
+  @JsonKey(name: 'measured_at')
+  String get measuredAt;
+  @override
+  String get metric;
+  @override
+  double get value;
+  @override
+  String get unit;
+
+  /// Create a copy of PersonalMeasurement
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$PersonalMeasurementImplCopyWith<_$PersonalMeasurementImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

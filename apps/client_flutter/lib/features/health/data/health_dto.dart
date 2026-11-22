@@ -53,3 +53,44 @@ class EmergencyContact with _$EmergencyContact {
   factory EmergencyContact.fromJson(Map<String, dynamic> json) =>
       _$EmergencyContactFromJson(json);
 }
+
+@freezed
+class HealthPreferences with _$HealthPreferences {
+  const factory HealthPreferences({
+    required String language,
+    required String currency,
+    @JsonKey(name: 'units_profile') required String unitsProfile,
+    @JsonKey(name: 'date_format') required String dateFormat,
+    @JsonKey(name: 'health_tracking_consent') @Default(false) bool healthTrackingConsent,
+  }) = _HealthPreferences;
+
+  factory HealthPreferences.fromJson(Map<String, dynamic> json) =>
+      _$HealthPreferencesFromJson(json);
+}
+
+@freezed
+class PersonalNote with _$PersonalNote {
+  const factory PersonalNote({
+    required String id,
+    @JsonKey(name: 'recorded_at') required String recordedAt,
+    String? title,
+    required String body,
+  }) = _PersonalNote;
+
+  factory PersonalNote.fromJson(Map<String, dynamic> json) =>
+      _$PersonalNoteFromJson(json);
+}
+
+@freezed
+class PersonalMeasurement with _$PersonalMeasurement {
+  const factory PersonalMeasurement({
+    required String id,
+    @JsonKey(name: 'measured_at') required String measuredAt,
+    required String metric,
+    required double value,
+    required String unit,
+  }) = _PersonalMeasurement;
+
+  factory PersonalMeasurement.fromJson(Map<String, dynamic> json) =>
+      _$PersonalMeasurementFromJson(json);
+}

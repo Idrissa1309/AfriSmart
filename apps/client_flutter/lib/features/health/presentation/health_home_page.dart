@@ -79,6 +79,12 @@ class HealthHomePage extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  IconButton(
+                    tooltip: l10n.phTitle,
+                    onPressed: () => context.push('/app/sante/personnel'),
+                    icon: const Icon(Icons.monitor_heart_outlined,
+                        color: AfColors.accentHealth),
+                  ),
                 ],
               ),
             ),

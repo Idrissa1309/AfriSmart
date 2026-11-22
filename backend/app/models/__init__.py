@@ -9,6 +9,7 @@ from app.models.agriculture import (
     Revenue,
 )
 from app.models.audit import AuditLog
+from app.models.ai import AiRequestLog, Conversation, Message, RagChunk
 from app.models.botanical import (
     BENEFIT_LEVELS,
     PLANT_CATEGORIES,
@@ -23,6 +24,8 @@ from app.models.health import (
     EmergencyContact,
     HealthDisease,
     HealthSource,
+    PersonalHealthNote,
+    PersonalMeasurement,
     SOURCE_KINDS,
 )
 from app.models.session import PasswordResetToken, UserSession
@@ -37,11 +40,13 @@ from app.models.user import (
 
 __all__ = [
     "Activity",
+    "AiRequestLog",
     "AuditLog",
     "BENEFIT_LEVELS",
     "CLINICAL_CATEGORIES",
     "CLINICAL_CATEGORY_LABELS",
     "Campaign",
+    "Conversation",
     "DISEASE_STATUSES",
     "EMERGENCY_CONTACT_CATEGORIES",
     "EmergencyContact",
@@ -50,12 +55,16 @@ __all__ = [
     "Harvest",
     "HealthDisease",
     "HealthSource",
+    "Message",
     "Parcel",
     "PasswordResetToken",
     "Permission",
+    "PersonalHealthNote",
+    "PersonalMeasurement",
     "PLANT_CATEGORIES",
     "Planting",
     "PREPARATION_KINDS",
+    "RagChunk",
     "Revenue",
     "Role",
     "RolePermission",

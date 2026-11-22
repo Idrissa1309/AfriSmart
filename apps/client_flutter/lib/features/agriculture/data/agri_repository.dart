@@ -206,4 +206,24 @@ class AgricultureRepository {
       throw ApiException.fromDio(e);
     }
   }
+
+  Future<IrrigationEstimate> estimateIrrigation({
+    required double kc,
+    required double et0Mm,
+    double effectiveRainMm = 0.0,
+    double? areaHa,
+    double? efficiency,
+  }) async {
+    try {
+      return await _api.estimateIrrigation(
+        kc: kc,
+        et0Mm: et0Mm,
+        effectiveRainMm: effectiveRainMm,
+        areaHa: areaHa,
+        efficiency: efficiency,
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
 }

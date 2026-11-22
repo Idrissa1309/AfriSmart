@@ -29,3 +29,17 @@ final emergencyContactsProvider = FutureProvider.autoDispose
     .family<List<EmergencyContact>, void>((ref, _) {
   return ref.watch(healthRepositoryProvider).listEmergencyContacts();
 });
+
+final healthConsentProvider = FutureProvider.autoDispose<bool>((ref) {
+  return ref.watch(healthRepositoryProvider).getHealthConsent();
+});
+
+final personalNotesProvider =
+    FutureProvider.autoDispose<List<PersonalNote>>((ref) {
+  return ref.watch(healthRepositoryProvider).listPersonalNotes();
+});
+
+final personalMeasurementsProvider =
+    FutureProvider.autoDispose<List<PersonalMeasurement>>((ref) {
+  return ref.watch(healthRepositoryProvider).listPersonalMeasurements();
+});

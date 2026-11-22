@@ -9,8 +9,11 @@ from app.core.errors import conflict_error, forbidden_error, not_found_error, va
 from app.models.health import (
     EMERGENCY_CONTACT_CATEGORIES,
     EmergencyContact,
+    HEALTH_METRICS,
     HealthDisease,
     HealthSource,
+    PersonalHealthNote,
+    PersonalMeasurement,
 )
 from app.models.user import User
 from app.core.editorial import (
@@ -31,6 +34,11 @@ from .schemas import (
     HealthDiseaseUpdateIn,
     HealthSourceIn,
     HealthSourceOut,
+    PersonalMeasurementIn,
+    PersonalMeasurementOut,
+    PersonalNoteIn,
+    PersonalNoteOut,
+    PersonalNoteUpdateIn,
     validate_category,
     validate_source_kind,
 )
@@ -358,3 +366,143 @@ async def delete_contact(contact_id: str, _: AdminUser, session: SessionDep) -> 
         raise not_found_error("Contact introuvable")
     await session.delete(contact)
     await session.commit()
+
+
+# --- Suivi personnel santé (opt-in strict) ---
+
+
+async def _require_health_consent(session, user) -> None:
+    from app.models.user import UserPreference
+
+    result = await session.execute(
+        select(UserPreference).where(UserPreference.user_id == user.id)
+    )
+    prefs = result.scalar_one_or_none()
+    if prefs is None or not prefs.health_tracking_consent:
+        raise forbidden_error(
+            "Suivi santé non consenti : activez le consentement dans vos préférences"
+        )
+
+
+def _validate_metric(metric: str) -> None:
+    if metric not in HEALTH_METRICS:
+        raise validation_error("Mesure de santé inconnue", "metric")
+
+
+@router.get("/personal/notes", response_model=list[PersonalNoteOut])
+async def list_personal_notes(user: CurrentUser, session: SessionDep) -> list[PersonalNoteOut]:
+    await _require_health_consent(session, user)
+    result = await session.execute(
+        select(PersonalHealthNote)
+        .where(PersonalHealthNote.user_id == user.id)
+        .order_by(PersonalHealthNote.recorded_at.desc())
+    )
+    return [PersonalNoteOut.from_note(n) for n in result.scalars()]
+
+
+@router.post("/personal/notes", response_model=PersonalNoteOut, status_code=201)
+async def create_personal_note(
+    data: PersonalNoteIn, user: CurrentUser, session: SessionDep
+) -> PersonalNoteOut:
+    await _require_health_consent(session, user)
+    note = PersonalHealthNote(
+        user_id=user.id,
+        recorded_at=data.recorded_at,
+        title=data.title,
+        body=data.body,
+    )
+    session.add(note)
+    await session.commit()
+    await session.refresh(note)
+    return PersonalNoteOut.from_note(note)
+
+
+@router.patch("/personal/notes/{note_id}", response_model=PersonalNoteOut)
+async def update_personal_note(
+    note_id: str, data: PersonalNoteUpdateIn, user: CurrentUser, session: SessionDep
+) -> PersonalNoteOut:
+    await _require_health_consent(session, user)
+    note = await _get_own_note(session, user, note_id)
+    if data.recorded_at is not None:
+        note.recorded_at = data.recorded_at
+    if data.title is not None:
+        note.title = data.title
+    if data.body is not None:
+        note.body = data.body
+    session.add(note)
+    await session.commit()
+    await session.refresh(note)
+    return PersonalNoteOut.from_note(note)
+
+
+@router.delete("/personal/notes/{note_id}", status_code=204)
+async def delete_personal_note(
+    note_id: str, user: CurrentUser, session: SessionDep
+) -> None:
+    await _require_health_consent(session, user)
+    note = await _get_own_note(session, user, note_id)
+    await session.delete(note)
+    await session.commit()
+
+
+@router.get("/personal/measurements", response_model=list[PersonalMeasurementOut])
+async def list_personal_measurements(
+    user: CurrentUser, session: SessionDep
+) -> list[PersonalMeasurementOut]:
+    await _require_health_consent(session, user)
+    result = await session.execute(
+        select(PersonalMeasurement)
+        .where(PersonalMeasurement.user_id == user.id)
+        .order_by(PersonalMeasurement.measured_at.desc())
+    )
+    return [PersonalMeasurementOut.from_measurement(m) for m in result.scalars()]
+
+
+@router.post("/personal/measurements", response_model=PersonalMeasurementOut, status_code=201)
+async def create_personal_measurement(
+    data: PersonalMeasurementIn, user: CurrentUser, session: SessionDep
+) -> PersonalMeasurementOut:
+    await _require_health_consent(session, user)
+    _validate_metric(data.metric)
+    measurement = PersonalMeasurement(
+        user_id=user.id,
+        measured_at=data.measured_at,
+        metric=data.metric,
+        value=data.value,
+        unit=data.unit,
+    )
+    session.add(measurement)
+    await session.commit()
+    await session.refresh(measurement)
+    return PersonalMeasurementOut.from_measurement(measurement)
+
+
+@router.delete("/personal/measurements/{measurement_id}", status_code=204)
+async def delete_personal_measurement(
+    measurement_id: str, user: CurrentUser, session: SessionDep
+) -> None:
+    await _require_health_consent(session, user)
+    result = await session.execute(
+        select(PersonalMeasurement).where(
+            PersonalMeasurement.id == _parse_uuid(measurement_id, "Mesure introuvable"),
+            PersonalMeasurement.user_id == user.id,
+        )
+    )
+    measurement = result.scalar_one_or_none()
+    if measurement is None:
+        raise not_found_error("Mesure introuvable")
+    await session.delete(measurement)
+    await session.commit()
+
+
+async def _get_own_note(session, user, note_id: str) -> PersonalHealthNote:
+    result = await session.execute(
+        select(PersonalHealthNote).where(
+            PersonalHealthNote.id == _parse_uuid(note_id, "Note introuvable"),
+            PersonalHealthNote.user_id == user.id,
+        )
+    )
+    note = result.scalar_one_or_none()
+    if note is None:
+        raise not_found_error("Note introuvable")
+    return note

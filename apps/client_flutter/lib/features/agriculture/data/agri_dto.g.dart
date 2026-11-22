@@ -357,3 +357,39 @@ Map<String, dynamic> _$$AgricultureOverviewImplToJson(
   'total_revenues': instance.totalRevenues,
   'gross_result': instance.grossResult,
 };
+
+_$IrrigationEstimateImpl _$$IrrigationEstimateImplFromJson(
+  Map<String, dynamic> json,
+) => _$IrrigationEstimateImpl(
+  etcMmPerDay: (json['etc_mm_per_day'] as num).toDouble(),
+  netNeedMm: (json['net_need_mm'] as num).toDouble(),
+  grossNeedMm: (json['gross_need_mm'] as num?)?.toDouble(),
+  volumeM3: (json['volume_m3'] as num?)?.toDouble(),
+  areaHa: (json['area_ha'] as num?)?.toDouble(),
+  missingData:
+      (json['missing_data'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
+  hypotheses:
+      (json['hypotheses'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
+  units: Map<String, String>.from(json['units'] as Map),
+  warning: json['warning'] as String,
+);
+
+Map<String, dynamic> _$$IrrigationEstimateImplToJson(
+  _$IrrigationEstimateImpl instance,
+) => <String, dynamic>{
+  'etc_mm_per_day': instance.etcMmPerDay,
+  'net_need_mm': instance.netNeedMm,
+  'gross_need_mm': instance.grossNeedMm,
+  'volume_m3': instance.volumeM3,
+  'area_ha': instance.areaHa,
+  'missing_data': instance.missingData,
+  'hypotheses': instance.hypotheses,
+  'units': instance.units,
+  'warning': instance.warning,
+};

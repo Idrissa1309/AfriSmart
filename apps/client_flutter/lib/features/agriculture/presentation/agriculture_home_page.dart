@@ -53,6 +53,12 @@ class AgricultureHomePage extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  IconButton(
+                    tooltip: l10n.irrTitle,
+                    onPressed: () => context.push('/app/agriculture/irrigation'),
+                    icon: const Icon(Icons.water_drop_outlined,
+                        color: AfColors.brandPrimary),
+                  ),
                 ],
               ),
             ),

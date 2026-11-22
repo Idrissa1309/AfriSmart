@@ -338,3 +338,39 @@ class OverviewOut(BaseModel):
     total_expenses: float
     total_revenues: float
     gross_result: float
+
+
+class IrrigationEstimateIn(BaseModel):
+    kc: float = Field(gt=0, le=2)
+    et0_mm: float = Field(ge=0)
+    effective_rain_mm: float = Field(default=0, ge=0)
+    area_ha: float | None = Field(default=None, gt=0)
+    efficiency: float | None = Field(default=None, gt=0, le=1)
+
+
+class IrrigationEstimateOut(BaseModel):
+    etc_mm_per_day: float
+    net_need_mm: float
+    gross_need_mm: float | None
+    volume_m3: float | None
+    area_ha: float | None
+    efficiency: float | None
+    missing_data: list[str]
+    hypotheses: list[str]
+    units: dict
+    warning: str
+
+    @classmethod
+    def from_estimate(cls, estimate: dict) -> "IrrigationEstimateOut":
+        return cls(
+            etc_mm_per_day=estimate["etc_mm_per_day"],
+            net_need_mm=estimate["net_need_mm"],
+            gross_need_mm=estimate["gross_need_mm"],
+            volume_m3=estimate["volume_m3"],
+            area_ha=estimate["area_ha"],
+            efficiency=estimate["efficiency"],
+            missing_data=estimate["missing_data"],
+            hypotheses=estimate["hypotheses"],
+            units=estimate["units"],
+            warning=estimate["warning"],
+        )

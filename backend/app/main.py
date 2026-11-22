@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.errors import AppError, app_error_handler, generic_error_handler
 from app.modules.agriculture.router import router as agriculture_router
+from app.modules.ai.router import router as ai_router
 from app.modules.auth.router import router as auth_router
 from app.modules.botany.router import router as botany_router
 from app.modules.health.router import router as health_router
@@ -51,6 +52,7 @@ app.include_router(users_router, prefix="/api/v1")
 app.include_router(agriculture_router, prefix="/api/v1")
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(botany_router, prefix="/api/v1")
+app.include_router(ai_router, prefix="/api/v1")
 
 
 @app.get("/health")

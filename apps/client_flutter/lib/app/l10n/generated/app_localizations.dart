@@ -1353,6 +1353,348 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autre'**
   String get botCatAutre;
+
+  /// No description provided for @aiSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses uniquement à partir de sources validées, avec citations'**
+  String get aiSubtitle;
+
+  /// No description provided for @aiDomainAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détection auto'**
+  String get aiDomainAuto;
+
+  /// No description provided for @aiInputHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Posez votre question…'**
+  String get aiInputHint;
+
+  /// No description provided for @aiSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get aiSend;
+
+  /// No description provided for @aiEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un domaine puis posez votre question : l\'assistant répond en citant ses extraits validés.'**
+  String get aiEmpty;
+
+  /// No description provided for @aiSourcesBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses basées sur des sources fiables — l\'assistant cite ses extraits'**
+  String get aiSourcesBanner;
+
+  /// No description provided for @aiHealthDisclaimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'assistant ne remplace pas un avis médical ni un professionnel de santé.'**
+  String get aiHealthDisclaimer;
+
+  /// No description provided for @aiSafetyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signes graves détectés — appelez le SAMU au 15 15 15'**
+  String get aiSafetyTitle;
+
+  /// No description provided for @aiAbstainTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Références insuffisantes — reformulez ou consultez les fiches du module'**
+  String get aiAbstainTitle;
+
+  /// No description provided for @aiHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get aiHistory;
+
+  /// No description provided for @aiNewChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle conversation'**
+  String get aiNewChat;
+
+  /// No description provided for @aiConversationsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune conversation enregistrée.'**
+  String get aiConversationsEmpty;
+
+  /// No description provided for @aiCitations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sources citées'**
+  String get aiCitations;
+
+  /// No description provided for @phTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi personnel santé'**
+  String get phTitle;
+
+  /// No description provided for @phSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos notes et vos mesures de santé, strictement privées'**
+  String get phSubtitle;
+
+  /// No description provided for @phConsentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant de commencer'**
+  String get phConsentTitle;
+
+  /// No description provided for @phConsentText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le suivi santé est facultatif. Activez-le pour enregistrer vos notes et mesures personnelles : elles restent privées, ne sont jamais partagées et ne sont jamais utilisées par l\'assistant IA.'**
+  String get phConsentText;
+
+  /// No description provided for @phConsentSwitch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer le suivi santé'**
+  String get phConsentSwitch;
+
+  /// No description provided for @phPrivateBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données strictement personnelles — jamais utilisées par l\'IA'**
+  String get phPrivateBanner;
+
+  /// No description provided for @phNotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notes'**
+  String get phNotes;
+
+  /// No description provided for @phMeasures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mesures'**
+  String get phMeasures;
+
+  /// No description provided for @phAddNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle note'**
+  String get phAddNote;
+
+  /// No description provided for @phAddMeasure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle mesure'**
+  String get phAddMeasure;
+
+  /// No description provided for @phNoteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre (facultatif)'**
+  String get phNoteTitle;
+
+  /// No description provided for @phNoteBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu de la note'**
+  String get phNoteBody;
+
+  /// No description provided for @phNoteUntitled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note sans titre'**
+  String get phNoteUntitled;
+
+  /// No description provided for @phMetricLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de mesure'**
+  String get phMetricLabel;
+
+  /// No description provided for @phMetricPoids.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids'**
+  String get phMetricPoids;
+
+  /// No description provided for @phMetricTensionSys.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tension systolique'**
+  String get phMetricTensionSys;
+
+  /// No description provided for @phMetricTensionDia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tension diastolique'**
+  String get phMetricTensionDia;
+
+  /// No description provided for @phMetricTemperature.
+  ///
+  /// In fr, this message translates to:
+  /// **'Température'**
+  String get phMetricTemperature;
+
+  /// No description provided for @phMetricGlycemie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glycémie'**
+  String get phMetricGlycemie;
+
+  /// No description provided for @phValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur'**
+  String get phValue;
+
+  /// No description provided for @phUnit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité'**
+  String get phUnit;
+
+  /// No description provided for @phInvalidValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renseignez une valeur positive'**
+  String get phInvalidValue;
+
+  /// No description provided for @phEmptyNotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune note enregistrée.'**
+  String get phEmptyNotes;
+
+  /// No description provided for @phEmptyMeasures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune mesure enregistrée.'**
+  String get phEmptyMeasures;
+
+  /// No description provided for @phSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get phSave;
+
+  /// No description provided for @phDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get phDelete;
+
+  /// No description provided for @irrTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Estimation d\'irrigation'**
+  String get irrTitle;
+
+  /// No description provided for @irrSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin en eau de la culture : ETc = Kc × ET0 — estimation indicative'**
+  String get irrSubtitle;
+
+  /// No description provided for @irrKc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coefficient cultural (Kc)'**
+  String get irrKc;
+
+  /// No description provided for @irrEt0.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évapotranspiration de référence ET0 (mm/jour)'**
+  String get irrEt0;
+
+  /// No description provided for @irrRain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pluie efficace (mm/jour)'**
+  String get irrRain;
+
+  /// No description provided for @irrArea.
+  ///
+  /// In fr, this message translates to:
+  /// **'Surface (ha) — facultatif'**
+  String get irrArea;
+
+  /// No description provided for @irrSystem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Système d\'irrigation'**
+  String get irrSystem;
+
+  /// No description provided for @irrSystemDrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Goutte-à-goutte (90 %)'**
+  String get irrSystemDrip;
+
+  /// No description provided for @irrSystemSprinkler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aspersion (75 %)'**
+  String get irrSystemSprinkler;
+
+  /// No description provided for @irrSystemGravity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gravitaire (50 %)'**
+  String get irrSystemGravity;
+
+  /// No description provided for @irrSystemNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun — besoin net uniquement'**
+  String get irrSystemNone;
+
+  /// No description provided for @irrEstimate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Estimer'**
+  String get irrEstimate;
+
+  /// No description provided for @irrResultEtc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évapotranspiration de la culture (ETc)'**
+  String get irrResultEtc;
+
+  /// No description provided for @irrResultNet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin net'**
+  String get irrResultNet;
+
+  /// No description provided for @irrResultGross.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin brut'**
+  String get irrResultGross;
+
+  /// No description provided for @irrResultVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Volume à apporter'**
+  String get irrResultVolume;
+
+  /// No description provided for @irrMissingData.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données manquantes'**
+  String get irrMissingData;
+
+  /// No description provided for @irrHypotheses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hypothèses de calcul'**
+  String get irrHypotheses;
 }
 
 class _AppLocalizationsDelegate

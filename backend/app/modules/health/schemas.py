@@ -10,6 +10,8 @@ from app.models.health import (
     EmergencyContact,
     HealthDisease,
     HealthSource,
+    PersonalHealthNote,
+    PersonalMeasurement,
     SOURCE_KINDS,
 )
 
@@ -197,6 +199,63 @@ class CategoriesOut(BaseModel):
                 {"code": code, "label": CLINICAL_CATEGORY_LABELS[code]}
                 for code in CLINICAL_CATEGORIES
             ]
+        )
+
+
+class PersonalNoteIn(BaseModel):
+    recorded_at: date
+    title: str | None = Field(default=None, max_length=160)
+    body: str = Field(min_length=1)
+
+
+class PersonalNoteUpdateIn(BaseModel):
+    recorded_at: date | None = None
+    title: str | None = Field(default=None, max_length=160)
+    body: str | None = Field(default=None, min_length=1)
+
+
+class PersonalNoteOut(BaseModel):
+    id: str
+    recorded_at: date
+    title: str | None
+    body: str
+    created_at: datetime
+    updated_at: datetime
+
+    @classmethod
+    def from_note(cls, note: PersonalHealthNote) -> "PersonalNoteOut":
+        return cls(
+            id=str(note.id),
+            recorded_at=note.recorded_at,
+            title=note.title,
+            body=note.body,
+            created_at=note.created_at,
+            updated_at=note.updated_at,
+        )
+
+
+class PersonalMeasurementIn(BaseModel):
+    measured_at: date
+    metric: str
+    value: float = Field(gt=0)
+    unit: str = Field(min_length=1, max_length=20)
+
+
+class PersonalMeasurementOut(BaseModel):
+    id: str
+    measured_at: date
+    metric: str
+    value: float
+    unit: str
+
+    @classmethod
+    def from_measurement(cls, measurement: PersonalMeasurement) -> "PersonalMeasurementOut":
+        return cls(
+            id=str(measurement.id),
+            measured_at=measurement.measured_at,
+            metric=measurement.metric,
+            value=float(measurement.value),
+            unit=measurement.unit,
         )
 
 

@@ -208,3 +208,21 @@ class AgricultureOverview with _$AgricultureOverview {
   factory AgricultureOverview.fromJson(Map<String, dynamic> json) =>
       _$AgricultureOverviewFromJson(json);
 }
+
+@freezed
+class IrrigationEstimate with _$IrrigationEstimate {
+  const factory IrrigationEstimate({
+    @JsonKey(name: 'etc_mm_per_day') required double etcMmPerDay,
+    @JsonKey(name: 'net_need_mm') required double netNeedMm,
+    @JsonKey(name: 'gross_need_mm') double? grossNeedMm,
+    @JsonKey(name: 'volume_m3') double? volumeM3,
+    @JsonKey(name: 'area_ha') double? areaHa,
+    @JsonKey(name: 'missing_data') @Default(<String>[]) List<String> missingData,
+    @Default(<String>[]) List<String> hypotheses,
+    required Map<String, String> units,
+    required String warning,
+  }) = _IrrigationEstimate;
+
+  factory IrrigationEstimate.fromJson(Map<String, dynamic> json) =>
+      _$IrrigationEstimateFromJson(json);
+}

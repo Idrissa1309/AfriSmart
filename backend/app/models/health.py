@@ -1,9 +1,11 @@
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+HEALTH_METRICS = ("poids", "tension_systolique", "tension_diastolique", "temperature", "glycemie")
 
 from app.core.database import Base
 
@@ -100,3 +102,35 @@ class EmergencyContact(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class PersonalHealthNote(Base):
+    """Suivi santé personnel : cloisonné, jamais indexé dans le RAG ni loggé."""
+
+    __tablename__ = "health_personal_notes"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    recorded_at: Mapped[date] = mapped_column(Date)
+    title: Mapped[str | None] = mapped_column(String(160))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class PersonalMeasurement(Base):
+    __tablename__ = "health_personal_measurements"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    measured_at: Mapped[date] = mapped_column(Date)
+    metric: Mapped[str] = mapped_column(String(40))  # dans HEALTH_METRICS
+    value: Mapped[float] = mapped_column(Numeric(10, 2))
+    unit: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

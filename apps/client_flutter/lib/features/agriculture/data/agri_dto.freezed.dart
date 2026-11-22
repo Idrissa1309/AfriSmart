@@ -4246,3 +4246,390 @@ abstract class _AgricultureOverview implements AgricultureOverview {
   _$$AgricultureOverviewImplCopyWith<_$AgricultureOverviewImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+IrrigationEstimate _$IrrigationEstimateFromJson(Map<String, dynamic> json) {
+  return _IrrigationEstimate.fromJson(json);
+}
+
+/// @nodoc
+mixin _$IrrigationEstimate {
+  @JsonKey(name: 'etc_mm_per_day')
+  double get etcMmPerDay => throw _privateConstructorUsedError;
+  @JsonKey(name: 'net_need_mm')
+  double get netNeedMm => throw _privateConstructorUsedError;
+  @JsonKey(name: 'gross_need_mm')
+  double? get grossNeedMm => throw _privateConstructorUsedError;
+  @JsonKey(name: 'volume_m3')
+  double? get volumeM3 => throw _privateConstructorUsedError;
+  @JsonKey(name: 'area_ha')
+  double? get areaHa => throw _privateConstructorUsedError;
+  @JsonKey(name: 'missing_data')
+  List<String> get missingData => throw _privateConstructorUsedError;
+  List<String> get hypotheses => throw _privateConstructorUsedError;
+  Map<String, String> get units => throw _privateConstructorUsedError;
+  String get warning => throw _privateConstructorUsedError;
+
+  /// Serializes this IrrigationEstimate to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of IrrigationEstimate
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $IrrigationEstimateCopyWith<IrrigationEstimate> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $IrrigationEstimateCopyWith<$Res> {
+  factory $IrrigationEstimateCopyWith(
+    IrrigationEstimate value,
+    $Res Function(IrrigationEstimate) then,
+  ) = _$IrrigationEstimateCopyWithImpl<$Res, IrrigationEstimate>;
+  @useResult
+  $Res call({
+    @JsonKey(name: 'etc_mm_per_day') double etcMmPerDay,
+    @JsonKey(name: 'net_need_mm') double netNeedMm,
+    @JsonKey(name: 'gross_need_mm') double? grossNeedMm,
+    @JsonKey(name: 'volume_m3') double? volumeM3,
+    @JsonKey(name: 'area_ha') double? areaHa,
+    @JsonKey(name: 'missing_data') List<String> missingData,
+    List<String> hypotheses,
+    Map<String, String> units,
+    String warning,
+  });
+}
+
+/// @nodoc
+class _$IrrigationEstimateCopyWithImpl<$Res, $Val extends IrrigationEstimate>
+    implements $IrrigationEstimateCopyWith<$Res> {
+  _$IrrigationEstimateCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of IrrigationEstimate
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? etcMmPerDay = null,
+    Object? netNeedMm = null,
+    Object? grossNeedMm = freezed,
+    Object? volumeM3 = freezed,
+    Object? areaHa = freezed,
+    Object? missingData = null,
+    Object? hypotheses = null,
+    Object? units = null,
+    Object? warning = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            etcMmPerDay: null == etcMmPerDay
+                ? _value.etcMmPerDay
+                : etcMmPerDay // ignore: cast_nullable_to_non_nullable
+                      as double,
+            netNeedMm: null == netNeedMm
+                ? _value.netNeedMm
+                : netNeedMm // ignore: cast_nullable_to_non_nullable
+                      as double,
+            grossNeedMm: freezed == grossNeedMm
+                ? _value.grossNeedMm
+                : grossNeedMm // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            volumeM3: freezed == volumeM3
+                ? _value.volumeM3
+                : volumeM3 // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            areaHa: freezed == areaHa
+                ? _value.areaHa
+                : areaHa // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            missingData: null == missingData
+                ? _value.missingData
+                : missingData // ignore: cast_nullable_to_non_nullable
+                      as List<String>,
+            hypotheses: null == hypotheses
+                ? _value.hypotheses
+                : hypotheses // ignore: cast_nullable_to_non_nullable
+                      as List<String>,
+            units: null == units
+                ? _value.units
+                : units // ignore: cast_nullable_to_non_nullable
+                      as Map<String, String>,
+            warning: null == warning
+                ? _value.warning
+                : warning // ignore: cast_nullable_to_non_nullable
+                      as String,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$IrrigationEstimateImplCopyWith<$Res>
+    implements $IrrigationEstimateCopyWith<$Res> {
+  factory _$$IrrigationEstimateImplCopyWith(
+    _$IrrigationEstimateImpl value,
+    $Res Function(_$IrrigationEstimateImpl) then,
+  ) = __$$IrrigationEstimateImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    @JsonKey(name: 'etc_mm_per_day') double etcMmPerDay,
+    @JsonKey(name: 'net_need_mm') double netNeedMm,
+    @JsonKey(name: 'gross_need_mm') double? grossNeedMm,
+    @JsonKey(name: 'volume_m3') double? volumeM3,
+    @JsonKey(name: 'area_ha') double? areaHa,
+    @JsonKey(name: 'missing_data') List<String> missingData,
+    List<String> hypotheses,
+    Map<String, String> units,
+    String warning,
+  });
+}
+
+/// @nodoc
+class __$$IrrigationEstimateImplCopyWithImpl<$Res>
+    extends _$IrrigationEstimateCopyWithImpl<$Res, _$IrrigationEstimateImpl>
+    implements _$$IrrigationEstimateImplCopyWith<$Res> {
+  __$$IrrigationEstimateImplCopyWithImpl(
+    _$IrrigationEstimateImpl _value,
+    $Res Function(_$IrrigationEstimateImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of IrrigationEstimate
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? etcMmPerDay = null,
+    Object? netNeedMm = null,
+    Object? grossNeedMm = freezed,
+    Object? volumeM3 = freezed,
+    Object? areaHa = freezed,
+    Object? missingData = null,
+    Object? hypotheses = null,
+    Object? units = null,
+    Object? warning = null,
+  }) {
+    return _then(
+      _$IrrigationEstimateImpl(
+        etcMmPerDay: null == etcMmPerDay
+            ? _value.etcMmPerDay
+            : etcMmPerDay // ignore: cast_nullable_to_non_nullable
+                  as double,
+        netNeedMm: null == netNeedMm
+            ? _value.netNeedMm
+            : netNeedMm // ignore: cast_nullable_to_non_nullable
+                  as double,
+        grossNeedMm: freezed == grossNeedMm
+            ? _value.grossNeedMm
+            : grossNeedMm // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        volumeM3: freezed == volumeM3
+            ? _value.volumeM3
+            : volumeM3 // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        areaHa: freezed == areaHa
+            ? _value.areaHa
+            : areaHa // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        missingData: null == missingData
+            ? _value._missingData
+            : missingData // ignore: cast_nullable_to_non_nullable
+                  as List<String>,
+        hypotheses: null == hypotheses
+            ? _value._hypotheses
+            : hypotheses // ignore: cast_nullable_to_non_nullable
+                  as List<String>,
+        units: null == units
+            ? _value._units
+            : units // ignore: cast_nullable_to_non_nullable
+                  as Map<String, String>,
+        warning: null == warning
+            ? _value.warning
+            : warning // ignore: cast_nullable_to_non_nullable
+                  as String,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$IrrigationEstimateImpl implements _IrrigationEstimate {
+  const _$IrrigationEstimateImpl({
+    @JsonKey(name: 'etc_mm_per_day') required this.etcMmPerDay,
+    @JsonKey(name: 'net_need_mm') required this.netNeedMm,
+    @JsonKey(name: 'gross_need_mm') this.grossNeedMm,
+    @JsonKey(name: 'volume_m3') this.volumeM3,
+    @JsonKey(name: 'area_ha') this.areaHa,
+    @JsonKey(name: 'missing_data')
+    final List<String> missingData = const <String>[],
+    final List<String> hypotheses = const <String>[],
+    required final Map<String, String> units,
+    required this.warning,
+  }) : _missingData = missingData,
+       _hypotheses = hypotheses,
+       _units = units;
+
+  factory _$IrrigationEstimateImpl.fromJson(Map<String, dynamic> json) =>
+      _$$IrrigationEstimateImplFromJson(json);
+
+  @override
+  @JsonKey(name: 'etc_mm_per_day')
+  final double etcMmPerDay;
+  @override
+  @JsonKey(name: 'net_need_mm')
+  final double netNeedMm;
+  @override
+  @JsonKey(name: 'gross_need_mm')
+  final double? grossNeedMm;
+  @override
+  @JsonKey(name: 'volume_m3')
+  final double? volumeM3;
+  @override
+  @JsonKey(name: 'area_ha')
+  final double? areaHa;
+  final List<String> _missingData;
+  @override
+  @JsonKey(name: 'missing_data')
+  List<String> get missingData {
+    if (_missingData is EqualUnmodifiableListView) return _missingData;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_missingData);
+  }
+
+  final List<String> _hypotheses;
+  @override
+  @JsonKey()
+  List<String> get hypotheses {
+    if (_hypotheses is EqualUnmodifiableListView) return _hypotheses;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_hypotheses);
+  }
+
+  final Map<String, String> _units;
+  @override
+  Map<String, String> get units {
+    if (_units is EqualUnmodifiableMapView) return _units;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_units);
+  }
+
+  @override
+  final String warning;
+
+  @override
+  String toString() {
+    return 'IrrigationEstimate(etcMmPerDay: $etcMmPerDay, netNeedMm: $netNeedMm, grossNeedMm: $grossNeedMm, volumeM3: $volumeM3, areaHa: $areaHa, missingData: $missingData, hypotheses: $hypotheses, units: $units, warning: $warning)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$IrrigationEstimateImpl &&
+            (identical(other.etcMmPerDay, etcMmPerDay) ||
+                other.etcMmPerDay == etcMmPerDay) &&
+            (identical(other.netNeedMm, netNeedMm) ||
+                other.netNeedMm == netNeedMm) &&
+            (identical(other.grossNeedMm, grossNeedMm) ||
+                other.grossNeedMm == grossNeedMm) &&
+            (identical(other.volumeM3, volumeM3) ||
+                other.volumeM3 == volumeM3) &&
+            (identical(other.areaHa, areaHa) || other.areaHa == areaHa) &&
+            const DeepCollectionEquality().equals(
+              other._missingData,
+              _missingData,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other._hypotheses,
+              _hypotheses,
+            ) &&
+            const DeepCollectionEquality().equals(other._units, _units) &&
+            (identical(other.warning, warning) || other.warning == warning));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    etcMmPerDay,
+    netNeedMm,
+    grossNeedMm,
+    volumeM3,
+    areaHa,
+    const DeepCollectionEquality().hash(_missingData),
+    const DeepCollectionEquality().hash(_hypotheses),
+    const DeepCollectionEquality().hash(_units),
+    warning,
+  );
+
+  /// Create a copy of IrrigationEstimate
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$IrrigationEstimateImplCopyWith<_$IrrigationEstimateImpl> get copyWith =>
+      __$$IrrigationEstimateImplCopyWithImpl<_$IrrigationEstimateImpl>(
+        this,
+        _$identity,
+      );
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$IrrigationEstimateImplToJson(this);
+  }
+}
+
+abstract class _IrrigationEstimate implements IrrigationEstimate {
+  const factory _IrrigationEstimate({
+    @JsonKey(name: 'etc_mm_per_day') required final double etcMmPerDay,
+    @JsonKey(name: 'net_need_mm') required final double netNeedMm,
+    @JsonKey(name: 'gross_need_mm') final double? grossNeedMm,
+    @JsonKey(name: 'volume_m3') final double? volumeM3,
+    @JsonKey(name: 'area_ha') final double? areaHa,
+    @JsonKey(name: 'missing_data') final List<String> missingData,
+    final List<String> hypotheses,
+    required final Map<String, String> units,
+    required final String warning,
+  }) = _$IrrigationEstimateImpl;
+
+  factory _IrrigationEstimate.fromJson(Map<String, dynamic> json) =
+      _$IrrigationEstimateImpl.fromJson;
+
+  @override
+  @JsonKey(name: 'etc_mm_per_day')
+  double get etcMmPerDay;
+  @override
+  @JsonKey(name: 'net_need_mm')
+  double get netNeedMm;
+  @override
+  @JsonKey(name: 'gross_need_mm')
+  double? get grossNeedMm;
+  @override
+  @JsonKey(name: 'volume_m3')
+  double? get volumeM3;
+  @override
+  @JsonKey(name: 'area_ha')
+  double? get areaHa;
+  @override
+  @JsonKey(name: 'missing_data')
+  List<String> get missingData;
+  @override
+  List<String> get hypotheses;
+  @override
+  Map<String, String> get units;
+  @override
+  String get warning;
+
+  /// Create a copy of IrrigationEstimate
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$IrrigationEstimateImplCopyWith<_$IrrigationEstimateImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

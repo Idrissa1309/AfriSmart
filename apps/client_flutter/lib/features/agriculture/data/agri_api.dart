@@ -152,4 +152,22 @@ class AgricultureApi {
     final response = await _dio.get('/agriculture/overview');
     return AgricultureOverview.fromJson((response.data as Map).cast<String, dynamic>());
   }
+
+  Future<IrrigationEstimate> estimateIrrigation({
+    required double kc,
+    required double et0Mm,
+    double effectiveRainMm = 0.0,
+    double? areaHa,
+    double? efficiency,
+  }) async {
+    final response = await _dio.post('/agriculture/irrigation/estimate', data: {
+      'kc': kc,
+      'et0_mm': et0Mm,
+      'effective_rain_mm': effectiveRainMm,
+      'area_ha': ?areaHa,
+      'efficiency': ?efficiency,
+    });
+    return IrrigationEstimate.fromJson(
+        (response.data as Map).cast<String, dynamic>());
+  }
 }

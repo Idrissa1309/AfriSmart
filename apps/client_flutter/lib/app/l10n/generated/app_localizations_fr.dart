@@ -667,4 +667,185 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get botCatAutre => 'Autre';
+
+  @override
+  String get aiSubtitle =>
+      'Réponses uniquement à partir de sources validées, avec citations';
+
+  @override
+  String get aiDomainAuto => 'Détection auto';
+
+  @override
+  String get aiInputHint => 'Posez votre question…';
+
+  @override
+  String get aiSend => 'Envoyer';
+
+  @override
+  String get aiEmpty =>
+      'Choisissez un domaine puis posez votre question : l\'assistant répond en citant ses extraits validés.';
+
+  @override
+  String get aiSourcesBanner =>
+      'Réponses basées sur des sources fiables — l\'assistant cite ses extraits';
+
+  @override
+  String get aiHealthDisclaimer =>
+      'L\'assistant ne remplace pas un avis médical ni un professionnel de santé.';
+
+  @override
+  String get aiSafetyTitle =>
+      'Signes graves détectés — appelez le SAMU au 15 15 15';
+
+  @override
+  String get aiAbstainTitle =>
+      'Références insuffisantes — reformulez ou consultez les fiches du module';
+
+  @override
+  String get aiHistory => 'Historique';
+
+  @override
+  String get aiNewChat => 'Nouvelle conversation';
+
+  @override
+  String get aiConversationsEmpty => 'Aucune conversation enregistrée.';
+
+  @override
+  String get aiCitations => 'Sources citées';
+
+  @override
+  String get phTitle => 'Suivi personnel santé';
+
+  @override
+  String get phSubtitle =>
+      'Vos notes et vos mesures de santé, strictement privées';
+
+  @override
+  String get phConsentTitle => 'Avant de commencer';
+
+  @override
+  String get phConsentText =>
+      'Le suivi santé est facultatif. Activez-le pour enregistrer vos notes et mesures personnelles : elles restent privées, ne sont jamais partagées et ne sont jamais utilisées par l\'assistant IA.';
+
+  @override
+  String get phConsentSwitch => 'Activer le suivi santé';
+
+  @override
+  String get phPrivateBanner =>
+      'Données strictement personnelles — jamais utilisées par l\'IA';
+
+  @override
+  String get phNotes => 'Notes';
+
+  @override
+  String get phMeasures => 'Mesures';
+
+  @override
+  String get phAddNote => 'Nouvelle note';
+
+  @override
+  String get phAddMeasure => 'Nouvelle mesure';
+
+  @override
+  String get phNoteTitle => 'Titre (facultatif)';
+
+  @override
+  String get phNoteBody => 'Contenu de la note';
+
+  @override
+  String get phNoteUntitled => 'Note sans titre';
+
+  @override
+  String get phMetricLabel => 'Type de mesure';
+
+  @override
+  String get phMetricPoids => 'Poids';
+
+  @override
+  String get phMetricTensionSys => 'Tension systolique';
+
+  @override
+  String get phMetricTensionDia => 'Tension diastolique';
+
+  @override
+  String get phMetricTemperature => 'Température';
+
+  @override
+  String get phMetricGlycemie => 'Glycémie';
+
+  @override
+  String get phValue => 'Valeur';
+
+  @override
+  String get phUnit => 'Unité';
+
+  @override
+  String get phInvalidValue => 'Renseignez une valeur positive';
+
+  @override
+  String get phEmptyNotes => 'Aucune note enregistrée.';
+
+  @override
+  String get phEmptyMeasures => 'Aucune mesure enregistrée.';
+
+  @override
+  String get phSave => 'Enregistrer';
+
+  @override
+  String get phDelete => 'Supprimer';
+
+  @override
+  String get irrTitle => 'Estimation d\'irrigation';
+
+  @override
+  String get irrSubtitle =>
+      'Besoin en eau de la culture : ETc = Kc × ET0 — estimation indicative';
+
+  @override
+  String get irrKc => 'Coefficient cultural (Kc)';
+
+  @override
+  String get irrEt0 => 'Évapotranspiration de référence ET0 (mm/jour)';
+
+  @override
+  String get irrRain => 'Pluie efficace (mm/jour)';
+
+  @override
+  String get irrArea => 'Surface (ha) — facultatif';
+
+  @override
+  String get irrSystem => 'Système d\'irrigation';
+
+  @override
+  String get irrSystemDrip => 'Goutte-à-goutte (90 %)';
+
+  @override
+  String get irrSystemSprinkler => 'Aspersion (75 %)';
+
+  @override
+  String get irrSystemGravity => 'Gravitaire (50 %)';
+
+  @override
+  String get irrSystemNone => 'Aucun — besoin net uniquement';
+
+  @override
+  String get irrEstimate => 'Estimer';
+
+  @override
+  String get irrResultEtc => 'Évapotranspiration de la culture (ETc)';
+
+  @override
+  String get irrResultNet => 'Besoin net';
+
+  @override
+  String get irrResultGross => 'Besoin brut';
+
+  @override
+  String get irrResultVolume => 'Volume à apporter';
+
+  @override
+  String get irrMissingData => 'Données manquantes';
+
+  @override
+  String get irrHypotheses => 'Hypothèses de calcul';
 }

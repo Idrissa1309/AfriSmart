@@ -16,6 +16,7 @@ from app.models.agriculture import (
     Revenue,
 )
 from app.core.errors import not_found_error
+from app.domain_services.irrigation import estimate_irrigation
 
 from .schemas import (
     ActivityIn,
@@ -33,6 +34,8 @@ from .schemas import (
     FarmUpdateIn,
     HarvestIn,
     HarvestOut,
+    IrrigationEstimateIn,
+    IrrigationEstimateOut,
     OverviewOut,
     ParcelIn,
     ParcelOut,
@@ -494,3 +497,18 @@ async def list_revenues(
         reverse=True,
     )
     return [RevenueOut.from_revenue(r) for r in revenues]
+
+
+@router.post("/irrigation/estimate", response_model=IrrigationEstimateOut)
+async def estimate_irrigation_endpoint(
+    data: IrrigationEstimateIn, _: CurrentUser
+) -> IrrigationEstimateOut:
+    return IrrigationEstimateOut.from_estimate(
+        estimate_irrigation(
+            kc=data.kc,
+            et0_mm=data.et0_mm,
+            effective_rain_mm=data.effective_rain_mm,
+            area_ha=data.area_ha,
+            efficiency=data.efficiency,
+        )
+    )
