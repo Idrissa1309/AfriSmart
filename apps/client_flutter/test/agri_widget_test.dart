@@ -55,7 +55,6 @@ void main() {
     await _pumpHome(tester);
 
     expect(find.text('Aucune exploitation pour le moment.'), findsOneWidget);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
     expect(find.text('Nouvelle exploitation'), findsWidgets);
   });
 }

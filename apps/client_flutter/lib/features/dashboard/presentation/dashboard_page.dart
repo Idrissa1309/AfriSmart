@@ -21,7 +21,6 @@ class _ActivityEntry {
   final Color iconColor;
   final Color iconBackground;
   final String label;
-  final String detail;
 
   const _ActivityEntry({
     required this.date,
@@ -29,15 +28,21 @@ class _ActivityEntry {
     required this.iconColor,
     required this.iconBackground,
     required this.label,
-    required this.detail,
   });
 }
 
-class DashboardPage extends ConsumerWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  bool _showAllActivities = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authControllerProvider).value;
     final name = user?.fullName ?? '';
@@ -53,12 +58,25 @@ class DashboardPage extends ConsumerWidget {
         .watch(botanicalPlantsProvider((category: '', region: '', query: '')))
         .value;
 
+    final now = DateTime.now();
+    final farmsDelta =
+        farms.where((farm) => _sameMonth(farm.createdAt, now)).length;
+    final consultationsDelta =
+        notes.where((note) => _sameMonth(_parse(note.recordedAt, now), now)).length;
+    final aiDelta = conversations
+        .where((conversation) =>
+            _sameMonth(_parse(conversation.updatedAt, now), now))
+        .length;
+
     final activities = _collectActivities(
       l10n: l10n,
       conversations: conversations,
       notes: notes,
       farms: farms,
     );
+    final visibleActivities = _showAllActivities
+        ? activities
+        : activities.take(5).toList();
 
     return Scaffold(
       backgroundColor: AfColors.page,
@@ -80,7 +98,7 @@ class DashboardPage extends ConsumerWidget {
                               ? l10n.navDashboard
                               : l10n.dashboardGreeting(firstName),
                           style: const TextStyle(
-                            fontSize: 24,
+                            fontSize: 26,
                             fontWeight: FontWeight.w800,
                             color: AfColors.textPrimary,
                           ),
@@ -122,7 +140,7 @@ class DashboardPage extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          formatDate(DateTime.now()),
+                          formatDate(now),
                           style: const TextStyle(
                             fontSize: 12,
                             color: AfColors.textSecondary,
@@ -144,116 +162,77 @@ class DashboardPage extends ConsumerWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16,
-                    mainAxisExtent: 160,
+                    mainAxisExtent: 172,
+                    childAspectRatio: 1,
                     children: [
                       _kpiCard(
-                        icon: Icons.agriculture_outlined,
+                        icon: Icons.eco_outlined,
                         iconColor: AfColors.brandPrimary,
-                        iconBackground: AfColors.brandPrimarySoft,
+                        background: AfColors.brandPrimarySoft,
                         label: l10n.kpiFarms,
                         value: '${overview.value?.farms ?? farms.length}',
+                        delta: farmsDelta > 0
+                            ? l10n.kpiMonthlyDelta(farmsDelta)
+                            : null,
+                        deltaColor: AfColors.brandPrimary,
                       ),
                       _kpiCard(
                         icon: Icons.monitor_heart_outlined,
                         iconColor: AfColors.accentHealth,
-                        iconBackground: AfColors.accentHealthSoft,
+                        background: AfColors.accentHealthSoft,
                         label: l10n.kpiConsultations,
                         value: '${notes.length + measurements.length}',
+                        delta: consultationsDelta > 0
+                            ? l10n.kpiMonthlyDelta(consultationsDelta)
+                            : null,
+                        deltaColor: AfColors.accentHealth,
                       ),
                       _kpiCard(
                         icon: Icons.local_florist_outlined,
                         iconColor: AfColors.accentBotany,
-                        iconBackground: AfColors.accentBotanySoft,
+                        background: AfColors.accentBotanySoft,
                         label: l10n.kpiPlantes,
                         value: '${plants?.length ?? 0}',
+                        delta: null,
+                        deltaColor: AfColors.accentBotany,
                       ),
                       _kpiCard(
-                        icon: Icons.smart_toy_outlined,
+                        icon: Icons.chat_bubble_outlined,
                         iconColor: AfColors.accentAi,
-                        iconBackground: AfColors.accentAiSoft,
+                        background: AfColors.accentAiSoft,
                         label: l10n.kpiQuestionsAi,
                         value: '${conversations.length}',
+                        delta: aiDelta > 0 ? l10n.kpiMonthlyDelta(aiDelta) : null,
+                        deltaColor: AfColors.accentAi,
                       ),
                     ],
                   );
                 },
               ),
               const SizedBox(height: 24),
-              AfCard(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AfColors.accentWarningSoft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.lightbulb_outline,
-                        color: AfColors.accentWarning,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.tipOfDay,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AfColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.tipOfDayText,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              height: 1.5,
-                              color: AfColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              AfCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.recentActivity,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AfColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (activities.isEmpty)
-                      SizedBox(
-                        height: 160,
-                        child: AfEmptyState(
-                          icon: Icons.hourglass_empty,
-                          message: l10n.noRecentActivity,
-                        ),
-                      )
-                    else
-                      for (final entry in activities) ...[
-                        _ActivityTile(entry: entry, timeLabel: _timeAgo(l10n, entry.date)),
-                        if (entry != activities.last)
-                          const Divider(height: 12),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isWide = constraints.maxWidth >= 800;
+                  final activityCard = _activityCard(l10n, visibleActivities);
+                  final tipCard = _tipCard(l10n);
+                  if (isWide) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 3, child: activityCard),
+                        const SizedBox(width: 16),
+                        Expanded(flex: 2, child: tipCard),
                       ],
-                  ],
-                ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      activityCard,
+                      const SizedBox(height: 16),
+                      tipCard,
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -262,6 +241,117 @@ class DashboardPage extends ConsumerWidget {
     );
   }
 
+  Widget _activityCard(AppLocalizations l10n, List<_ActivityEntry> entries) {
+    return AfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.recentActivity,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: AfColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (entries.isEmpty)
+            SizedBox(
+              height: 160,
+              child: AfEmptyState(
+                icon: Icons.hourglass_empty,
+                message: l10n.noRecentActivity,
+              ),
+            )
+          else
+            for (final entry in entries) ...[
+              _ActivityTile(entry: entry, timeLabel: _timeAgo(l10n, entry.date)),
+              if (entry != entries.last) const Divider(height: 12),
+            ],
+          if (entries.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => setState(() =>
+                    _showAllActivities = !_showAllActivities),
+                child: Text(
+                  _showAllActivities ? l10n.viewLess : l10n.viewAll,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AfColors.brandPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _tipCard(AppLocalizations l10n) {
+    return AfCard(
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AfRadii.card),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.lightbulb,
+                    color: AfColors.accentWarning,
+                    size: 26,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.tipOfDay,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AfColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Text(
+                l10n.tipOfDayText,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.5,
+                  color: AfColors.textSecondary,
+                ),
+              ),
+            ),
+            Image.asset(
+              'assets/images/seedlings.jpg',
+              width: double.infinity,
+              height: 150,
+              fit: BoxFit.cover,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool _sameMonth(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month;
+
+  DateTime _parse(String value, DateTime fallback) =>
+      DateTime.tryParse(value) ?? fallback;
+
   List<_ActivityEntry> _collectActivities({
     required AppLocalizations l10n,
     required List<ConversationDto> conversations,
@@ -269,37 +359,33 @@ class DashboardPage extends ConsumerWidget {
     required List<Farm> farms,
   }) {
     final entries = <_ActivityEntry>[
-      for (final conversation in conversations.take(3))
+      for (final conversation in conversations)
         _ActivityEntry(
-          date: DateTime.tryParse(conversation.updatedAt) ??
-              DateTime.now(),
-          icon: Icons.smart_toy_outlined,
+          date: DateTime.tryParse(conversation.updatedAt) ?? DateTime.now(),
+          icon: Icons.chat_bubble_outlined,
           iconColor: AfColors.accentAi,
           iconBackground: AfColors.accentAiSoft,
           label: l10n.activityAiQuestion,
-          detail: conversation.title,
         ),
-      for (final note in notes.take(3))
+      for (final note in notes)
         _ActivityEntry(
           date: DateTime.tryParse(note.recordedAt) ?? DateTime.now(),
           icon: Icons.monitor_heart_outlined,
           iconColor: AfColors.accentHealth,
           iconBackground: AfColors.accentHealthSoft,
           label: l10n.activityHealthNote,
-          detail: note.title ?? note.body,
         ),
-      for (final farm in farms.take(3))
+      for (final farm in farms)
         _ActivityEntry(
           date: farm.createdAt,
-          icon: Icons.agriculture_outlined,
+          icon: Icons.eco_outlined,
           iconColor: AfColors.brandPrimary,
           iconBackground: AfColors.brandPrimarySoft,
           label: l10n.activityFarmAdded,
-          detail: farm.name,
         ),
     ];
     entries.sort((a, b) => b.date.compareTo(a.date));
-    return entries.take(5).toList();
+    return entries;
   }
 
   String _timeAgo(AppLocalizations l10n, DateTime date) {
@@ -313,14 +399,16 @@ class DashboardPage extends ConsumerWidget {
   Widget _kpiCard({
     required IconData icon,
     required Color iconColor,
-    required Color iconBackground,
+    required Color background,
     required String label,
     required String value,
+    required String? delta,
+    required Color deltaColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AfColors.surface,
+        color: background,
         borderRadius: BorderRadius.circular(AfRadii.card),
         boxShadow: const [
           BoxShadow(
@@ -333,32 +421,57 @@ class DashboardPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: iconBackground,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: iconColor, size: 22),
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: const BoxDecoration(
+                  color: AfColors.surface,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AfColors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AfColors.textSecondary,
+          const Spacer(),
+          Center(
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
+                color: AfColors.textPrimary,
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              color: AfColors.textPrimary,
+          Center(
+            child: SizedBox(
+              height: 18,
+              child: delta == null
+                  ? null
+                  : Text(
+                      delta,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: deltaColor,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -384,33 +497,21 @@ class _ActivityTile extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               color: entry.iconBackground,
-              borderRadius: BorderRadius.circular(12),
+              shape: BoxShape.circle,
             ),
-            child: Icon(entry.icon, color: entry.iconColor, size: 20),
+            child: Icon(entry.icon, color: entry.iconColor, size: 19),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.label,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AfColors.textPrimary,
-                  ),
-                ),
-                Text(
-                  entry.detail,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AfColors.textSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            child: Text(
+              entry.label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AfColors.textPrimary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 8),

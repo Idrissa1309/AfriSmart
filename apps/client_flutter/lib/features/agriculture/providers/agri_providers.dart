@@ -35,12 +35,14 @@ class FarmsController extends AsyncNotifier<List<Farm>> {
         );
     ref.invalidateSelf();
     ref.invalidate(agricultureOverviewProvider);
+    ref.invalidate(agriAggregatesProvider);
   }
 
   Future<void> deleteFarm(String farmId) async {
     await ref.read(agricultureRepositoryProvider).deleteFarm(farmId);
     ref.invalidateSelf();
     ref.invalidate(agricultureOverviewProvider);
+    ref.invalidate(agriAggregatesProvider);
   }
 }
 
@@ -51,6 +53,7 @@ class FarmDetailController extends FamilyAsyncNotifier<FarmDetail, String> {
   void _refresh() {
     ref.invalidateSelf();
     ref.invalidate(agricultureOverviewProvider);
+    ref.invalidate(agriAggregatesProvider);
   }
 
   @override
@@ -182,3 +185,62 @@ class FarmDetailController extends FamilyAsyncNotifier<FarmDetail, String> {
 final farmDetailProvider = AsyncNotifierProvider.family<FarmDetailController, FarmDetail, String>(
   FarmDetailController.new,
 );
+
+class AgriAggregates {
+  const AgriAggregates({
+    required this.farms,
+    required this.campaignsByFarm,
+    required this.plantingsByCampaign,
+    required this.activities,
+    required this.harvests,
+    required this.expenses,
+    required this.revenues,
+    required this.summaries,
+  });
+
+  final List<Farm> farms;
+  final Map<String, List<Campaign>> campaignsByFarm;
+  final Map<String, List<Planting>> plantingsByCampaign;
+  final List<Activity> activities;
+  final List<Harvest> harvests;
+  final List<Expense> expenses;
+  final List<Revenue> revenues;
+  final Map<String, FarmSummary> summaries;
+}
+
+final agriAggregatesProvider = FutureProvider<AgriAggregates>((ref) async {
+  final repo = ref.watch(agricultureRepositoryProvider);
+  final farms = await repo.listFarms();
+  final campaignsByFarm = <String, List<Campaign>>{};
+  final plantingsByCampaign = <String, List<Planting>>{};
+  final activities = <Activity>[];
+  final harvests = <Harvest>[];
+  final expenses = <Expense>[];
+  final revenues = <Revenue>[];
+  final summaries = <String, FarmSummary>{};
+  for (final farm in farms) {
+    final campaigns = await repo.listCampaigns(farm.id);
+    campaignsByFarm[farm.id] = campaigns;
+    for (final campaign in campaigns) {
+      final plantings = await repo.listPlantings(campaign.id);
+      plantingsByCampaign[campaign.id] = plantings;
+      for (final planting in plantings) {
+        activities.addAll(await repo.listActivities(planting.id));
+        harvests.addAll(await repo.listHarvests(planting.id));
+      }
+    }
+    expenses.addAll(await repo.listExpenses(farm.id));
+    revenues.addAll(await repo.listRevenues(farm.id));
+    summaries[farm.id] = await repo.farmSummary(farm.id);
+  }
+  return AgriAggregates(
+    farms: farms,
+    campaignsByFarm: campaignsByFarm,
+    plantingsByCampaign: plantingsByCampaign,
+    activities: activities,
+    harvests: harvests,
+    expenses: expenses,
+    revenues: revenues,
+    summaries: summaries,
+  );
+});

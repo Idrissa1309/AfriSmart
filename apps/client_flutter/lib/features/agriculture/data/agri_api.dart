@@ -12,6 +12,41 @@ class AgricultureApi {
     return (response.data as List).map((e) => Farm.fromJson((e as Map).cast<String, dynamic>())).toList();
   }
 
+  Future<List<Campaign>> listCampaigns(String farmId) async {
+    final response = await _dio.get('/agriculture/farms/$farmId/campaigns');
+    return (response.data as List).map((e) => Campaign.fromJson((e as Map).cast<String, dynamic>())).toList();
+  }
+
+  Future<List<Planting>> listPlantings(String campaignId) async {
+    final response = await _dio.get('/agriculture/campaigns/$campaignId/plantings');
+    return (response.data as List).map((e) => Planting.fromJson((e as Map).cast<String, dynamic>())).toList();
+  }
+
+  Future<List<Activity>> listActivities(String plantingId) async {
+    final response = await _dio.get('/agriculture/plantings/$plantingId/activities');
+    return (response.data as List).map((e) => Activity.fromJson((e as Map).cast<String, dynamic>())).toList();
+  }
+
+  Future<List<Harvest>> listHarvests(String plantingId) async {
+    final response = await _dio.get('/agriculture/plantings/$plantingId/harvests');
+    return (response.data as List).map((e) => Harvest.fromJson((e as Map).cast<String, dynamic>())).toList();
+  }
+
+  Future<List<Expense>> listExpenses(String farmId) async {
+    final response = await _dio.get('/agriculture/farms/$farmId/expenses');
+    return (response.data as List).map((e) => Expense.fromJson((e as Map).cast<String, dynamic>())).toList();
+  }
+
+  Future<List<Revenue>> listRevenues(String farmId) async {
+    final response = await _dio.get('/agriculture/farms/$farmId/revenues');
+    return (response.data as List).map((e) => Revenue.fromJson((e as Map).cast<String, dynamic>())).toList();
+  }
+
+  Future<FarmSummary> farmSummary(String farmId) async {
+    final response = await _dio.get('/agriculture/farms/$farmId/summary');
+    return FarmSummary.fromJson((response.data as Map).cast<String, dynamic>());
+  }
+
   Future<Farm> createFarm({
     required String name,
     String? region,

@@ -17,6 +17,62 @@ class AgricultureRepository {
     }
   }
 
+  Future<List<Campaign>> listCampaigns(String farmId) async {
+    try {
+      return await _api.listCampaigns(farmId);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<List<Planting>> listPlantings(String campaignId) async {
+    try {
+      return await _api.listPlantings(campaignId);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<List<Activity>> listActivities(String plantingId) async {
+    try {
+      return await _api.listActivities(plantingId);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<List<Harvest>> listHarvests(String plantingId) async {
+    try {
+      return await _api.listHarvests(plantingId);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<List<Expense>> listExpenses(String farmId) async {
+    try {
+      return await _api.listExpenses(farmId);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<List<Revenue>> listRevenues(String farmId) async {
+    try {
+      return await _api.listRevenues(farmId);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<FarmSummary> farmSummary(String farmId) async {
+    try {
+      return await _api.farmSummary(farmId);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<Farm> createFarm({
     required String name,
     String? region,

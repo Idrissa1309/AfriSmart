@@ -28,7 +28,8 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: Routes.landing,
+    // Sans initialLocation : le web démarre sur l'URL du navigateur
+    // (deep-links et rafraîchissements respectés) ; le natif démarre sur '/'.
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       if (auth.isLoading) return null;

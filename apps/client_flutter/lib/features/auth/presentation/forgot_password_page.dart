@@ -93,10 +93,20 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final form = _resetStep ? _buildResetForm(l10n) : _buildRequestForm(l10n);
+
     return AuthScaffold(
       title: l10n.forgotTitle,
       subtitle: l10n.forgotSubtitle,
-      child: _resetStep ? _buildResetForm(l10n) : _buildRequestForm(l10n),
+      bottomImage: 'assets/images/auth_savanna.jpg',
+      formFields: form,
+      belowFields: const SizedBox.shrink(),
+      footer: Center(
+        child: TextButton(
+          onPressed: () => context.go(Routes.login),
+          child: Text(l10n.signIn),
+        ),
+      ),
     );
   }
 
@@ -109,23 +119,20 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
           AfTextField(
             label: l10n.fieldEmailPhone,
             controller: _identifier,
-            prefixIcon: Icons.alternate_email,
+            showLabelAbove: false,
+            prefixIcon: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _requestToken(),
             validator: Validators.identifier,
           ),
-          const SizedBox(height: 16),
-          AfButton(
-            label: l10n.sendResetToken,
-            loading: _busy,
-            onPressed: _requestToken,
-          ),
-          const SizedBox(height: 16),
-          Center(
-            child: TextButton(
-              onPressed: () => context.go(Routes.login),
-              child: Text(l10n.signIn),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: AfButton(
+              label: l10n.sendResetToken,
+              loading: _busy,
+              onPressed: _requestToken,
             ),
           ),
         ],
@@ -161,6 +168,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
           AfTextField(
             label: l10n.fieldResetToken,
             controller: _token,
+            showLabelAbove: false,
             prefixIcon: Icons.key_outlined,
             textInputAction: TextInputAction.next,
             validator: Validators.notEmpty,
@@ -169,17 +177,21 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
           AfTextField(
             label: l10n.fieldNewPassword,
             controller: _newPassword,
+            showLabelAbove: false,
             obscureText: true,
             prefixIcon: Icons.lock_outline,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _resetPassword(),
             validator: Validators.password,
           ),
-          const SizedBox(height: 16),
-          AfButton(
-            label: l10n.resetSubmit,
-            loading: _busy,
-            onPressed: _resetPassword,
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: AfButton(
+              label: l10n.resetSubmit,
+              loading: _busy,
+              onPressed: _resetPassword,
+            ),
           ),
         ],
       ),

@@ -149,7 +149,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dashboardGreeting(String name) {
-    return 'Bonjour $name !';
+    return 'Bonjour $name ! 👋';
   }
 
   @override
@@ -238,7 +238,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resetSuccess => 'Mot de passe réinitialisé. Connectez-vous.';
 
   @override
-  String get agriSubtitle => 'Gérez vos exploitations, campagnes et récoltes';
+  String get agriSubtitle => 'Suivez et gérez vos activités agricoles';
 
   @override
   String get agriFarmsEmpty => 'Aucune exploitation pour le moment.';
@@ -488,7 +488,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get catAutre => 'Autre';
 
   @override
-  String get healthSubtitle => 'Comprendre, prévenir et agir pour votre santé';
+  String get healthSubtitle =>
+      'Prenez soin de votre santé et celle de votre famille';
 
   @override
   String get healthSearchHint => 'Rechercher une maladie…';
@@ -561,7 +562,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthNoEmergency => 'Aucun contact d\'urgence configuré.';
 
   @override
-  String get botSubtitle => 'Explorez nos plantes vérifiées et leurs usages';
+  String get botSubtitle => 'Découvrez nos plantes et leurs usages';
 
   @override
   String get botSearchHint => 'Rechercher parmi nos plantes…';
@@ -669,8 +670,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get botCatAutre => 'Autre';
 
   @override
-  String get aiSubtitle =>
-      'Réponses uniquement à partir de sources validées, avec citations';
+  String get aiSubtitle => 'Vos questions, nos réponses fiables';
 
   @override
   String get aiDomainAuto => 'Détection auto';
@@ -940,4 +940,222 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsUnitsImperial => 'Impérial';
+
+  @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get chipIa => 'IA';
+
+  @override
+  String get closingTitle => 'Ensemble, cultivons un avenir plus serein';
+
+  @override
+  String get closingSubtitle =>
+      'Une technologie au service de l\'agriculture, de la santé et du savoir africain';
+
+  @override
+  String get footerDurable => 'Innovation • Solidarité • Développement Durable';
+
+  @override
+  String get orContinueWith => 'ou continuer avec';
+
+  @override
+  String get comingSoon => 'Bientôt disponible';
+
+  @override
+  String kpiMonthlyDelta(int n) {
+    return '+$n ce mois';
+  }
+
+  @override
+  String get viewAll => 'Voir tout';
+
+  @override
+  String get viewLess => 'Réduire';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'Aucune notification pour le moment.';
+
+  @override
+  String get agriTitle => 'Mon Agriculture';
+
+  @override
+  String get agriTabFarms => 'Exploitations';
+
+  @override
+  String get agriTabFinances => 'Finances';
+
+  @override
+  String agriRegionShort(String region) {
+    return 'Région : $region';
+  }
+
+  @override
+  String get agriYieldTitle => 'Rendement par hectare';
+
+  @override
+  String get agriResultTitle => 'Résultat économique';
+
+  @override
+  String get agriYieldUnavailable =>
+      'Aucune donnée de rendement pour le moment.';
+
+  @override
+  String get agriNoActivities => 'Aucune activité enregistrée.';
+
+  @override
+  String get healthTitle => 'Santé & Prévention';
+
+  @override
+  String get healthTabDiseases => 'Maladies';
+
+  @override
+  String get healthViewDetails => 'Voir les détails';
+
+  @override
+  String get healthConsultTitle => 'Conseils de consultation';
+
+  @override
+  String get healthTipPrepare => 'Préparez vos symptômes à l\'avance';
+
+  @override
+  String get healthTipCarry => 'Ayez votre carnet de santé avec vous';
+
+  @override
+  String get healthTipAsk => 'Posez des questions au médecin';
+
+  @override
+  String get healthPreventionTips => 'Conseils de prévention';
+
+  @override
+  String get healthTipNet => 'Utilisez une moustiquaire imprégnée';
+
+  @override
+  String get healthTipStagnant => 'Évitez les eaux stagnantes';
+
+  @override
+  String get healthTipPro => 'Consultez un professionnel de santé';
+
+  @override
+  String get healthNutritionTips => 'Conseils nutrition';
+
+  @override
+  String get healthTipVariety => 'Variez les sources locales de protéines';
+
+  @override
+  String get healthTipWater => 'Buvez de l\'eau potable traitée';
+
+  @override
+  String get healthTipSeason => 'Consommez des fruits et légumes de saison';
+
+  @override
+  String get botTitle => 'Botanique Africaine';
+
+  @override
+  String get botBreadcrumbModule => 'Module Botanique';
+
+  @override
+  String get botTabPlants => 'Plantes';
+
+  @override
+  String get botTabUses => 'Usages';
+
+  @override
+  String botLocalName(String names) {
+    return 'Nom local : $names';
+  }
+
+  @override
+  String botUsagesLabel(String usages) {
+    return 'Usages : $usages';
+  }
+
+  @override
+  String get botViewMore => 'Voir plus';
+
+  @override
+  String get botPopular => 'Autres plantes populaires';
+
+  @override
+  String get aiPageTitle => 'Assistant IA AfriSmart';
+
+  @override
+  String get aiSourcesFooter => 'Réponses basées sur des sources fiables';
+
+  @override
+  String get profileTabPreferences => 'Préférences';
+
+  @override
+  String get profileTabSecurity => 'Sécurité';
+
+  @override
+  String get profileChangePhoto => 'Modifier la photo';
+
+  @override
+  String get profileUpdate => 'Modifier mon profil';
+
+  @override
+  String get profileSecurityNote =>
+      'La gestion avancée des sessions arrive bientôt. Vous pouvez vous déconnecter de cet appareil ci-dessous.';
+
+  @override
+  String get adminNewUser => 'Nouvel utilisateur';
+
+  @override
+  String get adminColUser => 'Utilisateur';
+
+  @override
+  String get adminColRole => 'Rôle';
+
+  @override
+  String get adminColStatus => 'Statut';
+
+  @override
+  String get adminColActions => 'Actions';
+
+  @override
+  String get adminActive => 'Actif';
+
+  @override
+  String adminPerPage(int n) {
+    return 'Afficher $n par page';
+  }
+
+  @override
+  String adminPageN(int n) {
+    return 'Page $n';
+  }
+
+  @override
+  String get adminRegisterHint =>
+      'Les nouveaux comptes se créent depuis la page d\'inscription publique.';
+
+  @override
+  String get noResults => 'Aucun résultat';
+
+  @override
+  String get agriChooseFarm => 'Choisir une exploitation';
+
+  @override
+  String get adminTabUsers => 'Utilisateurs';
+
+  @override
+  String get adminTabContents => 'Contenus';
+
+  @override
+  String get adminTabStats => 'Statistiques';
+
+  @override
+  String agriYieldDelta(int pct) {
+    return '+$pct %';
+  }
+
+  @override
+  String agriFinanceDelta(String amount) {
+    return '+ $amount';
+  }
 }

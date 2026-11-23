@@ -37,12 +37,24 @@ class _FakeAdminRepository extends AdminRepository {
   _FakeAdminRepository() : super(AdminApi(Dio()));
 
   @override
-  Future<List<UserAccount>> listUsers({String? q}) async {
+  Future<List<UserAccount>> listUsers({
+    String? q,
+    int limit = 50,
+    int offset = 0,
+  }) async {
     final users = [_moussa, _awa];
-    if (q == null || q.isEmpty) return users;
-    return users
-        .where((u) => u.fullName.toLowerCase().contains(q.toLowerCase()))
-        .toList();
+    final filtered = (q == null || q.isEmpty)
+        ? users
+        : users
+            .where(
+              (u) => u.fullName.toLowerCase().contains(q.toLowerCase()),
+            )
+            .toList();
+    final end = (offset + limit).clamp(0, filtered.length);
+    return filtered.sublist(
+      offset.clamp(0, filtered.length),
+      end,
+    );
   }
 
   @override

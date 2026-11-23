@@ -3,21 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/l10n/generated/app_localizations.dart';
-import '../../../app/router/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/af_button.dart';
-import '../../../shared/widgets/af_card.dart';
 import '../../../shared/widgets/af_confirm_dialog.dart';
+import '../../../shared/widgets/af_empty_state.dart';
 import '../../../shared/widgets/af_text_field.dart';
 import '../../auth/providers/auth_controller.dart';
+import '../providers/preferences_providers.dart';
+import 'preferences_card.dart';
 
-const _locales = <String, String>{
-  'fr': 'Français',
-  'wo': 'Wolof',
-  'en': 'English',
-};
+enum _ProfileTab { informations, preferences, securite }
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -34,6 +31,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   String? _locale;
   bool _saving = false;
   String? _error;
+  _ProfileTab _tab = _ProfileTab.informations;
 
   @override
   void initState() {
@@ -98,6 +96,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     }
   }
 
+  String _roleLabel(AppLocalizations l10n, String role) => switch (role) {
+        'admin' => l10n.adminRoleAdmin,
+        'expert' => l10n.adminRoleExpert,
+        'contributor' => l10n.adminRoleContributor,
+        _ => l10n.adminRoleUser,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -115,199 +120,449 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     return Scaffold(
       backgroundColor: AfColors.page,
-      appBar: AppBar(title: Text(l10n.profileTitle)),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+              child: Text(
+                l10n.profileTitle,
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AfColors.textPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            _ProfileTabBar(
+              active: _tab,
+              onSelect: (value) => setState(() => _tab = value),
+            ),
+            Expanded(
+              child: switch (_tab) {
+                _ProfileTab.informations => _buildInformations(
+                    l10n: l10n,
+                    name: name,
+                    contact: contact,
+                    roles: List<String>.from(roles),
+                    initials: initials,
+                  ),
+                _ProfileTab.preferences => const _PreferencesTab(),
+                _ProfileTab.securite => _buildSecurite(l10n, isAdmin),
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInformations({
+    required AppLocalizations l10n,
+    required String name,
+    required String contact,
+    required List<String> roles,
+    required String initials,
+  }) {
+    final width = MediaQuery.sizeOf(context).width;
+
+    final identityCard = Container(
+      width: width >= 900 ? 300 : double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AfColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0F000000), blurRadius: 24, offset: Offset(0, 8)),
+        ],
+      ),
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 56,
+            backgroundColor: AfColors.brandPrimarySoft,
+            child: Text(
+              initials.isEmpty ? '?' : initials,
+              style: const TextStyle(
+                fontSize: 40,
+                fontWeight: FontWeight.w800,
+                color: AfColors.brandPrimaryDeep,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: AfColors.textPrimary,
+            ),
+          ),
+          if (contact.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              contact,
+              style: const TextStyle(
+                fontSize: 15,
+                color: AfColors.textSecondary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+          if (roles.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final role in roles)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDCF2E1),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      _roleLabel(l10n, role),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AfColors.brandPrimaryDeep,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 14),
+          Material(
+            color: const Color(0xFFDCF2E1),
+            borderRadius: BorderRadius.circular(999),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.comingSoon)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                child: Text(
+                  l10n.profileChangePhoto,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AfColors.brandPrimaryDeep,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final formCard = Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AfColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0F000000), blurRadius: 24, offset: Offset(0, 8)),
+        ],
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AfTextField(
+              label: l10n.fieldFullName,
+              controller: _name,
+              validator: Validators.fullName,
+            ),
+            const SizedBox(height: 14),
+            AfTextField(
+              label: l10n.fieldEmail,
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              validator: (value) =>
+                  (value == null || value.trim().isEmpty)
+                      ? null
+                      : Validators.email(value),
+            ),
+            const SizedBox(height: 14),
+            AfTextField(
+              label: l10n.fieldPhone,
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              validator: (value) =>
+                  (value == null || value.trim().isEmpty)
+                      ? null
+                      : Validators.identifier(value),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              l10n.profileLanguage,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AfColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              initialValue: _locale,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                contentPadding:
+                    EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'fr', child: Text('Français')),
+                DropdownMenuItem(value: 'wo', child: Text('Wolof')),
+                DropdownMenuItem(value: 'en', child: Text('English')),
+              ],
+              onChanged: (value) => setState(() => _locale = value ?? 'fr'),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AfColors.accentHealth,
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: AfButton(
+                label: l10n.profileUpdate,
+                loading: _saving,
+                onPressed: _save,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+      child: width >= 900
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                identityCard,
+                const SizedBox(width: 16),
+                Expanded(child: formCard),
+              ],
+            )
+          : Column(
+              children: [
+                identityCard,
+                const SizedBox(height: 16),
+                formCard,
+              ],
+            ),
+    );
+  }
+
+  Widget _buildSecurite(AppLocalizations l10n, bool isAdmin) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AfColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0F000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                AfCard(
-                  child: Column(
-                    children: [
-                      CircleAvatar(
-                        radius: 36,
-                        backgroundColor: AfColors.brandPrimarySoft,
-                        child: Text(
-                          initials.isEmpty ? '?' : initials,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: AfColors.brandPrimaryDark,
-                          ),
+                Text(
+                  l10n.profileTabSecurity,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AfColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.profileSecurityNote,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: AfColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                if (isAdmin)
+                  Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: AfColors.brandPrimarySoft,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.admin_panel_settings_outlined,
+                          color: AfColors.brandPrimary,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        name,
-                        textAlign: TextAlign.center,
+                      title: Text(
+                        l10n.adminTitle,
                         style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                           color: AfColors.textPrimary,
                         ),
                       ),
-                      if (contact.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          contact,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AfColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                      if (roles.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final role in roles)
-                              Chip(
-                                label: Text(role),
-                                backgroundColor: AfColors.brandPrimarySoft,
-                                labelStyle: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AfColors.brandPrimaryDark,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                AfCard(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.profileInfoTitle,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AfColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        AfTextField(
-                          label: l10n.fieldFullName,
-                          controller: _name,
-                          prefixIcon: Icons.person_outline,
-                          validator: Validators.fullName,
-                        ),
-                        const SizedBox(height: 12),
-                        AfTextField(
-                          label: l10n.fieldEmail,
-                          controller: _email,
-                          prefixIcon: Icons.mail_outline,
-                          keyboardType: TextInputType.emailAddress,
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                              ? null
-                              : Validators.email(value),
-                        ),
-                        const SizedBox(height: 12),
-                        AfTextField(
-                          label: l10n.fieldPhone,
-                          controller: _phone,
-                          prefixIcon: Icons.phone_outlined,
-                          keyboardType: TextInputType.phone,
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                              ? null
-                              : Validators.identifier(value),
-                        ),
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          initialValue: _locale,
-                          decoration: InputDecoration(
-                            labelText: l10n.profileLanguage,
-                            prefixIcon: const Icon(Icons.language_outlined),
-                            border: const OutlineInputBorder(),
-                          ),
-                          items: [
-                            for (final entry in _locales.entries)
-                              DropdownMenuItem(
-                                value: entry.key,
-                                child: Text(entry.value),
-                              ),
-                          ],
-                          onChanged: (value) =>
-                              setState(() => _locale = value ?? 'fr'),
-                        ),
-                        if (_error != null) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            _error!,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AfColors.accentHealth,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 20),
-                        AfButton(
-                          label: l10n.profileSave,
-                          onPressed: _saving ? null : _save,
-                        ),
-                      ],
+                      subtitle: Text(l10n.adminSubtitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/app/administration'),
                     ),
                   ),
-                ),
-                if (isAdmin) ...[
-                  const SizedBox(height: 24),
-                  AfCard(
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: AfColors.brandPrimarySoft,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.admin_panel_settings_outlined,
-                            color: AfColors.brandPrimary,
-                          ),
-                        ),
-                        title: Text(
-                          l10n.adminTitle,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AfColors.textPrimary,
-                          ),
-                        ),
-                        subtitle: Text(l10n.adminSubtitle),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(Routes.administration),
-                      ),
-                    ),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: AfButton(
+                    label: l10n.logout,
+                    variant: AfButtonVariant.danger,
+                    onPressed: _logout,
                   ),
-                ],
-                const SizedBox(height: 24),
-                AfButton(
-                  label: l10n.logout,
-                  variant: AfButtonVariant.danger,
-                  onPressed: _logout,
                 ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PreferencesTab extends ConsumerWidget {
+  const _PreferencesTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final prefsAsync = ref.watch(preferencesProvider);
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: prefsAsync.when(
+            loading: () => const Center(
+              child:
+                  CircularProgressIndicator(color: AfColors.brandPrimary),
+            ),
+            error: (error, _) => Center(
+              child: AfEmptyState(
+                icon: Icons.cloud_off_outlined,
+                message: l10n.errorNetwork,
+                action: AfButton(
+                  label: l10n.healthRetry,
+                  expanded: false,
+                  onPressed: () => ref.invalidate(preferencesProvider),
+                ),
+              ),
+            ),
+            data: (prefs) => PreferencesCard(prefs: prefs),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileTabBar extends StatelessWidget {
+  final _ProfileTab active;
+  final ValueChanged<_ProfileTab> onSelect;
+
+  const _ProfileTabBar({required this.active, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tabs = {
+      _ProfileTab.informations: l10n.profileInfoTitle,
+      _ProfileTab.preferences: l10n.profileTabPreferences,
+      _ProfileTab.securite: l10n.profileTabSecurity,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            children: [
+              for (final entry in tabs.entries)
+                GestureDetector(
+                  onTap: () => onSelect(entry.key),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    foregroundDecoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: entry.key == active
+                              ? AfColors.brandPrimary
+                              : Colors.transparent,
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      entry.value,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: entry.key == active
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        color: entry.key == active
+                            ? AfColors.brandPrimary
+                            : AfColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Container(height: 1, color: const Color(0x14000000)),
+      ],
     );
   }
 }

@@ -8,6 +8,10 @@ import '../../../app/theme/tokens.dart';
 import '../../../shared/widgets/af_app_logo.dart';
 import '../../../shared/widgets/af_confirm_dialog.dart';
 import '../../auth/providers/auth_controller.dart';
+import '../../botany/data/botany_dto.dart';
+import '../../botany/providers/botany_providers.dart';
+import '../../health/data/health_dto.dart';
+import '../../health/providers/health_providers.dart';
 
 class AppShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
@@ -59,7 +63,6 @@ class _DesktopShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authControllerProvider).value;
     final name = user?.fullName ?? '';
-    final firstName = name.split(' ').first;
     final destinations = _ShellNav.destinations(l10n);
     final isAdmin = (user?.roles ?? const []).contains('admin');
 
@@ -108,46 +111,47 @@ class _DesktopShell extends ConsumerWidget {
                   active: false,
                   onTap: () => context.go(Routes.settings),
                 ),
-                const Spacer(),
-                Container(
-                  margin: const EdgeInsets.all(16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.volunteer_activism_outlined,
-                          color: AfColors.brandPrimarySoft, size: 24),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Ensemble, cultivons un avenir plus serein.',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.landingTagline,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 _SideNavItem(
                   icon: Icons.logout,
                   label: l10n.navLogout,
                   active: false,
                   danger: true,
                   onTap: () => _logout(context, ref),
+                ),
+                const Spacer(),
+                Container(
+                  margin: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AfColors.brandPrimaryDeep,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Ensemble, cultivons un avenir plus serein.',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          'assets/images/africa_art.jpg',
+                          width: 56,
+                          height: 48,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -163,19 +167,18 @@ class _DesktopShell extends ConsumerWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          name.isEmpty
-                              ? l10n.navDashboard
-                              : l10n.dashboardGreeting(firstName),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: AfColors.textPrimary,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: _TopSearchField(label: l10n.searchHint),
                       ),
                       const SizedBox(width: 16),
+                      IconButton(
+                        tooltip: l10n.notificationsTitle,
+                        onPressed: () => _openNotifications(context),
+                        icon: const Icon(
+                          Icons.notifications_none,
+                          color: AfColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
                       InkWell(
                         onTap: () => context.go(Routes.profile),
                         borderRadius: BorderRadius.circular(20),
@@ -192,6 +195,63 @@ class _DesktopShell extends ConsumerWidget {
       ),
     );
   }
+
+  Future<void> _openNotifications(BuildContext context) {
+    return showNotificationsSheet(context);
+  }
+}
+
+Future<void> showNotificationsSheet(BuildContext context) async {
+  final l10n = AppLocalizations.of(context)!;
+  await showModalBottomSheet<void>(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AfRadii.card)),
+    ),
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.notificationsTitle,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AfColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              height: 110,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.notifications_none,
+                      size: 32,
+                      color: AfColors.textSecondary,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.notificationsEmpty,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AfColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _SideNavItem extends StatelessWidget {
@@ -274,6 +334,238 @@ class _Avatar extends StatelessWidget {
           color: AfColors.brandPrimaryDark,
         ),
       ),
+    );
+  }
+}
+
+class _TopSearchField extends StatelessWidget {
+  final String label;
+
+  const _TopSearchField({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      readOnly: true,
+      onTap: () => _openGlobalSearch(context, label),
+      decoration: InputDecoration(
+        hintText: label,
+        prefixIcon: const Icon(
+          Icons.search,
+          size: 20,
+          color: AfColors.textSecondary,
+        ),
+        filled: true,
+        fillColor: AfColors.page,
+        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(999),
+          borderSide: const BorderSide(color: AfColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(999),
+          borderSide: const BorderSide(color: AfColors.border),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openGlobalSearch(BuildContext context, String label) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AfRadii.card)),
+      ),
+      builder: (context) => _GlobalSearchSheet(label: label),
+    );
+  }
+}
+
+class _GlobalSearchSheet extends ConsumerStatefulWidget {
+  final String label;
+
+  const _GlobalSearchSheet({required this.label});
+
+  @override
+  ConsumerState<_GlobalSearchSheet> createState() =>
+      _GlobalSearchSheetState();
+}
+
+class _GlobalSearchSheetState extends ConsumerState<_GlobalSearchSheet> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final plants = _query.trim().length < 2
+        ? const AsyncValue<List<BotanicalPlant>>.loading()
+        : ref.watch(botanicalPlantsProvider(
+            (category: '', region: '', query: _query.trim()),
+          ));
+    final diseases = _query.trim().length < 2
+        ? const AsyncValue<List<HealthDisease>>.loading()
+        : ref.watch(healthDiseasesProvider((category: '', query: _query.trim())));
+
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: SizedBox(
+        height: 520,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
+              child: TextField(
+                autofocus: true,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    size: 20,
+                    color: AfColors.textSecondary,
+                  ),
+                  suffixIcon: IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: AfColors.textSecondary,
+                    ),
+                  ),
+                  hintText: widget.label,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(999),
+                    borderSide: const BorderSide(color: AfColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(999),
+                    borderSide: const BorderSide(color: AfColors.border),
+                  ),
+                ),
+                onChanged: (value) => setState(() => _query = value),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                children: [
+                  plants.when(
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, _) => const SizedBox.shrink(),
+                    data: (results) => results.isEmpty
+                        ? const SizedBox.shrink()
+                        : _section(
+                            title: l10n.navBotanique,
+                            items: [
+                              for (final plant in results.take(5))
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  dense: true,
+                                  leading: const Icon(
+                                    Icons.eco_outlined,
+                                    color: AfColors.accentBotany,
+                                  ),
+                                  title: Text(
+                                    plant.commonName ?? plant.scientificName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  subtitle: Text(
+                                    plant.scientificName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  onTap: () {
+                                    Navigator.of(context).pop();
+                                    context.push(
+                                      '/app/botanique/plante/${plant.slug}',
+                                    );
+                                  },
+                                ),
+                            ],
+                          ),
+                  ),
+                  diseases.when(
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, _) => const SizedBox.shrink(),
+                    data: (results) => results.isEmpty
+                        ? const SizedBox.shrink()
+                        : _section(
+                            title: l10n.navSante,
+                            items: [
+                              for (final disease in results.take(5))
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  dense: true,
+                                  leading: const Icon(
+                                    Icons.favorite_outline,
+                                    color: AfColors.accentHealth,
+                                  ),
+                                  title: Text(
+                                    disease.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  subtitle: Text(
+                                    disease.summary,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  onTap: () {
+                                    Navigator.of(context).pop();
+                                    context.push(
+                                      '/app/sante/maladie/${disease.slug}',
+                                    );
+                                  },
+                                ),
+                            ],
+                          ),
+                  ),
+                  if (_query.trim().length >= 2 &&
+                      (plants.value?.isEmpty ?? false) &&
+                      (diseases.value?.isEmpty ?? false))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 32),
+                      child: Center(
+                        child: Text(
+                          l10n.noResults,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: AfColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _section({
+    required String title,
+    required List<Widget> items,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 4),
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AfColors.textSecondary,
+            ),
+          ),
+        ),
+        ...items,
+      ],
     );
   }
 }

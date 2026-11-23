@@ -51,7 +51,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     return AuthScaffold(
       title: l10n.loginWelcome,
       subtitle: l10n.loginSubtitle,
-      child: Form(
+      bottomImage: 'assets/images/auth_savanna.jpg',
+      formFields: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -59,79 +60,107 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             AfTextField(
               label: l10n.fieldEmailPhone,
               controller: _identifier,
-              prefixIcon: Icons.person_outline,
+              showLabelAbove: false,
+              prefixIcon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: Validators.identifier,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             AfTextField(
               label: l10n.fieldPassword,
               controller: _password,
+              showLabelAbove: false,
               obscureText: true,
               prefixIcon: Icons.lock_outline,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submit(l10n),
               validator: Validators.password,
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: Checkbox(
-                    value: _rememberMe,
-                    onChanged: (value) =>
-                        setState(() => _rememberMe = value ?? false),
+          ],
+        ),
+      ),
+      belowFields: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: Checkbox(
+                  value: _rememberMe,
+                  onChanged: (value) =>
+                      setState(() => _rememberMe = value ?? false),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.rememberMe,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AfColors.textPrimary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () => context.go(Routes.forgotPassword),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                child: Text(
+                  l10n.forgotPasswordLink,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AfColors.brandPrimary,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    l10n.rememberMe,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AfColors.textPrimary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                TextButton(
-                  onPressed: () => context.go(Routes.forgotPassword),
-                  child: Text(l10n.forgotPasswordLink),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            AfButton(
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: AfButton(
               label: l10n.signIn,
               loading: isLoading,
               onPressed: () => _submit(l10n),
             ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    l10n.noAccountQuestion,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AfColors.textSecondary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => context.go(Routes.register),
-                  child: Text(l10n.createAccount),
-                ),
-              ],
+          ),
+        ],
+      ),
+      footer: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              l10n.noAccountQuestion,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AfColors.textSecondary,
+              ),
             ),
-          ],
-        ),
+          ),
+          TextButton(
+            onPressed: () => context.go(Routes.register),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
+            child: Text(
+              l10n.createAccount,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AfColors.brandPrimary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

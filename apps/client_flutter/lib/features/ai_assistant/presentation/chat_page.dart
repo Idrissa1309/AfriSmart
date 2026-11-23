@@ -68,31 +68,30 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
               child: Row(
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AfColors.accentAiSoft,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.smart_toy_outlined,
-                      color: AfColors.accentAi,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
                   Expanded(
-                    child: Text(
-                      l10n.navAssistant,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: AfColors.textPrimary,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.aiPageTitle,
+                          style: const TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AfColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.aiSubtitle,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            color: AfColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   IconButton(
@@ -108,16 +107,6 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
                         color: AfColors.textSecondary),
                   ),
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text(
-                l10n.aiSubtitle,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: AfColors.textSecondary,
-                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -161,7 +150,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
                       controller: _scrollController,
                       padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
                       itemCount: state.messages.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      separatorBuilder: (_, _) => const SizedBox(height: 14),
                       itemBuilder: (context, index) => _MessageBubble(
                         message: state.messages[index],
                         sending: state.sending && index == state.messages.length - 1,
@@ -170,34 +159,11 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
             ),
             Container(
               width: double.infinity,
-              color: AfColors.brandPrimarySoft,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Text(
-                l10n.aiSourcesBanner,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AfColors.brandPrimary,
-                ),
-              ),
-            ),
-            Container(
-              width: double.infinity,
               color: AfColors.surface,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 10),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    l10n.aiHealthDisclaimer,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AfColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
                   if (state.error != null) ...[
                     Text(
                       state.error!,
@@ -205,51 +171,79 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
                     ),
                     const SizedBox(height: 8),
                   ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _inputController,
-                          decoration: InputDecoration(
-                            hintText: l10n.aiInputHint,
-                            filled: true,
-                            fillColor: AfColors.page,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AfRadii.field),
-                              borderSide: const BorderSide(color: AfColors.border),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AfColors.surface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AfColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: TextField(
+                            controller: _inputController,
+                            decoration: InputDecoration(
+                              hintText: l10n.aiInputHint,
+                              border: InputBorder.none,
                             ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AfRadii.field),
-                              borderSide: const BorderSide(color: AfColors.border),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
+                            style: const TextStyle(fontSize: 15),
+                            minLines: 1,
+                            maxLines: 3,
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: (_) => _send(),
                           ),
-                          minLines: 1,
-                          maxLines: 3,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton.filled(
-                        onPressed: state.sending ? null : _send,
-                        style: IconButton.styleFrom(
-                          backgroundColor: AfColors.accentAi,
-                          disabledBackgroundColor: AfColors.accentAiSoft,
+                        const SizedBox(width: 8),
+                        Material(
+                          color: AfColors.brandPrimary,
+                          borderRadius: BorderRadius.circular(999),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: state.sending ? null : _send,
+                            child: SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: Center(
+                                child: state.sending
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.send_outlined,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                              ),
+                            ),
+                          ),
                         ),
-                        icon: state.sending
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AfColors.accentAi,
-                                ),
-                              )
-                            : const Icon(Icons.send, color: Colors.white),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.aiSourcesFooter,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AfColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.aiHealthDisclaimer,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AfColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -307,19 +301,29 @@ class _MessageBubble extends StatelessWidget {
       return Align(
         alignment: Alignment.centerRight,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 320),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          constraints: const BoxConstraints(maxWidth: 480),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           decoration: BoxDecoration(
             color: AfColors.brandPrimary,
-            borderRadius: BorderRadius.circular(AfRadii.card),
+            borderRadius: BorderRadius.circular(24),
           ),
           child: Text(
             message.text,
-            style: const TextStyle(fontSize: 14, color: Colors.white),
+            style: const TextStyle(
+              fontSize: 15,
+              color: Colors.white,
+              height: 1.4,
+            ),
           ),
         ),
       );
     }
+
+    final lines = message.text.split('\n');
+    final hasBullets = lines.any(
+      (line) => line.trimLeft().startsWith('- ') ||
+          line.trimLeft().startsWith('• '),
+    );
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -344,62 +348,154 @@ class _MessageBubble extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-          Container(
-            constraints: const BoxConstraints(maxWidth: 340),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: AfColors.surface,
-              borderRadius: BorderRadius.circular(AfRadii.card),
-              boxShadow: const [
-                BoxShadow(color: Color(0x0F000000), blurRadius: 24, offset: Offset(0, 8)),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (message.text.isEmpty && sending)
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AfColors.accentAi,
-                    ),
-                  )
-                else
-                  Text(
-                    message.text,
-                    style: const TextStyle(
-                        fontSize: 14, color: AfColors.textPrimary, height: 1.4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: AfColors.accentAiSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.smart_toy_outlined,
+                  size: 24,
+                  color: AfColors.accentAi,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
                   ),
-              ],
-            ),
-          ),
-          if (message.citations.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final citation in message.citations)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AfColors.brandPrimarySoft,
-                      borderRadius: BorderRadius.circular(999),
+                  decoration: BoxDecoration(
+                    color: AfColors.surface,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(6),
+                      topRight: Radius.circular(24),
+                      bottomLeft: Radius.circular(24),
+                      bottomRight: Radius.circular(24),
                     ),
-                    child: Text(
-                      '${citation.title} — ${citation.section}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AfColors.brandPrimary,
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x0F000000),
+                        blurRadius: 24,
+                        offset: Offset(0, 8),
                       ),
-                    ),
+                    ],
                   ),
-              ],
-            ),
-          ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (message.text.isEmpty && sending)
+                        const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AfColors.accentAi,
+                          ),
+                        )
+                      else if (hasBullets)
+                        ...[
+                          for (final line in lines)
+                            if (line.trimLeft().startsWith('- ') ||
+                                line.trimLeft().startsWith('• '))
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 8),
+                                      child: Icon(
+                                        Icons.circle,
+                                        size: 6,
+                                        color: AfColors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        line.trimLeft().substring(2),
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          height: 1.45,
+                                          color: AfColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else if (line.trim().isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Text(
+                                  line,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    height: 1.45,
+                                    color: AfColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                        ]
+                      else
+                        Text(
+                          message.text,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            height: 1.45,
+                            color: AfColors.textPrimary,
+                          ),
+                        ),
+                      if (message.citations.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDCF2E1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.menu_book_outlined,
+                                size: 17,
+                                color: AfColors.brandPrimary,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  message.citations
+                                      .map((c) => '${c.title} — ${c.section}')
+                                      .join(' · '),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AfColors.brandPrimary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

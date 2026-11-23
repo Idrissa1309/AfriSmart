@@ -10,8 +10,17 @@ final adminRepositoryProvider = Provider<AdminRepository>((ref) {
 });
 
 final adminUsersQueryProvider = StateProvider<String>((ref) => '');
+final adminUsersLimitProvider = StateProvider<int>((ref) => 10);
+final adminUsersOffsetProvider = StateProvider<int>((ref) => 0);
 
-final adminUsersProvider = FutureProvider.autoDispose<List<UserAccount>>((ref) {
+final adminUsersPageProvider =
+    FutureProvider.autoDispose<(List<UserAccount>, bool)>((ref) async {
   final q = ref.watch(adminUsersQueryProvider);
-  return ref.watch(adminRepositoryProvider).listUsers(q: q);
+  final limit = ref.watch(adminUsersLimitProvider);
+  final offset = ref.watch(adminUsersOffsetProvider);
+  final users = await ref
+      .watch(adminRepositoryProvider)
+      .listUsers(q: q, limit: limit + 1, offset: offset);
+  final hasNext = users.length > limit;
+  return (hasNext ? users.sublist(0, limit) : users, hasNext);
 });

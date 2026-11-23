@@ -123,11 +123,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Aucune plante disponible pour le moment.'), findsOneWidget);
-    expect(find.text('Toutes'), findsOneWidget);
+
+    await tester.tap(find.text('Toutes'));
+    await tester.pumpAndSettle();
     expect(find.text('Alimentaire'), findsOneWidget);
     expect(find.text('Médicinale'), findsOneWidget);
-    expect(find.text('Toutes régions'), findsOneWidget);
+    await tester.tap(find.text('Alimentaire').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Toutes régions'));
+    await tester.pumpAndSettle();
     expect(find.text('Thiès'), findsOneWidget);
+    await tester.tap(find.text('Thiès').last);
+    await tester.pumpAndSettle();
   });
 
   testWidgets("l'écran Botanique liste les plantes et filtre par recherche",
@@ -140,14 +148,14 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Moringa oleifera'), findsOneWidget);
+    expect(find.text('Moringa'), findsOneWidget);
     expect(find.text('Baobab'), findsOneWidget);
     expect(find.textContaining('Nébéday'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField), 'moringa');
     await tester.pumpAndSettle();
 
-    expect(find.text('Moringa oleifera'), findsOneWidget);
+    expect(find.text('Moringa'), findsOneWidget);
     expect(find.text('Baobab'), findsNothing);
   });
 

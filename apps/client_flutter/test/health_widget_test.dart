@@ -94,7 +94,7 @@ void main() {
     expect(find.text('Tous'), findsOneWidget);
     expect(find.text('Respiratoire'), findsOneWidget);
     expect(find.text('Cardiovasculaire'), findsOneWidget);
-    expect(find.text('Aucun contact d\'urgence configuré.'), findsNothing);
+    expect(find.text('Aucun contact d\'urgence configuré.'), findsOneWidget);
   });
 
   testWidgets("l'écran Santé affiche les fiches publiées et les contacts d'urgence",
@@ -107,11 +107,17 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Paludisme simple'), findsOneWidget);
+    expect(find.text('Paludisme simple'), findsNWidgets(2)); // vedette + liste
     expect(find.text('Infectieuse'), findsOneWidget);
     expect(find.text('Contacts d\'urgence'), findsOneWidget);
-    expect(find.text('SAMU National'), findsOneWidget);
-    expect(find.text('15 15 15'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('SAMU National'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SAMU National'), findsOneWidget);
+    expect(find.textContaining('15 15 15'), findsOneWidget);
   });
 
   testWidgets('la fiche maladie affiche signes d\'alerte, sources et dates',

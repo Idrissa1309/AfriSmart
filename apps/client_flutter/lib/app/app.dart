@@ -30,34 +30,13 @@ class _AfriSmartAppState extends ConsumerState<AfriSmartApp> {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
-        home: Scaffold(
-          backgroundColor: AfColors.brandPrimaryDark,
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.eco, color: Colors.white, size: 48),
-                const SizedBox(height: 16),
-                Text(
-                  'AfriSmart',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 24),
-                const SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: CircularProgressIndicator(
-                    color: AfColors.brandPrimary,
-                    strokeWidth: 3,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        // Sur web, l'URL peut contenir un hash profond (#/app/...) pendant le
+        // splash : onGenerateRoute l'accepte pour éviter l'erreur
+        // « Could not navigate to initial route » du MaterialApp non-router.
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (_) => const _SplashBody(),
         ),
+        home: const _SplashBody(),
       );
     }
 
@@ -69,6 +48,42 @@ class _AfriSmartAppState extends ConsumerState<AfriSmartApp> {
       locale: const Locale('fr'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+    );
+  }
+}
+
+class _SplashBody extends StatelessWidget {
+  const _SplashBody();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AfColors.brandPrimaryDark,
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.eco, color: Colors.white, size: 48),
+            const SizedBox(height: 16),
+            Text(
+              'AfriSmart',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+            const SizedBox(height: 24),
+            const SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(
+                color: AfColors.brandPrimary,
+                strokeWidth: 3,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

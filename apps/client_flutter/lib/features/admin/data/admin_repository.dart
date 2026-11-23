@@ -9,9 +9,17 @@ class AdminRepository {
 
   AdminRepository(this._api);
 
-  Future<List<UserAccount>> listUsers({String? q}) async {
+  Future<List<UserAccount>> listUsers({
+    String? q,
+    int limit = 50,
+    int offset = 0,
+  }) async {
     try {
-      return await _api.listUsers(q: (q?.isEmpty ?? true) ? null : q);
+      return await _api.listUsers(
+        q: (q?.isEmpty ?? true) ? null : q,
+        limit: limit,
+        offset: offset,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

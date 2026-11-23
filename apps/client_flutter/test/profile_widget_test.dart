@@ -72,6 +72,10 @@ void main() {
 
     // Le nom apparaît dans la carte profil et pré-remplit le champ de formulaire.
     expect(find.text('Moussa Diop'), findsNWidgets(2));
+
+    // La carte administration se trouve dans l'onglet Sécurité (maquette 9).
+    await tester.tap(find.text('Sécurité'));
+    await tester.pumpAndSettle();
     expect(find.text('Administration'), findsOneWidget);
   });
 
@@ -83,9 +87,9 @@ void main() {
 
     await tester.enterText(find.byType(TextField).at(0), 'Awa Diop');
     await tester.enterText(find.byType(TextField).at(1), 'awa@example.sn');
-    await tester.ensureVisible(find.text('Enregistrer les modifications'));
+    await tester.ensureVisible(find.text('Modifier mon profil'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enregistrer les modifications'));
+    await tester.tap(find.text('Modifier mon profil'));
     await tester.pumpAndSettle();
 
     expect(_lastUpdate?.fullName, 'Awa Diop');

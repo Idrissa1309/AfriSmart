@@ -64,7 +64,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     return AuthScaffold(
       title: l10n.registerTitle,
       subtitle: l10n.registerSubtitle,
-      child: Form(
+      bottomImage: 'assets/images/auth_village.jpg',
+      formFields: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -72,34 +73,38 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             AfTextField(
               label: l10n.fieldFullName,
               controller: _fullName,
-              prefixIcon: Icons.badge_outlined,
+              showLabelAbove: false,
+              prefixIcon: Icons.person_outline,
               textInputAction: TextInputAction.next,
               validator: Validators.fullName,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             AfTextField(
               label: l10n.fieldEmailPhone,
               controller: _identifier,
-              prefixIcon: Icons.alternate_email,
+              showLabelAbove: false,
+              prefixIcon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: Validators.identifier,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             AfTextField(
               label: l10n.fieldPassword,
               controller: _password,
+              showLabelAbove: false,
               obscureText: true,
               prefixIcon: Icons.lock_outline,
               textInputAction: TextInputAction.next,
               validator: Validators.password,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             AfTextField(
               label: l10n.fieldConfirmPassword,
               controller: _confirm,
+              showLabelAbove: false,
               obscureText: true,
-              prefixIcon: Icons.lock_outline,
+              prefixIcon: Icons.how_to_reg_outlined,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submit(),
               validator: (value) {
@@ -112,56 +117,76 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 return null;
               },
             ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: Checkbox(
-                    value: _acceptTerms,
-                    onChanged: (value) =>
-                        setState(() => _acceptTerms = value ?? false),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.acceptTerms,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AfColors.textSecondary,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            AfButton(label: l10n.signUp, loading: isLoading, onPressed: _submit),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    l10n.haveAccountQuestion,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AfColors.textSecondary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => context.go(Routes.login),
-                  child: Text(l10n.signIn),
-                ),
-              ],
-            ),
           ],
         ),
+      ),
+      belowFields: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: Checkbox(
+                  value: _acceptTerms,
+                  onChanged: (value) =>
+                      setState(() => _acceptTerms = value ?? false),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.acceptTerms,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AfColors.textSecondary,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: AfButton(
+              label: l10n.signUp,
+              loading: isLoading,
+              onPressed: _submit,
+            ),
+          ),
+        ],
+      ),
+      footer: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              l10n.haveAccountQuestion,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AfColors.textSecondary,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => context.go(Routes.login),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
+            child: Text(
+              l10n.signIn,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AfColors.brandPrimary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

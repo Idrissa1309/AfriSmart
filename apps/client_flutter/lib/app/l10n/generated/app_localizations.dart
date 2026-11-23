@@ -361,7 +361,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardGreeting.
   ///
   /// In fr, this message translates to:
-  /// **'Bonjour {name} !'**
+  /// **'Bonjour {name} ! 👋'**
   String dashboardGreeting(String name);
 
   /// No description provided for @dashboardSubtitle.
@@ -529,7 +529,7 @@ abstract class AppLocalizations {
   /// No description provided for @agriSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Gérez vos exploitations, campagnes et récoltes'**
+  /// **'Suivez et gérez vos activités agricoles'**
   String get agriSubtitle;
 
   /// No description provided for @agriFarmsEmpty.
@@ -1027,7 +1027,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Comprendre, prévenir et agir pour votre santé'**
+  /// **'Prenez soin de votre santé et celle de votre famille'**
   String get healthSubtitle;
 
   /// No description provided for @healthSearchHint.
@@ -1159,7 +1159,7 @@ abstract class AppLocalizations {
   /// No description provided for @botSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Explorez nos plantes vérifiées et leurs usages'**
+  /// **'Découvrez nos plantes et leurs usages'**
   String get botSubtitle;
 
   /// No description provided for @botSearchHint.
@@ -1357,7 +1357,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Réponses uniquement à partir de sources validées, avec citations'**
+  /// **'Vos questions, nos réponses fiables'**
   String get aiSubtitle;
 
   /// No description provided for @aiDomainAuto.
@@ -1863,6 +1863,402 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impérial'**
   String get settingsUnitsImperial;
+
+  /// No description provided for @navHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get navHome;
+
+  /// No description provided for @chipIa.
+  ///
+  /// In fr, this message translates to:
+  /// **'IA'**
+  String get chipIa;
+
+  /// No description provided for @closingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensemble, cultivons un avenir plus serein'**
+  String get closingTitle;
+
+  /// No description provided for @closingSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une technologie au service de l\'agriculture, de la santé et du savoir africain'**
+  String get closingSubtitle;
+
+  /// No description provided for @footerDurable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Innovation • Solidarité • Développement Durable'**
+  String get footerDurable;
+
+  /// No description provided for @orContinueWith.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou continuer avec'**
+  String get orContinueWith;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt disponible'**
+  String get comingSoon;
+
+  /// No description provided for @kpiMonthlyDelta.
+  ///
+  /// In fr, this message translates to:
+  /// **'+{n} ce mois'**
+  String kpiMonthlyDelta(int n);
+
+  /// No description provided for @viewAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir tout'**
+  String get viewAll;
+
+  /// No description provided for @viewLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire'**
+  String get viewLess;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification pour le moment.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @agriTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon Agriculture'**
+  String get agriTitle;
+
+  /// No description provided for @agriTabFarms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exploitations'**
+  String get agriTabFarms;
+
+  /// No description provided for @agriTabFinances.
+  ///
+  /// In fr, this message translates to:
+  /// **'Finances'**
+  String get agriTabFinances;
+
+  /// No description provided for @agriRegionShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Région : {region}'**
+  String agriRegionShort(String region);
+
+  /// No description provided for @agriYieldTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendement par hectare'**
+  String get agriYieldTitle;
+
+  /// No description provided for @agriResultTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résultat économique'**
+  String get agriResultTitle;
+
+  /// No description provided for @agriYieldUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune donnée de rendement pour le moment.'**
+  String get agriYieldUnavailable;
+
+  /// No description provided for @agriNoActivities.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune activité enregistrée.'**
+  String get agriNoActivities;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Santé & Prévention'**
+  String get healthTitle;
+
+  /// No description provided for @healthTabDiseases.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maladies'**
+  String get healthTabDiseases;
+
+  /// No description provided for @healthViewDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les détails'**
+  String get healthViewDetails;
+
+  /// No description provided for @healthConsultTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conseils de consultation'**
+  String get healthConsultTitle;
+
+  /// No description provided for @healthTipPrepare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparez vos symptômes à l\'avance'**
+  String get healthTipPrepare;
+
+  /// No description provided for @healthTipCarry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ayez votre carnet de santé avec vous'**
+  String get healthTipCarry;
+
+  /// No description provided for @healthTipAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Posez des questions au médecin'**
+  String get healthTipAsk;
+
+  /// No description provided for @healthPreventionTips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conseils de prévention'**
+  String get healthPreventionTips;
+
+  /// No description provided for @healthTipNet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisez une moustiquaire imprégnée'**
+  String get healthTipNet;
+
+  /// No description provided for @healthTipStagnant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évitez les eaux stagnantes'**
+  String get healthTipStagnant;
+
+  /// No description provided for @healthTipPro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consultez un professionnel de santé'**
+  String get healthTipPro;
+
+  /// No description provided for @healthNutritionTips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conseils nutrition'**
+  String get healthNutritionTips;
+
+  /// No description provided for @healthTipVariety.
+  ///
+  /// In fr, this message translates to:
+  /// **'Variez les sources locales de protéines'**
+  String get healthTipVariety;
+
+  /// No description provided for @healthTipWater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Buvez de l\'eau potable traitée'**
+  String get healthTipWater;
+
+  /// No description provided for @healthTipSeason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consommez des fruits et légumes de saison'**
+  String get healthTipSeason;
+
+  /// No description provided for @botTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Botanique Africaine'**
+  String get botTitle;
+
+  /// No description provided for @botBreadcrumbModule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Module Botanique'**
+  String get botBreadcrumbModule;
+
+  /// No description provided for @botTabPlants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plantes'**
+  String get botTabPlants;
+
+  /// No description provided for @botTabUses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usages'**
+  String get botTabUses;
+
+  /// No description provided for @botLocalName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom local : {names}'**
+  String botLocalName(String names);
+
+  /// No description provided for @botUsagesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usages : {usages}'**
+  String botUsagesLabel(String usages);
+
+  /// No description provided for @botViewMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get botViewMore;
+
+  /// No description provided for @botPopular.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres plantes populaires'**
+  String get botPopular;
+
+  /// No description provided for @aiPageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assistant IA AfriSmart'**
+  String get aiPageTitle;
+
+  /// No description provided for @aiSourcesFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses basées sur des sources fiables'**
+  String get aiSourcesFooter;
+
+  /// No description provided for @profileTabPreferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préférences'**
+  String get profileTabPreferences;
+
+  /// No description provided for @profileTabSecurity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité'**
+  String get profileTabSecurity;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la photo'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profileUpdate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon profil'**
+  String get profileUpdate;
+
+  /// No description provided for @profileSecurityNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'La gestion avancée des sessions arrive bientôt. Vous pouvez vous déconnecter de cet appareil ci-dessous.'**
+  String get profileSecurityNote;
+
+  /// No description provided for @adminNewUser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel utilisateur'**
+  String get adminNewUser;
+
+  /// No description provided for @adminColUser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateur'**
+  String get adminColUser;
+
+  /// No description provided for @adminColRole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle'**
+  String get adminColRole;
+
+  /// No description provided for @adminColStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get adminColStatus;
+
+  /// No description provided for @adminColActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions'**
+  String get adminColActions;
+
+  /// No description provided for @adminActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif'**
+  String get adminActive;
+
+  /// No description provided for @adminPerPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher {n} par page'**
+  String adminPerPage(int n);
+
+  /// No description provided for @adminPageN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page {n}'**
+  String adminPageN(int n);
+
+  /// No description provided for @adminRegisterHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les nouveaux comptes se créent depuis la page d\'inscription publique.'**
+  String get adminRegisterHint;
+
+  /// No description provided for @noResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat'**
+  String get noResults;
+
+  /// No description provided for @agriChooseFarm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une exploitation'**
+  String get agriChooseFarm;
+
+  /// No description provided for @adminTabUsers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs'**
+  String get adminTabUsers;
+
+  /// No description provided for @adminTabContents.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenus'**
+  String get adminTabContents;
+
+  /// No description provided for @adminTabStats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statistiques'**
+  String get adminTabStats;
+
+  /// No description provided for @agriYieldDelta.
+  ///
+  /// In fr, this message translates to:
+  /// **'+{pct} %'**
+  String agriYieldDelta(int pct);
+
+  /// No description provided for @agriFinanceDelta.
+  ///
+  /// In fr, this message translates to:
+  /// **'+ {amount}'**
+  String agriFinanceDelta(String amount);
 }
 
 class _AppLocalizationsDelegate

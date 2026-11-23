@@ -165,9 +165,6 @@ void main() {
     expect(find.text('Question IA posée'), findsNWidgets(2));
     expect(find.text('Note santé'), findsNWidgets(2));
     expect(find.text('Exploitation ajoutée'), findsOneWidget);
-    expect(find.text('Comment semer le mil ?'), findsOneWidget);
-    expect(find.text('Consultation du matin'), findsOneWidget);
-    expect(find.text('Exploitation Khar'), findsOneWidget);
     expect(find.text('Conseil du jour'), findsOneWidget);
   });
 

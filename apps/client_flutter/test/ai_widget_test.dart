@@ -139,7 +139,7 @@ Widget _wrap({required Widget child, List<Override> overrides = const []}) {
   );
 }
 
-Finder get _sendButton => find.byType(IconButton).last;
+Finder get _sendButton => find.byIcon(Icons.send_outlined);
 
 Future<void> _ask(WidgetTester tester, String question) async {
   await tester.enterText(find.byType(TextField), question);
