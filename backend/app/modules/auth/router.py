@@ -30,7 +30,13 @@ def _request_context(request: Request) -> tuple[str | None, str | None, str | No
 @router.post("/register", response_model=UserOut, status_code=201)
 async def register(data: RegisterIn, session: SessionDep, request: Request) -> UserOut:
     ip, _, request_id = _request_context(request)
-    user = await service.register(data, session, ip_hash=hash_ip(ip) if ip else None, request_id=request_id)
+    user = await service.register(
+        data,
+        session,
+        ip=ip,
+        ip_hash=hash_ip(ip) if ip else None,
+        request_id=request_id,
+    )
     return UserOut.from_user(user)
 
 
@@ -56,11 +62,26 @@ async def logout(data: RefreshIn, session: SessionDep) -> Response:
     response_model=ForgotPasswordOut,
     response_model_exclude_none=True,
 )
-async def forgot_password(data: ForgotPasswordIn, session: SessionDep) -> ForgotPasswordOut:
-    return await service.forgot_password(data, session)
+async def forgot_password(
+    data: ForgotPasswordIn,
+    session: SessionDep,
+    request: Request,
+) -> ForgotPasswordOut:
+    ip, _, request_id = _request_context(request)
+    return await service.forgot_password(
+        data,
+        session,
+        ip=ip,
+        request_id=request_id,
+    )
 
 
 @router.post("/password/reset", status_code=204)
-async def reset_password(data: ResetPasswordIn, session: SessionDep) -> Response:
-    await service.reset_password(data, session)
+async def reset_password(
+    data: ResetPasswordIn,
+    session: SessionDep,
+    request: Request,
+) -> Response:
+    ip, _, _ = _request_context(request)
+    await service.reset_password(data, session, ip=ip)
     return Response(status_code=204)

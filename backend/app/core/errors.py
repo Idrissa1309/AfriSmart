@@ -1,7 +1,10 @@
+import logging
 from typing import Any
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
+
+logger = logging.getLogger("afrismart.errors")
 
 
 class AppError(Exception):
@@ -63,6 +66,17 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
 
 
 async def generic_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    logger.error(
+        "unhandled_exception",
+        extra={
+            "request_id": getattr(request.state, "request_id", None),
+            "http_method": request.method,
+            "route": request.url.path,
+            "status_code": 500,
+            "error_type": type(exc).__name__,
+        },
+        exc_info=(type(exc), exc, exc.__traceback__),
+    )
     return JSONResponse(
         status_code=500,
         content=_payload(request, "SERVER", "Une erreur interne est survenue", []),

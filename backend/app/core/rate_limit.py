@@ -56,6 +56,11 @@ async def close_rate_limit_client() -> None:
         _redis_client = None
 
 
+async def check_rate_limit_backend() -> None:
+    if settings.rate_limit_backend == "redis":
+        await _redis().ping()
+
+
 def _redis():
     global _redis_client
     if _redis_client is None:

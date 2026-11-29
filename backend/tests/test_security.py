@@ -83,8 +83,37 @@ def test_valid_production_settings_require_external_redis():
         cors_origins=["https://app.netlify.app"],
         rate_limit_backend="redis",
         redis_url="rediss://redis.example.invalid:6380/0",
+        database_url="postgresql+asyncpg://user:password@db.example.invalid:5432/afri_smart",
+        resend_api_key="re_test_key",
+        email_from="AfriSmart <noreply@example.invalid>",
     )
     assert settings.environment == "production"
+
+
+def test_non_development_settings_reject_local_database_and_missing_resend():
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            environment="production",
+            jwt_secret="a-secure-test-secret-with-at-least-32-bytes",
+            cors_origins=["https://app.example.invalid"],
+            rate_limit_backend="redis",
+            redis_url="redis://redis.example.invalid:6379",
+            database_url="postgresql+asyncpg://user:password@localhost:5432/afri_smart",
+            resend_api_key="re_test_key",
+            email_from="AfriSmart <noreply@example.invalid>",
+        )
+
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            environment="production",
+            jwt_secret="a-secure-test-secret-with-at-least-32-bytes",
+            cors_origins=["https://app.example.invalid"],
+            rate_limit_backend="redis",
+            redis_url="redis://redis.example.invalid:6379",
+            database_url="postgresql+asyncpg://user:password@db.example.invalid:5432/afri_smart",
+        )
 
 
 def test_openai_provider_requires_key_and_valid_timeout():

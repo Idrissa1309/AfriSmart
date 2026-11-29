@@ -1,6 +1,7 @@
 import uuid
 
 import pytest
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import select
 
 from app.models.user import Role, User
@@ -65,6 +66,32 @@ async def test_health_endpoint(client):
     resp = await client.get("/health")
     assert resp.status_code == 200
     assert resp.json()["status"] == "ok"
+
+
+@pytest.mark.asyncio
+async def test_health_reports_dependency_failure(client, monkeypatch):
+    async def fail_check():
+        raise SQLAlchemyError("database unavailable")
+
+    monkeypatch.setattr("app.main._check_dependencies", fail_check)
+
+    response = await client.get("/health")
+
+    assert response.status_code == 503
+    assert response.json() == {"status": "unavailable"}
+
+
+@pytest.mark.asyncio
+async def test_liveness_does_not_depend_on_database_or_redis(client, monkeypatch):
+    async def fail_check():
+        raise SQLAlchemyError("database unavailable")
+
+    monkeypatch.setattr("app.main._check_dependencies", fail_check)
+
+    response = await client.get("/health/live")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
 
 
 @pytest.mark.asyncio

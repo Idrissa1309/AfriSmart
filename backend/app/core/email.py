@@ -1,0 +1,67 @@
+"""Email delivery via the Resend HTTP API."""
+
+from __future__ import annotations
+
+import httpx
+
+from app.core.config import settings
+
+RESEND_EMAILS_URL = "https://api.resend.com/emails"
+
+
+class EmailDeliveryError(Exception):
+    """Raised when Resend cannot accept an email for delivery."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        failure_type: str,
+        status_code: int | None = None,
+    ) -> None:
+        self.failure_type = failure_type
+        self.status_code = status_code
+        super().__init__(message)
+
+
+async def send_password_reset_email(
+    recipient: str,
+    token: str,
+    *,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> None:
+    payload = {
+        "from": settings.email_from,
+        "to": [recipient],
+        "subject": "Réinitialisation de votre mot de passe AfriSmart",
+        "text": (
+            "Vous avez demandé la réinitialisation du mot de passe de votre compte AfriSmart.\n\n"
+            f"Votre code de réinitialisation : {token}\n\n"
+            f"Ce code est valable {settings.password_reset_token_expire_minutes} minutes. "
+            "Saisissez-le dans l’écran de réinitialisation de l’application AfriSmart. "
+            "Si vous n’êtes pas à l’origine de cette demande, ignorez cet email."
+        ),
+    }
+
+    try:
+        async with httpx.AsyncClient(
+            timeout=settings.resend_timeout_seconds,
+            transport=transport,
+        ) as client:
+            response = await client.post(
+                RESEND_EMAILS_URL,
+                headers={"Authorization": f"Bearer {settings.resend_api_key}"},
+                json=payload,
+            )
+            response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        raise EmailDeliveryError(
+            "Resend rejected the email",
+            failure_type=type(exc).__name__,
+            status_code=exc.response.status_code,
+        ) from exc
+    except (httpx.TimeoutException, httpx.RequestError, httpx.InvalidURL) as exc:
+        raise EmailDeliveryError(
+            "Resend could not accept the email",
+            failure_type=type(exc).__name__,
+        ) from exc

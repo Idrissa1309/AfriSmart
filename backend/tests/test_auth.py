@@ -1,6 +1,7 @@
 import pytest
 
 from app.core.config import settings
+from app.core.email import EmailDeliveryError
 
 API = "/api/v1/auth"
 
@@ -128,6 +129,64 @@ async def test_failed_logins_accumulate_until_success(client, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_registration_is_rate_limited_by_ip(client, monkeypatch):
+    monkeypatch.setattr(settings, "registration_rate_limit_attempts", 1)
+
+    await register_user(client, email="registration-limit-one@example.sn")
+    blocked = await client.post(
+        f"{API}/register",
+        json={
+            "full_name": "Compte suivant",
+            "email": "registration-limit-two@example.sn",
+            "password": "Passw0rd!2026",
+            "accept_terms": True,
+        },
+    )
+
+    assert blocked.status_code == 429
+
+
+@pytest.mark.asyncio
+async def test_password_reset_requests_are_rate_limited_by_ip(client, monkeypatch):
+    monkeypatch.setattr(settings, "password_reset_rate_limit_attempts", 1)
+
+    first = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "unknown-one@example.sn"},
+    )
+    blocked = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "unknown-two@example.sn"},
+    )
+
+    assert first.status_code == 200
+    assert blocked.status_code == 429
+
+
+@pytest.mark.asyncio
+async def test_password_reset_submissions_are_rate_limited_by_ip(client, monkeypatch):
+    monkeypatch.setattr(settings, "password_reset_submission_rate_limit_attempts", 1)
+    await register_user(client, email="reset-submit-limit@example.sn")
+
+    forgot = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "reset-submit-limit@example.sn"},
+    )
+    token = forgot.json()["dev_token"]
+    first = await client.post(
+        f"{API}/password/reset",
+        json={"token": token, "new_password": "Nouveau!2026"},
+    )
+    blocked = await client.post(
+        f"{API}/password/reset",
+        json={"token": token, "new_password": "Autre!2026"},
+    )
+
+    assert first.status_code == 204
+    assert blocked.status_code == 429
+
+
+@pytest.mark.asyncio
 async def test_login_with_phone_identifier(client):
     await register_user(
         client,
@@ -171,6 +230,15 @@ async def test_forgot_and_reset_password(client):
 @pytest.mark.asyncio
 async def test_password_reset_token_is_omitted_outside_development(client, monkeypatch):
     monkeypatch.setattr(settings, "environment", "staging")
+    sent = []
+
+    async def fake_send_password_reset_email(recipient, token):
+        sent.append((recipient, token))
+
+    monkeypatch.setattr(
+        "app.modules.auth.service.send_password_reset_email",
+        fake_send_password_reset_email,
+    )
     await register_user(client, email="reset-staging@example.sn")
 
     forgot = await client.post(
@@ -180,6 +248,44 @@ async def test_password_reset_token_is_omitted_outside_development(client, monke
 
     assert forgot.status_code == 200
     assert "dev_token" not in forgot.json()
+    assert sent[0][0] == "reset-staging@example.sn"
+    assert sent[0][1]
+
+
+@pytest.mark.asyncio
+async def test_resend_failure_keeps_generic_response_and_invalidates_token(
+    client,
+    monkeypatch,
+):
+    monkeypatch.setattr(settings, "environment", "staging")
+    sent = []
+
+    async def fail_send_password_reset_email(recipient, token):
+        sent.append((recipient, token))
+        raise EmailDeliveryError(
+            "Resend rejected the email",
+            failure_type="HTTPStatusError",
+            status_code=401,
+        )
+
+    monkeypatch.setattr(
+        "app.modules.auth.service.send_password_reset_email",
+        fail_send_password_reset_email,
+    )
+    await register_user(client, email="resend-failure@example.sn")
+
+    forgot = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "resend-failure@example.sn"},
+    )
+    reset = await client.post(
+        f"{API}/password/reset",
+        json={"token": sent[0][1], "new_password": "Nouveau!2026"},
+    )
+
+    assert forgot.status_code == 200
+    assert "dev_token" not in forgot.json()
+    assert reset.status_code == 422
 
 
 @pytest.mark.asyncio

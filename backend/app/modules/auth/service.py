@@ -1,3 +1,4 @@
+import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -5,6 +6,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.email import EmailDeliveryError, send_password_reset_email
 from app.core.errors import (
     auth_error,
     conflict_error,
@@ -38,6 +40,7 @@ from .schemas import (
 
 REFRESH_DAYS_REMEMBER = settings.refresh_token_expire_days_remember_me
 REFRESH_DAYS = settings.refresh_token_expire_days
+logger = logging.getLogger(__name__)
 
 
 def _now() -> datetime:
@@ -96,9 +99,17 @@ def _refresh_expiry(remember_me: bool) -> datetime:
 async def register(
     data: RegisterIn,
     session: AsyncSession,
+    ip: str | None = None,
     ip_hash: str | None = None,
     request_id: str | None = None,
 ) -> User:
+    if not await allow(
+        f"register:{ip or 'unknown'}",
+        attempts=settings.registration_rate_limit_attempts,
+        window_seconds=settings.registration_rate_limit_window_seconds,
+    ):
+        raise rate_limited_error()
+
     email = data.email.lower() if data.email else None
     phone = normalize_phone(data.phone) if data.phone else None
 
@@ -225,29 +236,71 @@ async def logout(data: RefreshIn, session: AsyncSession) -> None:
         await session.commit()
 
 
-async def forgot_password(data: ForgotPasswordIn, session: AsyncSession) -> ForgotPasswordOut:
+async def forgot_password(
+    data: ForgotPasswordIn,
+    session: AsyncSession,
+    ip: str | None = None,
+    request_id: str | None = None,
+) -> ForgotPasswordOut:
+    identifier = data.identifier.strip().lower()
+    if not await allow(
+        f"password-reset:ip:{ip or 'unknown'}",
+        attempts=settings.password_reset_rate_limit_attempts,
+        window_seconds=settings.password_reset_rate_limit_window_seconds,
+    ) or not await allow(
+        f"password-reset:identifier:{identifier}",
+        attempts=settings.password_reset_identifier_rate_limit_attempts,
+        window_seconds=settings.password_reset_rate_limit_window_seconds,
+    ):
+        raise rate_limited_error()
+
     user = await _find_user_by_identifier(session, data.identifier)
     generic_message = (
-        "Si un compte existe, un email de réinitialisation a été envoyé."
+        "Si un compte associé à cet identifiant dispose d'une adresse email, "
+        "un code de réinitialisation lui sera envoyé."
     )
-    if user is None:
+    if user is None or not user.email:
         return ForgotPasswordOut(message=generic_message)
 
     token = new_refresh_token()
-    session.add(
-        PasswordResetToken(
-            user_id=user.id,
-            token_hash=hash_token(token),
-            expires_at=_now() + timedelta(minutes=settings.password_reset_token_expire_minutes),
-        )
+    reset_row = PasswordResetToken(
+        user_id=user.id,
+        token_hash=hash_token(token),
+        expires_at=_now() + timedelta(minutes=settings.password_reset_token_expire_minutes),
     )
+    session.add(reset_row)
     await session.commit()
 
     dev_token = token if settings.environment == "development" else None
+    if settings.environment != "development":
+        try:
+            await send_password_reset_email(user.email, token)
+        except EmailDeliveryError as exc:
+            reset_row.used_at = _now()
+            await session.commit()
+            logger.error(
+                "password_reset_email_delivery_failed",
+                extra={
+                    "request_id": request_id,
+                    "error_type": exc.failure_type,
+                    "provider_status": exc.status_code,
+                },
+            )
     return ForgotPasswordOut(message=generic_message, dev_token=dev_token)
 
 
-async def reset_password(data: ResetPasswordIn, session: AsyncSession) -> None:
+async def reset_password(
+    data: ResetPasswordIn,
+    session: AsyncSession,
+    ip: str | None = None,
+) -> None:
+    if not await allow(
+        f"password-reset-submit:{ip or 'unknown'}",
+        attempts=settings.password_reset_submission_rate_limit_attempts,
+        window_seconds=settings.password_reset_rate_limit_window_seconds,
+    ):
+        raise rate_limited_error()
+
     token_hash = hash_token(data.token)
     result = await session.execute(
         select(PasswordResetToken).where(

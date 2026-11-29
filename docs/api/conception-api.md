@@ -49,7 +49,7 @@ fonctionnalités concernées sont reportées (détail §6).
 | `POST /api/v1/auth/login` | public | identifiant + mot de passe ; retourne access + refresh + session_id. |
 | `POST /api/v1/auth/refresh` | session | rotation du refresh. |
 | `POST /api/v1/auth/logout` | authentifié | révoque la session courante. |
-| `POST /api/v1/auth/password/forgot` / `reset` | public | jetons à usage unique. |
+| `POST /api/v1/auth/password/forgot` / `reset` | public | jeton à usage unique; envoyé par email via Resend en staging/production (comptes avec email uniquement). |
 | `GET/PATCH /api/v1/users/me` | authentifié | informations, langue, devise, unités, formats. |
 | `GET/PATCH /api/v1/users/me/preferences` | authentifié | préférences et consentement santé horodaté. |
 | `GET /api/v1/users/me/sessions` · `DELETE /api/v1/users/me/sessions/{id}` | authentifié | sessions et révocation. |

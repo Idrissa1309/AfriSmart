@@ -1,15 +1,21 @@
-import uuid
+import asyncio
 import logging
 import time
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from redis.exceptions import RedisError
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai.lifecycle import ensure_rag_corpus
 from app.core.config import settings
+from app.core.database import engine
 from app.core.errors import AppError, app_error_handler, generic_error_handler
-from app.core.rate_limit import close_rate_limit_client
+from app.core.rate_limit import check_rate_limit_backend, close_rate_limit_client
 from app.core.observability import configure_json_logging
 from app.modules.agriculture.router import router as agriculture_router
 from app.modules.ai.router import router as ai_router
@@ -91,6 +97,31 @@ app.include_router(botany_router, prefix="/api/v1")
 app.include_router(ai_router, prefix="/api/v1")
 
 
-@app.get("/health")
-async def health() -> dict:
+async def _check_dependencies() -> None:
+    async with engine.connect() as connection:
+        await connection.execute(text("SELECT 1"))
+    await check_rate_limit_backend()
+
+
+@app.get("/health", response_model=None)
+async def health(request: Request) -> dict | JSONResponse:
+    try:
+        await asyncio.wait_for(_check_dependencies(), timeout=3)
+    except (SQLAlchemyError, RedisError, OSError, asyncio.TimeoutError) as exc:
+        logging.getLogger("afrismart.health").warning(
+            "dependency_health_check_failed",
+            extra={
+                "request_id": getattr(request.state, "request_id", None),
+                "error_type": type(exc).__name__,
+            },
+        )
+        return JSONResponse(
+            status_code=503,
+            content={"status": "unavailable"},
+        )
     return {"status": "ok", "environment": settings.environment}
+
+
+@app.get("/health/live")
+async def liveness() -> dict:
+    return {"status": "ok"}

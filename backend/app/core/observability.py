@@ -2,6 +2,7 @@ import json
 import logging
 import sys
 import time
+import traceback
 from datetime import datetime, timezone
 from typing import Any
 
@@ -25,10 +26,22 @@ class JsonLogFormatter(logging.Formatter):
             "route",
             "status_code",
             "duration_ms",
+            "error_type",
         ):
             value = getattr(record, key, None)
             if value is not None:
                 payload[key] = value
+        if record.exc_info:
+            exc_type, _, tb = record.exc_info
+            payload["exception_stack"] = [
+                {
+                    "file": frame.filename,
+                    "line": frame.lineno,
+                    "function": frame.name,
+                }
+                for frame in traceback.extract_tb(tb)
+            ]
+            payload.setdefault("error_type", exc_type.__name__)
         return json.dumps(payload, ensure_ascii=False)
 
 

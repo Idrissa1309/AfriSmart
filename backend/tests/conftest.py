@@ -44,6 +44,9 @@ def _migrated_database():
 @pytest.fixture(autouse=True)
 async def _db_transaction(_migrated_database):
     from sqlalchemy.ext.asyncio import AsyncSession
+    from app.core.rate_limit import _hits
+
+    _hits.clear()
 
     connection = await engine.connect()
     transaction = await connection.begin()

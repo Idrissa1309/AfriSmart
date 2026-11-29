@@ -92,7 +92,7 @@ Règles de dépendances : les modules ne s'importent que via leurs interfaces pu
 ### 4.1 auth
 - `POST /register` : nom complet, email **ou** téléphone, mot de passe (politique de robustesse), consentements ; hash **Argon2id** ; compte en statut actif.
 - `POST /login` : identifiant + mot de passe ; génère access (courte durée) et refresh (par session, révocable) ; anti brute force (limitation par IP/identifiant, délais progressifs).
-- `POST /refresh`, `POST /logout` (révocation de la session), `POST /password/forgot` et `/reset` (jetons à usage unique, expiration courte).
+- `POST /refresh`, `POST /logout` (révocation de la session), `POST /password/forgot` et `/reset` (jetons à usage unique, expiration courte). En staging/production, le jeton est envoyé par Resend à l'adresse email du compte ; les comptes sans email ne peuvent pas utiliser ce parcours.
 - OAuth Google/Facebook derrière un flag de configuration, désactivé par défaut au MVP.
 
 ### 4.2 users
@@ -143,7 +143,7 @@ Règles de dépendances : les modules ne s'importent que via leurs interfaces pu
 | Contrôle d'accès | Dépendances FastAPI par route (`require_auth`, `require_role(...)`, `scoped_to_owner`) — périmètre vérifié à chaque requête. |
 | CSRF/XSS | API stateless avec Bearer ; Web : cookies uniquement si nécessaire avec SameSite + CSRF token ; sorties HTML jamais injectées. |
 | Injection SQL | SQLAlchemy paramétré exclusivement ; pas de SQL concaténé. |
-| Brute force / abus | Rate limiting (Redis) par IP et par identifiant sur auth et IA ; quotas par utilisateur sur l'IA. |
+| Brute force / abus | Rate limiting Redis par IP à l'inscription, à la connexion et à la réinitialisation ; limite aussi par identifiant sur les demandes de reset ; quotas par utilisateur sur l'IA. |
 | Fichiers | Liste blanche MIME, taille max, réencodage, stockage privé, liens temporaires. |
 | Secrets | Hors du code et du dépôt (`pydantic-settings` + env/secrets manager) ; `.env` jamais committé. |
 | Sauvegardes | Chiffrées, rétention documentée, **tests de restauration** planifiés. |
@@ -175,6 +175,9 @@ infrastructure/docker/
 ```
 
 - Configuration externalisée (env) ; migrations Alembic exécutées au déploiement ; healthchecks (`/health`) ; environnement de **staging** avec données de test avant mise en production.
+- En production, définir `AFRISMART_RESEND_API_KEY` et `AFRISMART_EMAIL_FROM` (domaine expéditeur vérifié chez Resend). Les limites d'inscription et de demande de réinitialisation sont distribuées via Redis.
+- `/health` vérifie PostgreSQL et Redis avec un délai court ; `/health/live` indique uniquement que le processus HTTP répond. Le démarrage Docker applique encore les migrations pour rester compatible avec un service Render à instance unique ; avant tout déploiement multi-instance, exécuter `alembic upgrade head` en pré-déploiement (fonction disponible sur les Web Services Render payants), puis retirer les migrations de la commande de démarrage.
+- Pour Render payant, le même découplage est activable sans modifier l'image : configurer `alembic upgrade head` comme commande de pré-déploiement, puis mettre `AFRISMART_MIGRATE_ON_STARTUP=false`. Sur le plan gratuit, laisser cette variable à `true` (pas de commande de pré-déploiement disponible).
 - Sauvegarde BDD quotidienne chiffrée + restauration testée ; politique de rétention documentée.
 
 ## 8. Amorçage initial de l'administrateur
