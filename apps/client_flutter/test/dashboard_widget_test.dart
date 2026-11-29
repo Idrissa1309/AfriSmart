@@ -5,136 +5,104 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:afri_smart/app/l10n/generated/app_localizations.dart';
-import 'package:afri_smart/features/agriculture/data/agri_api.dart';
-import 'package:afri_smart/features/agriculture/data/agri_dto.dart';
-import 'package:afri_smart/features/agriculture/data/agri_repository.dart';
-import 'package:afri_smart/features/agriculture/providers/agri_providers.dart';
-import 'package:afri_smart/features/ai_assistant/data/ai_api.dart';
-import 'package:afri_smart/features/ai_assistant/data/ai_dto.dart';
-import 'package:afri_smart/features/ai_assistant/data/ai_repository.dart';
-import 'package:afri_smart/features/ai_assistant/providers/ai_providers.dart';
-import 'package:afri_smart/features/botany/data/botany_api.dart';
-import 'package:afri_smart/features/botany/data/botany_dto.dart';
-import 'package:afri_smart/features/botany/data/botany_repository.dart';
-import 'package:afri_smart/features/botany/providers/botany_providers.dart';
+import 'package:afri_smart/features/dashboard/data/dashboard_api.dart';
+import 'package:afri_smart/features/dashboard/data/dashboard_dto.dart';
+import 'package:afri_smart/features/dashboard/data/dashboard_repository.dart';
 import 'package:afri_smart/features/dashboard/presentation/dashboard_page.dart';
-import 'package:afri_smart/features/health/data/health_api.dart';
-import 'package:afri_smart/features/health/data/health_dto.dart';
-import 'package:afri_smart/features/health/data/health_repository.dart';
-import 'package:afri_smart/features/health/providers/health_providers.dart';
+import 'package:afri_smart/features/dashboard/providers/dashboard_providers.dart';
+import 'package:afri_smart/features/notifications/data/notification_dto.dart';
+import 'package:afri_smart/features/notifications/data/notifications_api.dart';
+import 'package:afri_smart/features/notifications/data/notifications_repository.dart';
+import 'package:afri_smart/features/notifications/providers/notifications_providers.dart';
+import 'package:afri_smart/features/shell/presentation/app_shell.dart';
 
-final _farm = Farm(
-  id: 'f1',
-  name: 'Exploitation Khar',
-  region: 'Thiès',
-  currency: 'XOF',
-  createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-);
-
-final _note = PersonalNote(
-  id: 'n1',
-  recordedAt:
-      DateTime.now().subtract(const Duration(hours: 3)).toIso8601String(),
-  title: 'Consultation du matin',
-  body: 'Tension prise ce matin',
-);
-
-final _note2 = PersonalNote(
-  id: 'n2',
-  recordedAt:
-      DateTime.now().subtract(const Duration(hours: 4)).toIso8601String(),
-  title: 'Mesures du soir',
-  body: 'Glycémie stable',
-);
-
-final _measurement = PersonalMeasurement(
-  id: 'm1',
-  measuredAt:
-      DateTime.now().subtract(const Duration(hours: 1)).toIso8601String(),
-  metric: 'poids',
-  value: 75.5,
-  unit: 'kg',
-);
-
-final _conversation1 = ConversationDto(
-  id: 'c1',
-  domain: 'agriculture',
-  title: 'Comment semer le mil ?',
-  createdAt: '2026-11-22T10:00:00Z',
-  updatedAt: '2026-11-22T10:05:00Z',
-);
-
-final _conversation2 = ConversationDto(
-  id: 'c2',
-  domain: 'health',
-  title: 'Prévention du paludisme',
-  createdAt: '2026-11-22T11:00:00Z',
-  updatedAt: '2026-11-22T11:10:00Z',
-);
-
-final _plant = BotanicalPlant(
-  slug: 'neem',
-  scientificName: 'Azadirachta indica',
-  commonName: 'Neem',
-  category: 'medicinale',
-  description: 'Insecticide naturel',
-);
-
-class _FakeAgriRepository extends AgricultureRepository {
-  _FakeAgriRepository() : super(AgricultureApi(Dio()));
+class _FakeDashboardRepository extends DashboardRepository {
+  _FakeDashboardRepository() : super(DashboardApi(Dio()));
 
   @override
-  Future<List<Farm>> listFarms() async => [_farm];
-
-  @override
-  Future<AgricultureOverview> overview() async => const AgricultureOverview(
+  Future<DashboardSummary> summary() async => DashboardSummary(
         farms: 1,
-        activeCampaigns: 1,
-        totalExpenses: 0,
-        totalRevenues: 0,
-        grossResult: 0,
+        farmsThisMonth: 1,
+        consultations: 3,
+        consultationsThisMonth: 2,
+        plants: 4,
+        aiConversations: 2,
+        aiConversationsThisMonth: 1,
+        activities: [
+          DashboardActivity(
+            kind: 'ai_question',
+            createdAt: DateTime.now().subtract(const Duration(hours: 1)),
+          ),
+          DashboardActivity(
+            kind: 'health_note',
+            createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+          ),
+          DashboardActivity(
+            kind: 'health_note',
+            createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+          ),
+          DashboardActivity(
+            kind: 'farm_added',
+            createdAt: DateTime.now().subtract(const Duration(hours: 4)),
+          ),
+          DashboardActivity(
+            kind: 'ai_question',
+            createdAt: DateTime.now().subtract(const Duration(hours: 5)),
+          ),
+        ],
       );
 }
 
-class _FakeHealthRepository extends HealthRepository {
-  _FakeHealthRepository() : super(HealthApi(Dio()));
+class _FakeNotificationsRepository extends NotificationsRepository {
+  _FakeNotificationsRepository() : super(NotificationsApi(Dio()));
+
+  final List<NotificationDto> _items = [
+    NotificationDto(
+      id: 'notice-1',
+      kind: 'content_health_published',
+      title: 'Nouvelle fiche santé',
+      body: 'Une nouvelle fiche santé validée est disponible.',
+      createdAt: DateTime.now(),
+      readAt: null,
+    ),
+  ];
 
   @override
-  Future<List<PersonalNote>> listPersonalNotes() async => [_note, _note2];
+  Future<List<NotificationDto>> list() async => List.of(_items);
 
   @override
-  Future<List<PersonalMeasurement>> listPersonalMeasurements() async =>
-      [_measurement];
+  Future<void> markRead(String id) async {
+    final index = _items.indexWhere((item) => item.id == id);
+    final item = _items[index];
+    _items[index] = NotificationDto(
+      id: item.id,
+      kind: item.kind,
+      title: item.title,
+      body: item.body,
+      createdAt: item.createdAt,
+      readAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<void> markAllRead() async {
+    for (var index = 0; index < _items.length; index++) {
+      final item = _items[index];
+      _items[index] = NotificationDto(
+        id: item.id,
+        kind: item.kind,
+        title: item.title,
+        body: item.body,
+        createdAt: item.createdAt,
+        readAt: DateTime.now(),
+      );
+    }
+  }
 }
 
-class _FakeAiRepository extends AiRepository {
-  _FakeAiRepository() : super(AiApi(Dio()));
-
-  @override
-  Future<List<ConversationDto>> listConversations() async =>
-      [_conversation1, _conversation2];
-}
-
-class _FakeBotanyRepository extends BotanyRepository {
-  _FakeBotanyRepository() : super(BotanyApi(Dio()));
-
-  @override
-  Future<List<BotanicalPlant>> listPlants({
-    String? category,
-    String? region,
-    String? q,
-  }) async =>
-      [_plant, _plant, _plant, _plant];
-}
-
-Widget _wrap() {
+Widget _wrap(Widget home, {List<Override> overrides = const []}) {
   return ProviderScope(
-    overrides: [
-      agricultureRepositoryProvider.overrideWith((ref) => _FakeAgriRepository()),
-      healthRepositoryProvider.overrideWith((ref) => _FakeHealthRepository()),
-      aiRepositoryProvider.overrideWith((ref) => _FakeAiRepository()),
-      botanyRepositoryProvider.overrideWith((ref) => _FakeBotanyRepository()),
-    ],
+    overrides: overrides,
     child: MaterialApp(
       locale: const Locale('fr'),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -144,19 +112,24 @@ Widget _wrap() {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const DashboardPage(),
+      home: home,
     ),
   );
 }
 
 void main() {
-  testWidgets('dashboard : KPI réels, date du jour et activité récente',
+  testWidgets('dashboard : agrégats serveur et activités récentes',
       (tester) async {
-    await tester.pumpWidget(_wrap());
+    await tester.pumpWidget(_wrap(
+      const DashboardPage(),
+      overrides: [
+        dashboardRepositoryProvider.overrideWith(
+          (ref) => _FakeDashboardRepository(),
+        ),
+      ],
+    ));
     await tester.pumpAndSettle();
 
-    // KPI uniques : exploitations (overview), consultations (2 notes + 1
-    // mesure), plantes (4 fiches), questions IA (2 conversations).
     expect(find.text('1'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
@@ -168,13 +141,33 @@ void main() {
     expect(find.text('Conseil du jour'), findsOneWidget);
   });
 
-  testWidgets('dashboard : date formatée affichée', (tester) async {
-    await tester.pumpWidget(_wrap());
-    await tester.pumpAndSettle();
+  testWidgets('notifications : contenu chargé et marquage global',
+      (tester) async {
+    final repository = _FakeNotificationsRepository();
+    await tester.pumpWidget(_wrap(
+      Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => showNotificationsSheet(context),
+              child: const Text('Ouvrir'),
+            ),
+          ),
+        ),
+      ),
+      overrides: [
+        notificationsRepositoryProvider.overrideWith((ref) => repository),
+      ],
+    ));
 
-    final now = DateTime.now();
-    final today = '${now.day.toString().padLeft(2, '0')}/'
-        '${now.month.toString().padLeft(2, '0')}/${now.year}';
-    expect(find.text(today), findsOneWidget);
+    await tester.tap(find.text('Ouvrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nouvelle fiche santé'), findsOneWidget);
+    expect(find.text('Tout marquer comme lu'), findsOneWidget);
+
+    await tester.tap(find.text('Tout marquer comme lu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tout marquer comme lu'), findsNothing);
+    expect(find.text('Nouvelle fiche santé'), findsOneWidget);
   });
 }

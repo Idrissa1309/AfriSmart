@@ -305,6 +305,13 @@ async def test_editorial_workflow_and_publish_guards(client, db_session):
     assert published["status"] == "publie"
     assert published["published_at"]
 
+    inbox = await client.get(f"{API}/notifications", headers=header(user))
+    assert inbox.status_code == 200
+    assert len(inbox.json()) == 1
+    assert inbox.json()[0]["kind"] == "content_botany_published"
+    assert inbox.json()[0]["title"] == "Nouvelle fiche botanique"
+    assert "azadirachta" not in inbox.text.lower()
+
     # La fiche publique expose usages traditionnels séparés des bénéfices
     detail = await client.get(f"{API}/botany/plants/azadirachta-indica", headers=header(user))
     assert detail.status_code == 200

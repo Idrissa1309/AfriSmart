@@ -6,14 +6,9 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/af_card.dart';
 import '../../../shared/widgets/af_empty_state.dart';
-import '../../agriculture/data/agri_dto.dart';
-import '../../agriculture/providers/agri_providers.dart';
-import '../../ai_assistant/data/ai_dto.dart';
-import '../../ai_assistant/providers/ai_providers.dart';
 import '../../auth/providers/auth_controller.dart';
-import '../../botany/providers/botany_providers.dart';
-import '../../health/data/health_dto.dart';
-import '../../health/providers/health_providers.dart';
+import '../data/dashboard_dto.dart';
+import '../providers/dashboard_providers.dart';
 
 class _ActivityEntry {
   final DateTime date;
@@ -44,35 +39,29 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final summaryState = ref.watch(dashboardSummaryProvider);
+    if (summaryState.isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (summaryState.hasError) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('${l10n.dashboardLoadError}\n${summaryState.error}'),
+          ),
+        ),
+      );
+    }
+    final summary = summaryState.requireValue;
     final user = ref.watch(authControllerProvider).value;
     final name = user?.fullName ?? '';
     final firstName = name.split(' ').first;
-    final overview = ref.watch(agricultureOverviewProvider);
-    final farms = ref.watch(farmsProvider).value ?? const <Farm>[];
-    final notes = ref.watch(personalNotesProvider).value ?? const <PersonalNote>[];
-    final measurements =
-        ref.watch(personalMeasurementsProvider).value ?? const <PersonalMeasurement>[];
-    final conversations =
-        ref.watch(conversationsProvider).value ?? const <ConversationDto>[];
-    final plants = ref
-        .watch(botanicalPlantsProvider((category: '', region: '', query: '')))
-        .value;
-
     final now = DateTime.now();
-    final farmsDelta =
-        farms.where((farm) => _sameMonth(farm.createdAt, now)).length;
-    final consultationsDelta =
-        notes.where((note) => _sameMonth(_parse(note.recordedAt, now), now)).length;
-    final aiDelta = conversations
-        .where((conversation) =>
-            _sameMonth(_parse(conversation.updatedAt, now), now))
-        .length;
 
     final activities = _collectActivities(
       l10n: l10n,
-      conversations: conversations,
-      notes: notes,
-      farms: farms,
+      activities: summary.activities,
     );
     final visibleActivities = _showAllActivities
         ? activities
@@ -170,9 +159,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         iconColor: AfColors.brandPrimary,
                         background: AfColors.brandPrimarySoft,
                         label: l10n.kpiFarms,
-                        value: '${overview.value?.farms ?? farms.length}',
-                        delta: farmsDelta > 0
-                            ? l10n.kpiMonthlyDelta(farmsDelta)
+                        value: '${summary.farms}',
+                        delta: summary.farmsThisMonth > 0
+                            ? l10n.kpiMonthlyDelta(summary.farmsThisMonth)
                             : null,
                         deltaColor: AfColors.brandPrimary,
                       ),
@@ -181,9 +170,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         iconColor: AfColors.accentHealth,
                         background: AfColors.accentHealthSoft,
                         label: l10n.kpiConsultations,
-                        value: '${notes.length + measurements.length}',
-                        delta: consultationsDelta > 0
-                            ? l10n.kpiMonthlyDelta(consultationsDelta)
+                        value: '${summary.consultations}',
+                        delta: summary.consultationsThisMonth > 0
+                            ? l10n.kpiMonthlyDelta(
+                                summary.consultationsThisMonth)
                             : null,
                         deltaColor: AfColors.accentHealth,
                       ),
@@ -192,7 +182,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         iconColor: AfColors.accentBotany,
                         background: AfColors.accentBotanySoft,
                         label: l10n.kpiPlantes,
-                        value: '${plants?.length ?? 0}',
+                        value: '${summary.plants}',
                         delta: null,
                         deltaColor: AfColors.accentBotany,
                       ),
@@ -201,8 +191,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                         iconColor: AfColors.accentAi,
                         background: AfColors.accentAiSoft,
                         label: l10n.kpiQuestionsAi,
-                        value: '${conversations.length}',
-                        delta: aiDelta > 0 ? l10n.kpiMonthlyDelta(aiDelta) : null,
+                        value: '${summary.aiConversations}',
+                        delta: summary.aiConversationsThisMonth > 0
+                            ? l10n.kpiMonthlyDelta(
+                                summary.aiConversationsThisMonth)
+                            : null,
                         deltaColor: AfColors.accentAi,
                       ),
                     ],
@@ -346,46 +339,35 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     );
   }
 
-  bool _sameMonth(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month;
-
-  DateTime _parse(String value, DateTime fallback) =>
-      DateTime.tryParse(value) ?? fallback;
-
   List<_ActivityEntry> _collectActivities({
     required AppLocalizations l10n,
-    required List<ConversationDto> conversations,
-    required List<PersonalNote> notes,
-    required List<Farm> farms,
+    required List<DashboardActivity> activities,
   }) {
-    final entries = <_ActivityEntry>[
-      for (final conversation in conversations)
-        _ActivityEntry(
-          date: DateTime.tryParse(conversation.updatedAt) ?? DateTime.now(),
-          icon: Icons.chat_bubble_outlined,
-          iconColor: AfColors.accentAi,
-          iconBackground: AfColors.accentAiSoft,
-          label: l10n.activityAiQuestion,
-        ),
-      for (final note in notes)
-        _ActivityEntry(
-          date: DateTime.tryParse(note.recordedAt) ?? DateTime.now(),
-          icon: Icons.monitor_heart_outlined,
-          iconColor: AfColors.accentHealth,
-          iconBackground: AfColors.accentHealthSoft,
-          label: l10n.activityHealthNote,
-        ),
-      for (final farm in farms)
-        _ActivityEntry(
-          date: farm.createdAt,
-          icon: Icons.eco_outlined,
-          iconColor: AfColors.brandPrimary,
-          iconBackground: AfColors.brandPrimarySoft,
-          label: l10n.activityFarmAdded,
-        ),
-    ];
-    entries.sort((a, b) => b.date.compareTo(a.date));
-    return entries;
+    return activities.map((activity) {
+      return switch (activity.kind) {
+        'ai_question' => _ActivityEntry(
+            date: activity.createdAt,
+            icon: Icons.chat_bubble_outlined,
+            iconColor: AfColors.accentAi,
+            iconBackground: AfColors.accentAiSoft,
+            label: l10n.activityAiQuestion,
+          ),
+        'health_note' => _ActivityEntry(
+            date: activity.createdAt,
+            icon: Icons.monitor_heart_outlined,
+            iconColor: AfColors.accentHealth,
+            iconBackground: AfColors.accentHealthSoft,
+            label: l10n.activityHealthNote,
+          ),
+        _ => _ActivityEntry(
+            date: activity.createdAt,
+            icon: Icons.eco_outlined,
+            iconColor: AfColors.brandPrimary,
+            iconBackground: AfColors.brandPrimarySoft,
+            label: l10n.activityFarmAdded,
+          ),
+      };
+    }).toList();
   }
 
   String _timeAgo(AppLocalizations l10n, DateTime date) {

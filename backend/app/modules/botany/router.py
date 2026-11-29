@@ -16,6 +16,7 @@ from app.core.errors import conflict_error, forbidden_error, not_found_error, va
 from app.models.botanical import BotanicalPlant
 from app.models.health import HealthSource
 from app.models.user import User
+from app.modules.notifications.service import notify_users_of_published_content
 
 from .schemas import (
     BotanicalPlantAdminOut,
@@ -285,6 +286,8 @@ async def transition_plant(
             "Des précautions doivent être publiées avant toute préparation", "precautions"
         )
     apply_transition(plant, data.action, target, user)
+    if target == "publie":
+        await notify_users_of_published_content(session, "botany")
     session.add(plant)
     await session.commit()
     await session.refresh(plant)

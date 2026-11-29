@@ -206,6 +206,13 @@ async def test_editorial_workflow_blocks_publish_without_sources_and_review(clie
     assert published["status"] == "publie"
     assert published["published_at"]
 
+    inbox = await client.get(f"{API}/notifications", headers=header(user))
+    assert inbox.status_code == 200
+    assert len(inbox.json()) == 1
+    assert inbox.json()[0]["kind"] == "content_health_published"
+    assert inbox.json()[0]["title"] == "Nouvelle fiche santé"
+    assert "paludisme" not in inbox.text.lower()
+
     # Un simple utilisateur voit la fiche publiée avec ses sources
     listing = await client.get(f"{API}/health/diseases", headers=header(user))
     assert listing.status_code == 200

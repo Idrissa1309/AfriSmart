@@ -906,6 +906,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardToday => 'Aujourd\'hui';
 
   @override
+  String get dashboardLoadError => 'Impossible de charger le tableau de bord.';
+
+  @override
   String get activityAiQuestion => 'Question IA posée';
 
   @override
@@ -979,6 +982,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationsEmpty => 'Aucune notification pour le moment.';
+
+  @override
+  String get notificationsLoadError =>
+      'Impossible de charger les notifications.';
+
+  @override
+  String get notificationsMarkAllRead => 'Tout marquer comme lu';
 
   @override
   String get agriTitle => 'Mon Agriculture';

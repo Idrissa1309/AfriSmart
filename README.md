@@ -7,7 +7,7 @@ Plateforme intelligente au service de l'agriculture, de la santé et du savoir a
 | Dossier | Contenu |
 |---|---|
 | `apps/client_flutter` | Client Flutter (Web / Android / iOS) — Riverpod, GoRouter, Dio, design system AfriSmart |
-| `backend` | API FastAPI — auth, users, RBAC, sessions, Alembic |
+| `backend` | API FastAPI — auth, users, agriculture, santé, botanique, IA, dashboard et notifications |
 | `infrastructure/docker` | Services de développement : PostgreSQL 16 + pgvector, Redis, image API |
 | `docs` | Conception complète : produit/UX/UI, architectures, API, modèle de données, IA/RAG, plan de phases |
 | `instructions` | Cahier des charges, maquettes et prompt de conception d'origine |
@@ -50,7 +50,7 @@ Ne placez aucun secret backend dans Netlify ni dans le bundle Flutter.
 
 Documentation interactive : http://localhost:8000/api/docs
 
-Tests : `pytest` (16 tests d'intégration sur SQLite via ASGI, sans service externe).
+Tests backend : `python -m pytest -q` (**84 tests** au dernier relevé ; SQLite via ASGI, sans service externe).
 
 ### 3. Client Flutter
 
@@ -70,7 +70,7 @@ Pour Netlify, définir `AFRISMART_API_URL` dans les variables de build et lancer
 la même origine Netlify explicitement dans `AFRISMART_CORS_ORIGINS` côté backend.
 En release, le client refuse toute URL API qui n'utilise pas HTTPS.
 
-Qualité : `flutter analyze` · `flutter test --dart-define=AFRISMART_API_URL=https://api.example.org/api/v1`.
+Qualité : `flutter analyze` · `flutter test --dart-define=AFRISMART_API_URL=https://api.example.org/api/v1` (**51 tests** au dernier relevé).
 
 ### Amorçage initial de l'administrateur
 
@@ -85,18 +85,26 @@ un nouveau jeton aléatoire dans le gestionnaire de secrets puis redémarrer le 
 Toute nouvelle exécution est ensuite bloquée par la présence de l'administrateur.
 La rotation ultérieure du mot de passe se fait depuis le compte.
 
-## Socle MVP livré (phase 1)
+## État de livraison — phases 1 à 5 partiellement livrées
 
-- **Authentification complète** : inscription (email ou téléphone), connexion, refresh avec rotation,
-  déconnexion, mot de passe oublié/réinitialisé, sessions révocables (listing + révocation),
-  Argon2id, rate limiting sur le login, journal d'audit.
-- **Compte & préférences** : profil, préférences (langue, devise XOF, unités, consentement santé),
-  export RGPD, suppression de compte (soft delete).
-- **RBAC** : rôles user/contributor/expert/admin, permissions et garde `require_role`.
-- **Shell responsive** : sidebar sombre ≥ 1024 px (nav + branding + déconnexion),
-  barre de navigation inférieure sur mobile ; landing publique, dashboard, écrans modules
-  en préparation, profil et paramètres.
-- **i18n** français (gen-l10n), design system (tokens couleurs/espacements/rayons).
+Les phases décrivent la cible fonctionnelle, pas une déclaration que tous leurs
+livrables sont achevés. Les routes effectivement publiées sont celles de l'OpenAPI
+FastAPI (`/api/openapi.json`).
+
+| Phase | Éléments disponibles dans le dépôt | Partiel / non livré |
+|---|---|---|
+| 1 — Socle | Authentification, profils, préférences, sessions, rôles, shell Flutter, CI et centre de notifications. | Déploiement staging et plusieurs opérations de compte prévues. |
+| 2 — Agriculture | Exploitations, parcelles, campagnes, plantations, activités, dépenses, recettes, récoltes, synthèse et estimation d'irrigation. | Stocks, événements d'irrigation, météo et analytics dédiées. |
+| 3 — Santé | Maladies et workflow éditorial, sources, contacts d'urgence, notes et mesures personnelles avec consentement. | Endpoints dédiés à la prévention et à la nutrition. |
+| 4 — Botanique | Catalogue, recherche, fiches, niveaux de preuve et workflow éditorial des plantes. | Identification par image et endpoints dédiés aux préparations. |
+| 5 — IA | Assistant à quatre domaines, RAG, garde-fous, historique, citations et journaux de coûts. | Capacités avancées et fournisseurs vision ; les routes absentes listées dans l'API restent prévues. |
+
+Le tableau de bord consomme `/api/v1/dashboard/summary`, qui agrège les indicateurs
+côté serveur. Le centre persistant de notifications est alimenté lors de la
+publication des contenus santé et botanique ; il ne contient aucun détail médical.
+Le périmètre A-12 est arbitré : prévention/nutrition, identification par image,
+statistiques et paramètres d'administration restent reportés et sont marqués
+« Prévu » dans la conception API.
 
 ## Notes
 

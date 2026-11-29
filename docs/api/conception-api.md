@@ -2,13 +2,25 @@
 
 Document 5/7. Surface API consommée par Flutter. Conventions transverses, puis endpoints par domaine (alignés sur le Cahier des charges §12). La spécification OpenAPI est générée par FastAPI ; ce document fixe les contrats et règles.
 
+## Statut d'implémentation
+
+L'OpenAPI de l'application (`GET /api/openapi.json`) est la source de vérité des
+routes réellement exposées. Cette conception décrit à la fois l'existant et la
+cible : toute route explicitement marquée **Prévu — non exposé par OpenAPI**
+n'est pas disponible dans l'application à ce jour. Le backend expose actuellement
+les modules `auth`, `users`, `agriculture`, `health`, `botany`, `ai`, `dashboard`
+et `notifications`. Les modules `admin` et `media` ne disposent pas de routeur
+dédié. L'arbitrage A-12 retient le dashboard et les notifications ; les autres
+fonctionnalités concernées sont reportées (détail §6).
+
 ---
 
 ## 1. Conventions transverses
 
 - **Base** : `https://<domaine>/api/v1` — version d'URL unique ; breaking changes = version suivante.
 - **Auth** : `Authorization: Bearer <access_token>` ; refresh via `POST /auth/refresh` ; « Se souvenir de moi » allonge la session côté serveur uniquement.
-- **Pagination** : `?page=1&page_size=10` (réponse : `items`, `page`, `page_size`, `total`) — le tableau d'administration et toutes les listes.
+- **Pagination cible** : `?page=1&page_size=10` ; non uniformément implémentée.
+  Les listes actuelles sont souvent non paginées ; `GET /users` utilise `limit` et `offset`.
 - **Filtres/tri** : `?status=`, `?category=`, `?from=`, `?to=`, `?q=` (recherche) ; `?sort=field,-other`.
 - **i18n** : `Accept-Language: fr` (wo/ff en extension) ; contenus éditoriaux retournés dans la langue demandée si disponible, fallback fr.
 - **Erreurs** (toutes routes) :
@@ -22,9 +34,9 @@ Document 5/7. Surface API consommée par Flutter. Conventions transverses, puis 
 }
 ```
 
-- **Idempotence** : les créations critiques acceptent un `Idempotency-Key` (dépenses, mouvements de stock).
-- **Traçabilité** : `X-Request-Id` retourné et loggé.
-- **Uploads** : `POST /media` (multipart) renvoie un `file_id` réutilisé dans les objets métier ; validations taille/MIME côté serveur.
+- **Idempotence cible** : `Idempotency-Key` pour les créations critiques ; **prévu, non exposé par OpenAPI**.
+- **Traçabilité** : `X-Request-Id` est renvoyé ; sa corrélation systématique dans les journaux relève de l'action A-15.
+- **Uploads** : `POST /media` et validations taille/MIME — **prévu, non exposé par OpenAPI**.
 - **Streaming IA** : `POST /ai/chat` en SSE (`text/event-stream`) ; événements `token`, `citation`, `safety`, `done`, `abstain`.
 
 ---
@@ -39,10 +51,11 @@ Document 5/7. Surface API consommée par Flutter. Conventions transverses, puis 
 | `POST /api/v1/auth/logout` | authentifié | révoque la session courante. |
 | `POST /api/v1/auth/password/forgot` / `reset` | public | jetons à usage unique. |
 | `GET/PATCH /api/v1/users/me` | authentifié | informations, langue, devise, unités, formats. |
-| `GET/PATCH /api/v1/users/me/preferences` | authentifié | modules suivis, notifications, consentement suivi santé (horodaté). |
-| `GET /api/v1/users/me/sessions` · `DELETE /sessions/{id}` | authentifié | sessions actives, révocation. |
-| `GET /api/v1/users/me/export` | authentifié | archive des données personnelles (asynchrone, lien temporaire). |
+| `GET/PATCH /api/v1/users/me/preferences` | authentifié | préférences et consentement santé horodaté. |
+| `GET /api/v1/users/me/sessions` · `DELETE /api/v1/users/me/sessions/{id}` | authentifié | sessions et révocation. |
+| `GET /api/v1/users/me/export` | authentifié | réponse JSON synchrone avec le profil, préférences et sessions ; pas d'archive asynchrone. |
 | `DELETE /api/v1/users/me` | authentifié | procédure de suppression conforme (délais, audit). |
+| `GET /api/v1/users?q=&limit=&offset=` · `PATCH /api/v1/users/{id}/roles` | admin | liste filtrable et changement de rôles ; ces routes ne sont pas sous `/admin`. |
 
 ---
 
@@ -50,21 +63,18 @@ Document 5/7. Surface API consommée par Flutter. Conventions transverses, puis 
 
 | Méthode & route | Notes |
 |---|---|
-| `GET/POST /api/v1/farms` · `GET/PATCH/DELETE /farms/{id}` | CRUD périmètre propriétaire ; `DELETE` = archivage. |
-| `GET/POST /api/v1/farms/{id}/plots` · `PATCH/DELETE /plots/{id}` | superficie, sol, eau, irrigation, coordonnées ; **incohérences de superficie retournées en `details`**. |
-| `GET/POST /api/v1/campaigns` · `GET/PATCH /campaigns/{id}` | parcelles associées. |
-| `GET/POST /api/v1/plantings` · `GET/PATCH /plantings/{id}` | culture, variété, semences, dates, quantité, coûts, densité, stade. |
-| `GET/POST /api/v1/activities` · `GET/PATCH/DELETE /activities/{id}` | types : semis… transport + custom ; pièces jointes via `file_id`. |
-| `GET/POST /api/v1/expenses` · `GET/PATCH/DELETE /expenses/{id}` | catégories imposées ; corrections tracées (audit). |
-| `GET/POST /api/v1/revenues` · `GET/PATCH/DELETE /revenues/{id}` | quantité, prix unitaire, campagne. |
-| `GET/POST /api/v1/harvests` · `GET/PATCH /harvests/{id}` | **destination obligatoire** : sold/stored/self_consumed/lost/given. |
-| `GET/POST /api/v1/inventory` · `PATCH /inventory/{id}` | articles, seuils d'alerte. |
-| `GET/POST /api/v1/inventory/movements` | in/out/loss/adjustment ; ajustements tracés. |
-| `GET/POST /api/v1/irrigation/events` · `GET/PATCH /irrigation/events/{id}` | journal manuel. |
-| `POST /api/v1/irrigation/estimate` | retourne ETc estimé **+ hypothèses, unités, source météo, données manquantes, avertissement**. |
-| `GET /api/v1/agriculture/analytics/campaigns/{id}` | indicateurs calculés backend : dépenses, recettes, résultat brut, coût/ha, rendement, répartitions. |
-| `GET /api/v1/agriculture/analytics/farms/{id}` | agrégats par exploitation, séries pour `fl_chart`. |
-| `GET /api/v1/agriculture/weather?farm_id=` | observations/forecast référencées (source affichée). |
+| `GET/POST /api/v1/agriculture/farms` · `GET/PATCH/DELETE /farms/{id}` | disponible ; périmètre propriétaire. |
+| `GET /api/v1/agriculture/overview` · `GET /farms/{id}/detail` · `GET /farms/{id}/summary?campaign_id=` | disponible ; synthèses et détail d'une exploitation. |
+| `GET/POST /api/v1/agriculture/farms/{id}/parcels` | disponible ; parcelles imbriquées sous une exploitation. |
+| `GET/POST /api/v1/agriculture/farms/{id}/campaigns` · `PATCH /campaigns/{id}` | disponible ; campagnes imbriquées sous l'exploitation. |
+| `GET/POST /api/v1/agriculture/campaigns/{id}/plantings` | disponible ; plantations imbriquées sous la campagne. |
+| `GET/POST /api/v1/agriculture/plantings/{id}/activities` · `/harvests` | disponible ; activités et récoltes d'une plantation. |
+| `GET/POST /api/v1/agriculture/farms/{id}/expenses` · `/revenues` | disponible ; dépenses et recettes d'une exploitation. |
+| `POST /api/v1/agriculture/irrigation/estimate` | disponible ; estimation ETc avec hypothèses, unités, données manquantes et avertissement ; aucune source météo externe. |
+| `GET/POST /api/v1/agriculture/inventory` · `/inventory/movements` | **Prévu — non exposé par OpenAPI**. |
+| `GET/POST /api/v1/agriculture/irrigation/events` | **Prévu — non exposé par OpenAPI**. |
+| `GET /api/v1/agriculture/analytics/campaigns/{id}` · `/analytics/farms/{id}` | **Prévu — non exposé par OpenAPI** ; une synthèse limitée existe via `/farms/{id}/summary`. |
+| `GET /api/v1/agriculture/weather?farm_id=` | **Prévu — non exposé par OpenAPI**. |
 
 ---
 
@@ -74,22 +84,25 @@ Document 5/7. Surface API consommée par Flutter. Conventions transverses, puis 
 
 | Méthode & route | Notes |
 |---|---|
-| `GET /api/v1/health/diseases?category=&q=` | catégories cliniques (respiratoire… chronique) ; **publiés uniquement**. |
-| `GET /api/v1/health/diseases/{slug}` | fiche : définition, facteurs de risque, symptômes, complications, **signes d'alerte**, prévention, traitements reconnus (généraux), **sources, auteur/réviseur, dates**. |
-| `GET /api/v1/health/prevention?theme=` | articles prévention avec checklists. |
-| `GET /api/v1/health/nutrition?q=` | fiches alimentaires et recettes générales. |
-| `GET /api/v1/health/emergency-contacts` | SAMU 15 15, Allo Santé 111, pharmacies de garde (paramétrable admin). |
-| `GET/POST/PATCH/DELETE /api/v1/health/personal/notes` · `/measurements` | **403 si consentement absent** ; export/suppression incluses. |
+| `GET /api/v1/health/categories` · `/diseases?category=&q=` · `/diseases/{slug}` | disponible ; catégories et fiches publiées uniquement. |
+| `GET /api/v1/health/emergency-contacts` | disponible ; contacts actifs, administrables par routes `health/admin`. |
+| `GET/POST /api/v1/health/sources` | disponible pour contributeur, expert ou admin. |
+| `GET/POST /api/v1/health/admin/diseases` · `GET/PATCH /{id}` · `POST /{id}/transition` | disponible ; workflow éditorial des maladies. |
+| `POST /api/v1/health/admin/emergency-contacts` · `PATCH/DELETE /{id}` | disponible pour admin. |
+| `GET/POST /api/v1/health/personal/notes` · `PATCH/DELETE /notes/{id}` | disponible ; le consentement santé est requis. |
+| `GET/POST /api/v1/health/personal/measurements` · `DELETE /measurements/{id}` | disponible ; pas d'endpoint PATCH pour une mesure. |
+| `GET /api/v1/health/prevention?theme=` | **Prévu — non exposé par OpenAPI**. |
+| `GET /api/v1/health/nutrition?q=` | **Prévu — non exposé par OpenAPI**. |
 
 ### 4.2 Botanique
 
 | Méthode & route | Notes |
 |---|---|
-| `GET /api/v1/health/plants?q=&category=&region=` | recherche et filtres (catégorie, région). |
-| `GET /api/v1/health/plants/{id}` | fiche : nom scientifique, famille, **noms locaux vérifiés par langue**, description, habitat, espèces ressemblantes, parties utilisées, images, **bénéfices à 4 niveaux** (food/traditional/scientific/clinical), références, **précautions ou flag `safety_not_established`**. |
-| `GET /api/v1/health/plants/{id}/preparations` · `GET /api/v1/health/preparations/{id}` | fiches préparations (ingrédients, étapes, conservation, allergènes, hygiène) + précautions affichées en tête. |
-| `POST /api/v1/health/plants/identify` | 1..n images (multipart) → candidats `[{plant_id?, scientific_name, local_names, confidence, observed_features}]`, `expert_review_required`, **disclaimer obligatoire dans la réponse**. |
-| `GET /api/v1/health/plants/{id}/reviews` | historique éditorial botanique. |
+| `GET /api/v1/botany/categories` · `/regions` · `/plants?category=&region=&q=` · `/plants/{slug}` | disponible ; catalogue public des fiches publiées. |
+| `GET/POST /api/v1/botany/admin/plants` · `GET/PATCH /{id}` · `POST /{id}/transition` | disponible pour l'édition botanique ; workflow éditorial et validation des sources/précautions. Les préparations sont incluses dans la fiche, sans routes séparées. |
+| `GET /api/v1/health/plants/{id}/preparations` · `/health/preparations/{id}` | **Prévu — non exposé par OpenAPI** ; l'API actuelle expose les préparations dans les données de fiche botanique. |
+| `POST /api/v1/health/plants/identify` | **Prévu — non exposé par OpenAPI** ; identification par image reportée hors MVP (A-12). |
+| `GET /api/v1/health/plants/{id}/reviews` | **Prévu — non exposé par OpenAPI**. |
 
 ---
 
@@ -100,7 +113,8 @@ Document 5/7. Surface API consommée par Flutter. Conventions transverses, puis 
 | `POST /api/v1/ai/chat` | SSE. Corps : `conversation_id?`, `domain?` (auto-détection sinon forcé), `content`. Événements : `token` (flux), `citation`, `safety` (urgence santé, vérification experte), `abstain` (références insuffisantes), `done` (message final + log id). |
 | `GET /api/v1/ai/conversations` · `GET /ai/conversations/{id}` | historique de l'utilisateur (messages + citations). |
 | `DELETE /api/v1/ai/conversations/{id}` | suppression par l'utilisateur. |
-| `GET /api/v1/ai/domains` | domaines disponibles et périmètres (transparence du cloisonnement). |
+| `GET /api/v1/ai/domains` | disponible ; domaines et périmètres. |
+| `GET /api/v1/ai/admin/logs` · `POST /api/v1/ai/admin/reindex` | disponible pour admin ; journaux IA sans contenu des messages et réindexation RAG. |
 
 Règles : l'utilisateur ne voit que ses conversations ; le domaine Santé n'accède jamais aux données agricoles privées (et inversement) ; les calculs (rendement, résultat brut…) ne sont jamais produits par l'IA — l'assistant renvoie vers les endpoints analytics et **explique** les chiffres existants.
 
@@ -110,19 +124,20 @@ Règles : l'utilisateur ne voit que ses conversations ; le domaine Santé n'acc�
 
 | Méthode & route | Notes |
 |---|---|
-| `GET /api/v1/dashboard/summary` | KPIs par module + variations mensuelles, activité récente, conseil du jour (document publié). |
-| `GET /api/v1/notifications` · `PATCH /notifications/{id}/read` · `PATCH /notifications/read-all` | centre de notifications. |
-| `GET /api/v1/admin/users?q=&page=` · `POST /admin/users` · `PATCH /admin/users/{id}` | rôles, statuts ; recherche + pagination ; actions auditées. |
-| `GET /api/v1/admin/contents?status=` · `POST /admin/contents/{id}/transition` | file éditoriale ; transitions statuts validées serveur (brouillon→révision→validé→publié→suspendu→archivé). |
-| `GET/POST /api/v1/admin/sources` · `PATCH /admin/sources/{id}` | registre des sources et licences. |
-| `GET /api/v1/admin/stats` | usage par module, utilisateurs actifs, questions IA par domaine, coûts agrégés. |
-| `GET/PATCH /api/v1/admin/settings` | contacts d'urgence, catégories, unités, langues activées, quotas IA. |
+| `GET /api/v1/agriculture/overview` · `/farms/{id}/summary` | disponible ; agrégats agricoles détaillés. |
+| `GET /api/v1/dashboard/summary` | disponible ; agrégats du dashboard calculés côté serveur et activités génériques du compte courant. Les métriques de santé respectent le consentement et aucune donnée privée n'est renvoyée. |
+| `GET /api/v1/notifications?limit=` · `PATCH /api/v1/notifications/{id}/read` · `PATCH /api/v1/notifications/read-all` | disponible ; boîte personnelle, marquage de lecture et événements génériques lors de la publication d'une fiche santé ou botanique. Aucun contenu médical n'est inclus. |
+| `GET /api/v1/users?q=&limit=&offset=` · `PATCH /users/{id}/roles` | disponible pour admin ; recherche et gestion des rôles, sans `POST /admin/users` ni statut admin dédié. |
+| `GET/POST /api/v1/health/admin/diseases` · `POST /{id}/transition` ; `GET/POST/PATCH /api/v1/botany/admin/plants...` | disponible ; administration éditoriale par module, pas de route générique `/admin/contents`. |
+| `GET/POST /api/v1/health/sources` | disponible pour contributeur et rôles supérieurs ; pas de route `/admin/sources`. |
+| `GET /api/v1/admin/stats` | **Prévu — non exposé par OpenAPI** ; reporté hors périmètre A-12. |
+| `GET/PATCH /api/v1/admin/settings` | **Prévu — non exposé par OpenAPI** ; reporté hors périmètre A-12. |
 
 ---
 
 ## 7. Limites et quotas
 
-- Rate limiting (Redis) : auth (par IP + identifiant), IA (par utilisateur, quotas configurables), uploads.
+- Rate limiting : login (par IP + identifiant) et IA (par utilisateur) ; Redis configurable, quotas réglables. La limitation des uploads est **prévue**, l'endpoint upload n'étant pas exposé.
 - Tailles max : images identification 5 Mo/photo (3 max conseillées), pièces jointes activités 10 Mo.
-- Toutes les routes admin et de transition éditoriale exigent `require_role(...)` et écrivent dans `AuditLog`.
+- Les routes de transition éditoriale exigent le rôle adapté ; la journalisation/audit systématique des actions sensibles reste à compléter (A-15).
 - Aucun endpoint n'expose les données d'un autre utilisateur ; les listes publiques (santé, botanique) ne servent que des documents `statut=publié`.

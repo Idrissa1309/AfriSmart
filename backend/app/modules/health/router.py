@@ -16,6 +16,7 @@ from app.models.health import (
     PersonalMeasurement,
 )
 from app.models.user import User
+from app.modules.notifications.service import notify_users_of_published_content
 from app.core.editorial import (
     TransitionIn,
     apply_transition,
@@ -285,6 +286,8 @@ async def transition_disease(
         raise forbidden_error("Rôle insuffisant pour cette action")
     target = await check_transition(disease, data.action)
     apply_transition(disease, data.action, target, user)
+    if target == "publie":
+        await notify_users_of_published_content(session, "health")
     session.add(disease)
     await session.commit()
     await session.refresh(disease)

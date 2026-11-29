@@ -22,7 +22,7 @@ Document 3/7. Décrit le service backend indépendant consommé par Flutter via 
 | ORM | SQLAlchemy 2.0 (async) + Alembic | Migrations versionnées et testées. |
 | Validation | Pydantic v2 (settings, schémas API) | Typage strict des entrées/sorties. |
 | BDD | PostgreSQL 16 + PostGIS + pgvector | Relationnel ; géospatial (parcelles) ; embeddings RAG. |
-| Cache/file | Redis (rate limiting, cache lecture, files légères) | Optionnel au démarrage, prévu. |
+| Cache/file | Redis (rate limiting, cache lecture, files légères) | Le rate limiting Redis est configurable ; mémoire en développement. |
 | Auth | JWT access/refresh, hash Argon2id | Sessions sécurisées, révocation par session. |
 | Fichiers | Stockage local/S3-compatible derrière des liens temporaires | Uploads validés, stockage privé. |
 | IA | Interface `ProviderAdapter` interchangeable | Fournisseur texte/vision swappable, coûts suivis. |
@@ -34,6 +34,17 @@ Document 3/7. Décrit le service backend indépendant consommé par Flutter via 
 
 ## 3. Organisation du dépôt
 
+L'arborescence ci-dessous décrit l'architecture cible, pas seulement les dossiers
+déjà créés. À ce jour, les routeurs FastAPI exposés sont `auth`, `users`,
+`agriculture`, `health`, `botany`, `ai`, `dashboard` et `notifications`. Les routeurs
+dédiés `admin` et `media` sont prévus mais absents ; leurs endpoints sont identifiés
+comme tels dans [la conception API](../api/conception-api.md).
+
+Les modules sont séparés dans le code Python, mais les migrations Alembic `0001`
+à `0006` créent des tables plates dans le schéma par défaut, sans schémas SQL
+PostgreSQL par domaine. Ce choix garde les migrations compatibles avec SQLite pour
+la suite de tests ; aucune migration de schémas PostgreSQL nommés n'est présente.
+
 ```
 backend/
   app/
@@ -42,15 +53,17 @@ backend/
     modules/
       auth/                  # register, login, refresh, logout, reset password
       users/                 # profil, préférences, sessions, export/suppression
+      dashboard/             # agrégats serveur et activités récentes génériques
       agriculture/           # farms, plots, campaigns, plantings, activities,
                              # expenses, revenues, harvests, inventory, irrigation,
                              # analytics (calculs), weather
       health/                # diseases, prevention, nutrition, personal (opt-in)
       botanique/             # plants, names, benefits, preparations, warnings,
                              # identification (vision), reviews
-      notifications/         # préférences, envoi, centre
-      admin/                 # users mgmt, contenus/sources, stats, settings
-      media/                 # upload, validation MIME/taille, liens temporaires
+      notifications/         # boîte utilisateur, lecture et notifications éditoriales génériques
+      admin/                 # prévu : statistiques et paramètres ; utilisateurs
+                             # et contenus sont gérés par les modules actuels
+      media/                 # prévu : upload, validation MIME/taille, liens temporaires
     ai/
       orchestrator/          # intention -> domaine -> permissions -> pipeline
       assistants/            # agriculture, santé, botanique, général
@@ -102,21 +115,21 @@ Règles de dépendances : les modules ne s'importent que via leurs interfaces pu
 ### 4.4 health & botanique
 - Lecture publique des contenus **publiés uniquement** (`statut=publié`), avec sources, auteur/réviseur, dates de publication et révision.
 - Workflow éditorial : brouillon → en révision → validé → publié → suspendu → archivé ; transitions réservées aux rôles Contributeur/Expert/Administrateur, chaque transition horodatée (Review).
-- Botanique : plantes, noms locaux vérifiés (Wolof/Pulaar), bénéfices à 4 niveaux de preuve (alimentaire, traditionnel, études, clinique), préparations alimentaires/cosmétiques encadrées, précautions ou « sécurité non établie ».
-- `POST /health/plants/identify` : upload d'image(s) → modèle vision via ProviderAdapter → candidats avec confiance + éléments observés + limites ; **aucune sortie ne valide la consommation** ; drapeau « vérification experte requise » en cas de confusion toxique possible.
+- Botanique (`/api/v1/botany`) : catalogue et workflow des fiches ; préparations sont des données de fiche, sans routes distinctes.
+- Prévention, nutrition, routes de préparation distinctes et identification (`POST /health/plants/identify`) sont **prévues, non exposées par OpenAPI**. Aucune identification vision n'est actuellement fournie.
 
 ### 4.5 ai (voir document 6)
 - `POST /ai/chat` (streaming), `GET /ai/conversations`, gestion des messages ; journalisation `AIRequestLog` (modèle, version, tokens, coût, domaine) sans données privées dans les logs.
 
 ### 4.6 admin
-- Gestion utilisateurs (rôles Utilisateur/Contributeur/Expert/Administrateur, statut actif/suspendu), recherche et pagination.
-- Contenus : file éditoriale, registre des sources et licences, signalements, retrait rapide (statut suspendu).
-- Statistiques : usage par module, utilisateurs actifs, questions IA par domaine, coûts IA agrégés.
-- Paramètres : contacts d'urgence (SAMU 15 15, Allo Santé 111…), catégories de dépenses, unités, langues activées, quotas IA.
+- Gestion actuelle des utilisateurs : `/api/v1/users` (recherche `q`, `limit`, `offset`) et `/api/v1/users/{id}/roles`.
+- Contenus et sources : routes éditoriales sous `/api/v1/health/admin`, `/api/v1/health/sources` et `/api/v1/botany/admin`.
+- Statistiques (`/api/v1/admin/stats`) et paramètres (`/api/v1/admin/settings`) sont **prévus, non exposés par OpenAPI**.
 
 ### 4.7 notifications & media
-- Notifications par type (rappels agricoles, alertes de stock, contenus publiés) ; **aucun détail médical** dans le texte des notifications ni des logs.
-- Media : validation taille/type MIME, réencodage images, stockage privé, URLs temporaires signées ; virus scan à prévoir selon hébergement.
+- Notifications serveur : événements à la publication des fiches santé et botaniques, liste par utilisateur et marquage comme lu. Les titres et messages restent génériques et ne contiennent jamais de détail médical.
+- Dashboard : `GET /api/v1/dashboard/summary` centralise les compteurs ; les indicateurs de suivi santé ne sont comptés que si le consentement est actif. Les activités n'exposent ni titre ni contenu de notes ou conversations.
+- Upload/media (validation, stockage privé, liens temporaires) : **prévu, aucun endpoint à ce jour**.
 
 ---
 

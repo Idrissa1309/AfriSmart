@@ -312,6 +312,8 @@ Les estimations de complexité sont qualitatives : **Faible**, **Moyenne**, **É
 - **Résultat attendu :** OpenAPI, documentation et UI cohérents ; aucune fonctionnalité « fantôme ».
 - **Priorité :** P2.
 - **Complexité :** Élevée.
+- **Décision produit :** implémenter le dashboard et les notifications ; reporter la prévention/nutrition, l'identification photo, les statistiques et paramètres d'administration.
+- **Réalisation :** `/api/v1/dashboard/summary` agrège les compteurs côté serveur ; le centre de notifications persistant signale les publications santé/botanique sans contenu privé. Les routes reportées sont explicitement marquées « Prévu » dans la conception API.
 
 ### A-13 — Renforcer la suite de tests et l’isolation
 
@@ -375,7 +377,7 @@ Les estimations de complexité sont qualitatives : **Faible**, **Moyenne**, **É
 - [ ] Valider la source officielle des numéros d’urgence avant A-02.
 - [ ] Décider du déclencheur de réindexation RAG avant A-04.
 - [ ] Choisir l’hébergement et le mécanisme de secrets avant A-06.
-- [ ] Arbitrer le périmètre des endpoints manquants avant A-12.
+- [x] Arbitrer le périmètre des endpoints manquants avant A-12 : dashboard et notifications retenus ; les autres endpoints sont reportés.
 - [ ] Exécuter `pytest` et `flutter test` dans un environnement isolé avant de mesurer la couverture.
 
 ---
@@ -403,8 +405,8 @@ Les estimations de complexité sont qualitatives : **Faible**, **Moyenne**, **É
 - [ ] Un seul numéro d’urgence est affiché sur tous les canaux.
 - [ ] Aucun secret faible ni CORS `*` n’est accepté en staging/production.
 - [ ] Aucune datetime naive n’est écrite dans PostgreSQL.
-- [ ] Le centre de notifications ou l’absence de notifications est cohérent avec la documentation.
-- [ ] Le dashboard n’héberge pas de règles métier non testées côté client.
+- [x] Le centre de notifications est persistant et documenté ; les notifications éditoriales n'exposent aucun détail médical.
+- [x] Les indicateurs et activités du dashboard sont agrégés côté serveur ; les activités n'exposent aucun contenu privé.
 - [ ] `pytest`, `flutter analyze`, `flutter test` et les builds sont verts en CI.
 
 ---

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/router/routes.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/af_app_logo.dart';
 import '../../../shared/widgets/af_confirm_dialog.dart';
 import '../../auth/providers/auth_controller.dart';
@@ -12,6 +13,8 @@ import '../../botany/data/botany_dto.dart';
 import '../../botany/providers/botany_providers.dart';
 import '../../health/data/health_dto.dart';
 import '../../health/providers/health_providers.dart';
+import '../../notifications/data/notification_dto.dart';
+import '../../notifications/providers/notifications_providers.dart';
 
 class AppShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
@@ -202,56 +205,179 @@ class _DesktopShell extends ConsumerWidget {
 }
 
 Future<void> showNotificationsSheet(BuildContext context) async {
-  final l10n = AppLocalizations.of(context)!;
   await showModalBottomSheet<void>(
     context: context,
+    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AfRadii.card)),
     ),
-    builder: (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.notificationsTitle,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AfColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              height: 110,
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.notifications_none,
-                      size: 32,
-                      color: AfColors.textSecondary,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.notificationsEmpty,
+    builder: (_) => const _NotificationsSheet(),
+  );
+}
+
+class _NotificationsSheet extends ConsumerWidget {
+  const _NotificationsSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final notifications = ref.watch(notificationsProvider);
+    final unreadCount = notifications.valueOrNull
+            ?.where((notification) => notification.readAt == null)
+            .length ??
+        0;
+
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.72,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.notificationsTitle,
                       style: const TextStyle(
-                        fontSize: 14,
-                        color: AfColors.textSecondary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AfColors.textPrimary,
                       ),
                     ),
-                  ],
+                  ),
+                  if (unreadCount > 0)
+                    TextButton(
+                      onPressed: () => _markAllRead(context, ref),
+                      child: Text(l10n.notificationsMarkAllRead),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: notifications.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (error, _) => Center(
+                    child: Text(
+                      '${l10n.notificationsLoadError}\n$error',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  data: (items) => items.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.notifications_none,
+                                size: 32,
+                                color: AfColors.textSecondary,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                l10n.notificationsEmpty,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: AfColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : ListView.separated(
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) => _notificationTile(
+                            context,
+                            ref,
+                            l10n,
+                            items[index],
+                          ),
+                        ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _notificationTile(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    NotificationDto notification,
+  ) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        notification.readAt == null
+            ? Icons.notifications_active_outlined
+            : Icons.notifications_none,
+        color: notification.readAt == null
+            ? AfColors.brandPrimary
+            : AfColors.textSecondary,
+      ),
+      title: Text(
+        notification.title,
+        style: TextStyle(
+          fontWeight: notification.readAt == null
+              ? FontWeight.w700
+              : FontWeight.w500,
+        ),
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(notification.body),
+          const SizedBox(height: 4),
+          Text(
+            formatDate(notification.createdAt.toLocal()),
+            style: const TextStyle(
+              fontSize: 12,
+              color: AfColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+      onTap: notification.readAt == null
+          ? () => _markRead(context, ref, notification.id)
+          : null,
+    );
+  }
+
+  Future<void> _markRead(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+  ) async {
+    try {
+      await ref.read(notificationsRepositoryProvider).markRead(id);
+      ref.invalidate(notificationsProvider);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    }
+  }
+
+  Future<void> _markAllRead(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(notificationsRepositoryProvider).markAllRead();
+      ref.invalidate(notificationsProvider);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    }
+  }
 }
 
 class _SideNavItem extends StatelessWidget {

@@ -1804,6 +1804,12 @@ abstract class AppLocalizations {
   /// **'Aujourd\'hui'**
   String get dashboardToday;
 
+  /// No description provided for @dashboardLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger le tableau de bord.'**
+  String get dashboardLoadError;
+
   /// No description provided for @activityAiQuestion.
   ///
   /// In fr, this message translates to:
@@ -1935,6 +1941,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucune notification pour le moment.'**
   String get notificationsEmpty;
+
+  /// No description provided for @notificationsLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les notifications.'**
+  String get notificationsLoadError;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout marquer comme lu'**
+  String get notificationsMarkAllRead;
 
   /// No description provided for @agriTitle.
   ///

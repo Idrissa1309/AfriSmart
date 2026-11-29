@@ -20,7 +20,20 @@ import 'package:afri_smart/features/auth/data/dto.dart';
 import 'package:afri_smart/features/auth/providers/auth_repository_provider.dart';
 import 'package:afri_smart/features/auth/presentation/login_page.dart';
 import 'package:afri_smart/features/auth/presentation/register_page.dart';
+import 'package:afri_smart/features/dashboard/data/dashboard_dto.dart';
 import 'package:afri_smart/features/dashboard/presentation/dashboard_page.dart';
+import 'package:afri_smart/features/dashboard/providers/dashboard_providers.dart';
+
+const _emptyDashboard = DashboardSummary(
+  farms: 0,
+  farmsThisMonth: 0,
+  consultations: 0,
+  consultationsThisMonth: 0,
+  plants: 0,
+  aiConversations: 0,
+  aiConversationsThisMonth: 0,
+  activities: [],
+);
 
 class _MemTokenStore extends TokenStore {
   @override
@@ -239,6 +252,7 @@ void main() {
       authRepositoryProvider
           .overrideWithValue(_FakeAuthRepository()..restored = _user),
       agricultureRepositoryProvider.overrideWithValue(_FakeAgriRepository()),
+      dashboardSummaryProvider.overrideWith((ref) async => _emptyDashboard),
     ]);
     addTearDown(container.dispose);
     final router = container.read(routerProvider);
@@ -265,6 +279,7 @@ void main() {
       authRepositoryProvider
           .overrideWithValue(_FakeAuthRepository()..restored = _user),
       agricultureRepositoryProvider.overrideWithValue(_FakeAgriRepository()),
+      dashboardSummaryProvider.overrideWith((ref) async => _emptyDashboard),
     ]);
     addTearDown(container.dispose);
     final router = container.read(routerProvider);

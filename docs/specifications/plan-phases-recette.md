@@ -2,6 +2,20 @@
 
 Document 7/7. Feuille de route MVP → Avancé → Extension (Cahier des charges §15–§17), critères de recette, risques et décisions à confirmer. Adapté à une équipe réduite ou à un développeur solo : **MVP strict, livraisons progressives**.
 
+## État de livraison au 29 novembre 2026
+
+Les phases sont des objectifs de portée ; **les phases 1 à 5 sont partiellement
+livrées**, et les fonctionnalités listées sous « Livrables » ne sont pas toutes
+disponibles. L'OpenAPI généré par FastAPI est la référence pour les endpoints.
+
+| Phase | Déjà présent | Encore prévu / incomplet |
+|---|---|---|
+| 1 — Socle | Auth, profils, préférences, sessions, rôles, shell Flutter, CI et centre de notifications. | Staging et opérations de compte complémentaires. |
+| 2 — Agriculture | Exploitations, parcelles, campagnes, plantations, activités, dépenses, recettes, récoltes, synthèses et estimation d'irrigation. | Stocks, événements d'irrigation, météo et analytics dédiées. |
+| 3 — Santé | Maladies, sources, workflow éditorial, contacts d'urgence, suivi personnel avec consentement et notifications éditoriales génériques. | Endpoints dédiés à la prévention et à la nutrition. |
+| 4 — Botanique | Catalogue, fiches, niveaux de preuve et édition des plantes ; données de préparations dans les fiches. | Identification photo et routes séparées pour préparations. |
+| 5 — IA | Assistant multi-domaines, RAG, garde-fous, citations, historique et journaux IA. | Vision et fonctions avancées ; voir les routes marquées « Prévu » dans la conception API. |
+
 ---
 
 ## 1. Phases
@@ -11,29 +25,40 @@ Document 7/7. Feuille de route MVP → Avancé → Extension (Cahier des charges
 **Sortie :** cible confirmée, partenaires experts identifiés (agronomie, santé, botanique).
 
 ### Phase 1 — Socle (P0)
+**État : partiellement livrée.**
 **Livrables :**
 - Monorepo (`apps/client_flutter/`, `backend/`, `infrastructure/docker/`, `docs/`) ;
 - Projet Flutter (Riverpod, GoRouter, Dio, Freezed, theme tokens, shell responsive sidebar/bottom nav) ;
 - Projet FastAPI (modules auth/users, Alembic, PostgreSQL+PostGIS+pgvector, Redis, Docker) ;
 - Authentification complète (register/login/refresh/logout/reset, RBAC, sessions) ;
-- Navigation, landing publique, profil de base, i18n fr ; notifications centre ;
+- Navigation, landing publique, profil de base, i18n fr ; centre de notifications persistant ;
 - CI/CD (analyze, tests, build web+mobile), déploiement staging.
 **Recette :** connexion/inscription OK sur Web et mobile ; redirections et guards vérifiés ; `/health` ; sauvegarde/restauration testée.
 
+**A-12 — périmètre arbitré :** le dashboard serveur et le centre de notifications
+sont livrés. Les notifications éditoriales sont génériques et personnelles ;
+les agrégats de santé respectent le consentement. Prévention/nutrition,
+identification par image, statistiques et paramètres d'administration sont
+reportés hors MVP.
+
 ### Phase 2 — Agriculture MVP (P0)
+**État : partiellement livrée.**
 **Livrables :** exploitations, parcelles, campagnes, cultures/plantations, activités, dépenses, recettes, récoltes (destinations obligatoires) ; indicateurs backend (dépenses, recettes, résultat brut, coût/ha, rendement) exposés au dashboard et aux analyses `fl_chart`.
 **Hors MVP :** stocks et irrigation détaillés (préparés en phase 2, livrés en phase 4/6 selon bande), carte des parcelles, météo.
 **Recette :** calculs exacts sur cas limites (zéro dépense, surface inconnue, unités incompatibles) ; l'utilisateur ne voit que ses exploitations.
 
 ### Phase 3 — Santé éditoriale (P0)
+**État : partiellement livrée.**
 **Livrables :** bibliothèque maladies (7 catégories cliniques), prévention, nutrition ; workflow éditorial (brouillon→révision→validé→publié→suspendu→archivé) ; registre des sources ; contacts d'urgence ; administration des contenus.
 **Recette :** aucune fiche publiée sans source, révision et dates ; usages et signes d'alerte affichés ; aucun contenu médical dans logs/notifications.
 
 ### Phase 4 — Botanique initiale (P1)
+**État : partiellement livrée.**
 **Livrables :** fiches plantes vérifiées (noms scientifiques + locaux validés Wolof/Pulaar), bénéfices à 4 niveaux de preuve, préparations alimentaires simples, précautions (« sécurité non établie » si insuffisant), stocks d'intrants agricoles (livraison du module retardé en 4 si besoin de prioriser).
 **Recette :** usages traditionnels séparés des preuves ; précautions visibles avant toute préparation.
 
 ### Phase 5 — IA initiale (P1)
+**État : partiellement livrée.**
 **Livrables :** orchestrateur + assistants Agriculture/Santé/Botanique/Général, RAG avec corpus cloisonnés, citations, garde-fous, journalisation des coûts ; suivi personnel santé facultatif (consentement) ; irrigation estimative manuelle (ETc avec hypothèses affichées).
 **Recette :** tests d'abstention, d'urgence santé, d'anti-fuite inter-corpus au vert ; aucune validation de consommation par l'IA.
 

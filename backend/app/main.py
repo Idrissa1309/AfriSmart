@@ -12,7 +12,9 @@ from app.modules.agriculture.router import router as agriculture_router
 from app.modules.ai.router import router as ai_router
 from app.modules.auth.router import router as auth_router
 from app.modules.botany.router import router as botany_router
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.health.router import router as health_router
+from app.modules.notifications.router import router as notifications_router
 from app.modules.users.router import router as users_router
 
 
@@ -65,7 +67,9 @@ app.add_exception_handler(Exception, generic_error_handler)
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(users_router, prefix="/api/v1")
 app.include_router(agriculture_router, prefix="/api/v1")
+app.include_router(dashboard_router, prefix="/api/v1")
 app.include_router(health_router, prefix="/api/v1")
+app.include_router(notifications_router, prefix="/api/v1")
 app.include_router(botany_router, prefix="/api/v1")
 app.include_router(ai_router, prefix="/api/v1")
 

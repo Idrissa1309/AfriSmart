@@ -29,6 +29,7 @@ from app.models.health import (
     SOURCE_KINDS,
 )
 from app.models.session import PasswordResetToken, UserSession
+from app.models.notification import Notification
 from app.models.user import (
     Permission,
     Role,
@@ -56,6 +57,7 @@ __all__ = [
     "HealthDisease",
     "HealthSource",
     "Message",
+    "Notification",
     "Parcel",
     "PasswordResetToken",
     "Permission",
