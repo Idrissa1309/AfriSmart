@@ -24,13 +24,13 @@ class Settings(BaseSettings):
     ai_rate_limit_window_seconds: int = 3600
     admin_bootstrap_token: str = ""
 
-    # IA : provider « echo » (composition déterministe des sources) par défaut ;
-    # « openai-compatible » nécessite une clé configurée hors du dépôt.
-    ai_provider: Literal["echo", "openai-compatible"] = "echo"
+    # Echo remains the safe no-cost default; external providers require secrets.
+    ai_provider: Literal["echo", "openai-compatible", "google", "openrouter", "nvidia"] = "echo"
     ai_model: str = "placeholder-chat-model"
     ai_api_key: str = ""
     ai_base_url: str = "https://api.example.com/v1"
     ai_provider_timeout_seconds: float = 15
+    ai_external_health_enabled: bool = False
     ai_cost_per_1k_prompt: float = 0.0000015
     ai_cost_per_1k_completion: float = 0.000002
 
@@ -38,8 +38,17 @@ class Settings(BaseSettings):
     def validate_deployment_security(self) -> "Settings":
         if self.admin_bootstrap_token and len(self.admin_bootstrap_token) < 32:
             raise ValueError("The admin bootstrap token must contain at least 32 characters")
-        if self.ai_provider == "openai-compatible" and not self.ai_api_key:
-            raise ValueError("The OpenAI-compatible provider requires an API key")
+        external_ai_providers = {"openai-compatible", "google", "openrouter", "nvidia"}
+        if self.ai_provider in external_ai_providers:
+            if not self.ai_api_key.strip():
+                raise ValueError(f"The {self.ai_provider} provider requires an API key")
+            if not self.ai_model.strip() or self.ai_model == "placeholder-chat-model":
+                raise ValueError(f"The {self.ai_provider} provider requires a real model name")
+        if self.ai_provider == "openai-compatible":
+            if not self.ai_base_url.strip() or "example.com" in self.ai_base_url:
+                raise ValueError("The OpenAI-compatible provider requires a real base URL")
+            if self.environment != "development" and not self.ai_base_url.startswith("https://"):
+                raise ValueError("A non-development AI base URL must use HTTPS")
         if self.ai_provider_timeout_seconds <= 0:
             raise ValueError("The AI provider timeout must be greater than zero")
         if self.environment != "development":

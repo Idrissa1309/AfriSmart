@@ -83,8 +83,12 @@ POST /ai/chat (SSE)
 
 ## 4. Providers interchangeables
 
-- Interface `ProviderAdapter` : `complete_chat(...)`, `embed(...)`, `vision_identify(...)` ; implémentation initiale : un fournisseur OpenAI-compatible (texte + vision) ; toute autre implémentation (local, autre cloud) doit satisfaire la même interface.
-- Configuration : modèle par usage (chat, classification, embedding, vision), version épinglée, fallback en cas d'indisponibilité (dégradé : réponse hors-ligne assumée « service indisponible » — pas de modèle de substitution silencieux pour la santé).
+- L'interface runtime actuelle expose `complete_chat(...)` pour le texte. Les adaptateurs configurables sont `google` (Gemini `generateContent`), `openrouter` et `nvidia` (API Chat Completions compatible OpenAI), ainsi que `openai-compatible` pour une URL personnalisée. `echo` reste le mode déterministe sans appel externe.
+- OpenRouter et NVIDIA utilisent leurs URL d'API prédéfinies ; `openai-compatible` exige `AFRISMART_AI_BASE_URL`. Les providers externes exigent tous `AFRISMART_AI_API_KEY` et un `AFRISMART_AI_MODEL` réel. Les secrets ne doivent jamais être embarqués dans le client Flutter ou commités.
+- L'envoi des questions au fournisseur externe est désactivé pour le domaine Santé par défaut (`AFRISMART_AI_EXTERNAL_HEALTH_ENABLED=false`). Ne l'activer qu'après validation de la confidentialité et des conditions de traitement des données.
+- Puter.js n'est pas branché : son SDK navigateur ne s'intègre pas comme provider backend sans contourner les quotas, la journalisation et les garde-fous centralisés. Il est reporté.
+- Les intégrations actuelles ne fournissent pas encore de génération d'embeddings ni d'identification par vision. Ces fonctions nécessitent des adaptateurs et une recette distincts avant d'être annoncées comme disponibles.
+- Configuration du déploiement : `AFRISMART_AI_PROVIDER`, `AFRISMART_AI_MODEL`, `AFRISMART_AI_API_KEY`, `AFRISMART_AI_BASE_URL` (provider générique), délai d'attente et coûts unitaires estimés. Les erreurs fournisseur sont transformées en erreur générique sans exposer la question ni la clé.
 - Coûts : chaque appel journalisé (`prompt_tokens`, `completion_tokens`, coût estimé par modèle) ; quotas utilisateur et alertes de budget côté admin.
 - Prompts versionnés dans le dépôt (`ai/prompts/`) avec revue de modification — aucune modification à chaud sans version.
 

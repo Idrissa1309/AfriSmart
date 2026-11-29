@@ -442,7 +442,7 @@ async def test_provider_failure_is_controlled_and_never_logs_prompt(
             )
         ]
 
-    monkeypatch.setattr("app.ai.orchestrator.get_provider", lambda: FailingProvider())
+    monkeypatch.setattr("app.ai.orchestrator.get_provider", lambda _domain=None: FailingProvider())
     monkeypatch.setattr("app.ai.orchestrator.search_chunks", fake_search_chunks)
     user = await register_and_login(client, "ia-provider-error@example.sn")
     private_prompt = "demande confidentielle de test"

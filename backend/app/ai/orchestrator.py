@@ -226,7 +226,7 @@ async def _answer(session: AsyncSession, domain: str, content: str) -> ChatOutco
             model="domain-policy",
         )
 
-    provider = get_provider()
+    provider = get_provider(domain)
     try:
         result = await provider.complete_chat(build_system_prompt(domain), content, chunks)
     except ProviderError:

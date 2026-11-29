@@ -103,6 +103,17 @@ def test_openai_provider_requires_key_and_valid_timeout():
         )
 
 
+@pytest.mark.parametrize("provider", ["google", "openrouter", "nvidia", "openai-compatible"])
+def test_external_ai_providers_require_a_real_model(provider):
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            environment="development",
+            ai_provider=provider,
+            ai_api_key="test-key",
+        )
+
+
 def test_ai_message_default_timestamp_and_sqlite_fallback_are_utc():
     timestamp = Message.__table__.c.created_at.default.arg(None)
     assert timestamp.tzinfo == timezone.utc

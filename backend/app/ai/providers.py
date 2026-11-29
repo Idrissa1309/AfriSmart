@@ -6,6 +6,7 @@ interface et derrière un flag de configuration."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+from urllib.parse import quote
 
 import httpx
 
@@ -27,6 +28,11 @@ class ChatResult:
 
 class ProviderError(Exception):
     """Erreur fournisseur sans donnée de requête destinée aux logs ou à l'API."""
+
+
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+GOOGLE_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 
 class ProviderAdapter:
@@ -75,12 +81,14 @@ class OpenAICompatibleProvider(ProviderAdapter):
         model: str,
         timeout_seconds: float = 15,
         transport: httpx.AsyncBaseTransport | None = None,
+        provider_name: str = "openai-compatible",
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
         self.model = model
         self._timeout_seconds = timeout_seconds
         self._transport = transport
+        self.name = provider_name
 
     async def complete_chat(self, system_prompt: str, question: str, chunks: list[RagChunk]) -> ChatResult:
         context = "\n\n".join(
@@ -129,9 +137,99 @@ class OpenAICompatibleProvider(ProviderAdapter):
         )
 
 
-def get_provider():
+class GoogleProvider(ProviderAdapter):
+    """Adaptateur texte pour l'API Gemini generateContent."""
+
+    name = "google"
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        timeout_seconds: float = 15,
+        transport: httpx.AsyncBaseTransport | None = None,
+        base_url: str = GOOGLE_BASE_URL,
+    ) -> None:
+        self._api_key = api_key
+        self.model = model
+        self._timeout_seconds = timeout_seconds
+        self._transport = transport
+        self._base_url = base_url.rstrip("/")
+
+    async def complete_chat(self, system_prompt: str, question: str, chunks: list[RagChunk]) -> ChatResult:
+        context = "\n\n".join(
+            f"[{chunk.title} — {chunk.section} | {chunk.source_title}] {chunk.content}"
+            for chunk in chunks
+        )
+        prompt = f"{system_prompt}\n\nPassages sourcés :\n{context}"
+        model_path = quote(self.model, safe="._-")
+        try:
+            async with httpx.AsyncClient(
+                timeout=self._timeout_seconds,
+                transport=self._transport,
+            ) as client:
+                response = await client.post(
+                    f"{self._base_url}/models/{model_path}:generateContent",
+                    headers={"x-goog-api-key": self._api_key},
+                    json={
+                        "systemInstruction": {"parts": [{"text": prompt}]},
+                        "contents": [{"role": "user", "parts": [{"text": question}]}],
+                    },
+                )
+                response.raise_for_status()
+                payload = response.json()
+        except (
+            httpx.TimeoutException,
+            httpx.RequestError,
+            httpx.HTTPStatusError,
+            httpx.InvalidURL,
+            ValueError,
+        ) as exc:
+            raise ProviderError("Le fournisseur IA est indisponible") from exc
+
+        try:
+            parts = payload["candidates"][0]["content"]["parts"]
+            text = "\n".join(
+                part["text"] for part in parts if isinstance(part.get("text"), str)
+            ).strip()
+            if not text:
+                raise ValueError("The provider returned no text")
+            usage = payload.get("usageMetadata", {})
+            prompt_tokens = int(usage.get("promptTokenCount", 0))
+            completion_tokens = int(usage.get("candidatesTokenCount", 0))
+        except (KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
+            raise ProviderError("Réponse fournisseur IA invalide") from exc
+
+        return ChatResult(
+            text=text,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+        )
+
+
+def get_provider(domain: str | None = None) -> ProviderAdapter:
     from app.core.config import settings
 
+    if domain == "health" and not settings.ai_external_health_enabled:
+        return EchoProvider()
+    if settings.ai_provider == "google":
+        return GoogleProvider(
+            api_key=settings.ai_api_key,
+            model=settings.ai_model,
+            timeout_seconds=settings.ai_provider_timeout_seconds,
+        )
+    if settings.ai_provider in {"openrouter", "nvidia"}:
+        base_urls = {
+            "openrouter": OPENROUTER_BASE_URL,
+            "nvidia": NVIDIA_BASE_URL,
+        }
+        return OpenAICompatibleProvider(
+            base_url=base_urls[settings.ai_provider],
+            api_key=settings.ai_api_key,
+            model=settings.ai_model,
+            timeout_seconds=settings.ai_provider_timeout_seconds,
+            provider_name=settings.ai_provider,
+        )
     if settings.ai_provider == "openai-compatible":
         return OpenAICompatibleProvider(
             base_url=settings.ai_base_url,
