@@ -18,8 +18,13 @@ jobs:
           python-version: '3.12'
       - name: Installer le backend
         run: pip install -e ".[dev]"
-      - name: Tests pytest
-        run: pytest
+      - name: Tests et couverture backend
+        run: pytest --cov=app/domain_services --cov=app/ai --cov-report=term-missing --cov-report=xml:coverage.xml
+      - name: Publier la couverture backend
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
 
   flutter:
     runs-on: ubuntu-latest
@@ -33,7 +38,21 @@ jobs:
           channel: stable
       - name: Dépendances
         run: flutter pub get
+      - name: Vérifier les localisations générées
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/app/l10n/generated
+          test -z "$(git status --porcelain -- lib/app/l10n/generated)"
       - name: Analyse statique
         run: flutter analyze
-      - name: Tests
-        run: flutter test
+      - name: Tests avec couverture
+        run: flutter test --coverage --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1
+      - name: Build Web configuré
+        run: flutter build web --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1
+      - name: Build Android configuré
+        run: flutter build apk --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1
+      - name: Publier la couverture Flutter
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-coverage
+          path: apps/client_flutter/coverage/lcov.info

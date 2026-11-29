@@ -10,8 +10,10 @@ from sqlalchemy import select
 
 from app.ai.orchestrator import DOMAIN_LABELS, DOMAIN_SCOPES, run_chat
 from app.ai.retrieval import reindex_rag
+from app.core.config import settings
 from app.core.deps import CurrentUser, SessionDep, require_any_role
-from app.core.errors import not_found_error, validation_error
+from app.core.errors import not_found_error, rate_limited_error, validation_error
+from app.core.rate_limit import allow
 from app.models.ai import AI_DOMAINS, AiRequestLog, Conversation, Message
 from app.models.user import User
 
@@ -130,6 +132,12 @@ async def list_domains(_: CurrentUser) -> list[dict]:
 async def chat(data: ChatIn, user: CurrentUser, session: SessionDep) -> StreamingResponse:
     if data.domain is not None and data.domain not in AI_DOMAINS:
         raise validation_error("Domaine IA inconnu", "domain")
+    if not await allow(
+        f"ai:{user.id}",
+        settings.ai_rate_limit_attempts,
+        settings.ai_rate_limit_window_seconds,
+    ):
+        raise rate_limited_error("Quota de requêtes IA dépassé, réessayez plus tard")
 
     # Le pipeline complet (RAG, garde-fous, provider, journalisation) est exécuté
     # avant le streaming ; les événements rejouent ensuite le résultat en SSE.

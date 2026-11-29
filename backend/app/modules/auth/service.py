@@ -149,9 +149,8 @@ async def login(
     request_id: str | None = None,
 ) -> TokenPairOut:
     key = f"login:{ip or 'unknown'}:{data.identifier.strip().lower()}"
-    if not allow(key):
+    if not await allow(key):
         raise rate_limited_error()
-    reset(key)
 
     user = await _find_user_by_identifier(session, data.identifier)
     if user is None or not verify_password(user.password_hash, data.password):
@@ -161,6 +160,7 @@ async def login(
     if user.status != "active":
         raise auth_error("Compte indisponible")
 
+    await reset(key)
     refresh_token = new_refresh_token()
     user_session = UserSession(
         user_id=user.id,

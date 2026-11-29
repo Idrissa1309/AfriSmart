@@ -1,5 +1,7 @@
 import pytest
 
+from app.core.config import settings
+
 API = "/api/v1/auth"
 
 
@@ -111,6 +113,21 @@ async def test_login_wrong_password_and_missing_user(client):
 
 
 @pytest.mark.asyncio
+async def test_failed_logins_accumulate_until_success(client, monkeypatch):
+    monkeypatch.setattr(settings, "login_rate_limit_attempts", 2)
+    monkeypatch.setattr(settings, "login_rate_limit_window_seconds", 3600)
+    await register_user(client, email="login-limit@example.sn")
+
+    first = await login(client, identifier="login-limit@example.sn", password="bad")
+    second = await login(client, identifier="login-limit@example.sn", password="bad")
+    blocked = await login(client, identifier="login-limit@example.sn", password="bad")
+
+    assert first.status_code == 401
+    assert second.status_code == 401
+    assert blocked.status_code == 429
+
+
+@pytest.mark.asyncio
 async def test_login_with_phone_identifier(client):
     await register_user(
         client,
@@ -149,6 +166,20 @@ async def test_forgot_and_reset_password(client):
     assert old_login.status_code == 401
     new_login = await login(client, identifier="reset@example.sn", password="Nouveau!2026")
     assert new_login.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_password_reset_token_is_omitted_outside_development(client, monkeypatch):
+    monkeypatch.setattr(settings, "environment", "staging")
+    await register_user(client, email="reset-staging@example.sn")
+
+    forgot = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "reset-staging@example.sn"},
+    )
+
+    assert forgot.status_code == 200
+    assert "dev_token" not in forgot.json()
 
 
 @pytest.mark.asyncio

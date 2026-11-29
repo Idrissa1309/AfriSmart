@@ -10,8 +10,8 @@ from app.models.health import JsonList
 AI_DOMAINS = ("agriculture", "health", "botanique", "general")
 RAG_DOMAINS = ("agriculture", "health", "botanique")
 MESSAGE_ROLES = ("user", "assistant", "system")
-LOG_OUTCOMES = ("answered", "abstained", "refused", "escalated")
-LOG_FLAGS = ("health_emergency", "expert_review_required", "no_citation")
+LOG_OUTCOMES = ("answered", "abstained", "refused", "escalated", "provider_error")
+LOG_FLAGS = ("health_emergency", "expert_review_required", "no_citation", "provider_unavailable")
 
 
 class Conversation(Base):

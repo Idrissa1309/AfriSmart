@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import delete, func, select
 
 from app.ai.lifecycle import ensure_rag_corpus
-from app.models.ai import RagChunk
+from app.models.ai import AiRequestLog, RagChunk
 from app.models.user import Role, User
 
 API = "/api/v1"
@@ -214,8 +214,11 @@ async def test_anti_leak_agriculture_domain_never_returns_health_corpus(client, 
 
 
 @pytest.mark.asyncio
-async def test_intent_detection_and_general_domain_isolation(client):
+async def test_intent_detection_and_general_domain_isolation(client, db_session):
     user = await register_and_login(client, "ia-intent@example.sn")
+    from app.ai.retrieval import reindex_rag
+
+    await reindex_rag(db_session)
 
     # Détection d'intention déterministe sans fournisseur
     text = await chat(client, user, "Comment semer le mil dans ma parcelle ?")
@@ -301,7 +304,9 @@ async def test_ai_logs_journal_costs_without_content(client, db_session):
     admin = await register_and_login(client, "ia-logs-admin@example.sn")
     await grant_role(db_session, await user_id_of(client, admin), ["admin"])
 
+    await publish_disease(client, db_session, "Paludisme Logs")
     await chat(client, user, "Quelles feuilles utiliser en tisane ?", domain="botanique")
+    await chat(client, user, "Quels sont les symptômes du paludisme ?", domain="health")
 
     forbidden = await client.get(f"{API}/ai/admin/logs", headers=header(user))
     assert forbidden.status_code == 403
@@ -389,15 +394,88 @@ async def test_chat_rejects_foreign_or_deleted_conversation(client):
 
 
 @pytest.mark.asyncio
+async def test_ai_quota_returns_429_for_excess_requests(client, monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "ai_rate_limit_attempts", 1)
+    monkeypatch.setattr(settings, "ai_rate_limit_window_seconds", 3600)
+    user = await register_and_login(client, "ia-quota@example.sn")
+
+    accepted = await client.post(
+        f"{API}/ai/chat",
+        json={"content": "Comment utiliser la plateforme ?", "domain": "general"},
+        headers=header(user),
+    )
+    rejected = await client.post(
+        f"{API}/ai/chat",
+        json={"content": "Comment utiliser la plateforme ?", "domain": "general"},
+        headers=header(user),
+    )
+
+    assert accepted.status_code == 200
+    assert rejected.status_code == 429
+    assert rejected.json()["code"] == "RATE_LIMITED"
+
+
+@pytest.mark.asyncio
+async def test_provider_failure_is_controlled_and_never_logs_prompt(
+    client, db_session, monkeypatch, caplog
+):
+    from app.ai.providers import ProviderError
+
+    class FailingProvider:
+        name = "test-provider"
+        model = "test-model"
+
+        async def complete_chat(self, system_prompt, question, chunks):
+            raise ProviderError("provider unavailable")
+
+    async def fake_search_chunks(session, domain, content):
+        return [
+            RagChunk(
+                domain=domain,
+                title="Guide validé",
+                section="Section",
+                content="Texte sourcé",
+                source_title="Source",
+                source_publisher="Institution",
+            )
+        ]
+
+    monkeypatch.setattr("app.ai.orchestrator.get_provider", lambda: FailingProvider())
+    monkeypatch.setattr("app.ai.orchestrator.search_chunks", fake_search_chunks)
+    user = await register_and_login(client, "ia-provider-error@example.sn")
+    private_prompt = "demande confidentielle de test"
+
+    response = await client.post(
+        f"{API}/ai/chat",
+        json={"content": private_prompt, "domain": "agriculture"},
+        headers=header(user),
+    )
+
+    assert response.status_code == 200
+    events = event_map(response.text)
+    assert events["done"][0]["outcome"] == "provider_error"
+    assert "temporairement indisponible" in answer_of(response.text)
+    assert private_prompt not in caplog.text
+    request_log = await db_session.execute(
+        select(AiRequestLog).where(AiRequestLog.outcome == "provider_error")
+    )
+    entry = request_log.scalar_one()
+    assert entry.flags == ["provider_unavailable"]
+    assert not hasattr(entry, "content")
+
+
+@pytest.mark.asyncio
 async def test_rag_bootstrap_on_empty_corpus_is_idempotent(client, db_session):
     await db_session.execute(delete(RagChunk))
     await db_session.commit()
 
-    indexed = await ensure_rag_corpus()
+    indexed = await ensure_rag_corpus(db_session)
     assert indexed is not None
     assert indexed >= 6  # au minimum le corpus agricole intégré
     stored = await db_session.execute(select(func.count()).select_from(RagChunk))
     assert stored.scalar() == indexed
 
     # Un corpus déjà amorcé n'est jamais réindexé au démarrage
-    assert await ensure_rag_corpus() is None
+    assert await ensure_rag_corpus(db_session) is None

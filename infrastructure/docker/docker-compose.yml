@@ -6,10 +6,10 @@ services:
     container_name: afri_smart_db
     environment:
       POSTGRES_USER: afri_smart
-      POSTGRES_PASSWORD: afri_smart
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-afri_smart_dev}
       POSTGRES_DB: afri_smart
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,7 +22,12 @@ services:
     image: redis:7-alpine
     container_name: afri_smart_redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   api:
     build:
@@ -30,13 +35,18 @@ services:
       dockerfile: infrastructure/docker/backend.Dockerfile
     container_name: afri_smart_api
     environment:
-      AFRISMART_DATABASE_URL: postgresql+asyncpg://afri_smart:afri_smart@db:5432/afri_smart
-      AFRISMART_JWT_SECRET: change-me-in-prod
-      AFRISMART_CORS_ORIGINS: '["http://localhost:8080","http://localhost:3000"]'
+      AFRISMART_ENVIRONMENT: ${AFRISMART_ENVIRONMENT:-development}
+      AFRISMART_DATABASE_URL: postgresql+asyncpg://afri_smart:${POSTGRES_PASSWORD:-afri_smart_dev}@db:5432/afri_smart
+      AFRISMART_JWT_SECRET: ${AFRISMART_JWT_SECRET:-dev-secret-change-me}
+      AFRISMART_CORS_ORIGINS: '${AFRISMART_CORS_ORIGINS:-["http://localhost:8080","http://localhost:3000"]}'
+      AFRISMART_RATE_LIMIT_BACKEND: ${AFRISMART_RATE_LIMIT_BACKEND:-memory}
+      AFRISMART_REDIS_URL: redis://redis:6379/0
     ports:
       - "8000:8000"
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 

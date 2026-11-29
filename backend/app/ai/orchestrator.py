@@ -8,10 +8,11 @@ import unicodedata
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.providers import get_provider
+from app.ai.providers import ProviderError, get_provider
 from app.ai.retrieval import search_chunks, tokenize
 from app.ai.safety import (
     ABSTENTION_RESPONSE,
@@ -21,6 +22,8 @@ from app.ai.safety import (
 )
 from app.core.config import settings
 from app.models.ai import AiRequestLog, Conversation, Message, RagChunk
+
+logger = logging.getLogger(__name__)
 
 DOMAIN_LABELS = {
     "agriculture": "Agriculture",
@@ -224,7 +227,21 @@ async def _answer(session: AsyncSession, domain: str, content: str) -> ChatOutco
         )
 
     provider = get_provider()
-    result = provider.complete_chat(build_system_prompt(domain), content, chunks)
+    try:
+        result = await provider.complete_chat(build_system_prompt(domain), content, chunks)
+    except ProviderError:
+        logger.warning(
+            "AI provider request failed",
+            extra={"provider": provider.name, "model": provider.model, "outcome": "provider_error"},
+        )
+        return ChatOutcome(
+            domain=domain,
+            answer="Le service de réponse est temporairement indisponible. Réessayez plus tard.",
+            outcome="provider_error",
+            flags=["provider_unavailable"],
+            provider=provider.name,
+            model=provider.model,
+        )
     return ChatOutcome(
         domain=domain,
         answer=result.text,

@@ -51,7 +51,11 @@ async def logout(data: RefreshIn, session: SessionDep) -> Response:
     return Response(status_code=204)
 
 
-@router.post("/password/forgot", response_model=ForgotPasswordOut)
+@router.post(
+    "/password/forgot",
+    response_model=ForgotPasswordOut,
+    response_model_exclude_none=True,
+)
 async def forgot_password(data: ForgotPasswordIn, session: SessionDep) -> ForgotPasswordOut:
     return await service.forgot_password(data, session)
 

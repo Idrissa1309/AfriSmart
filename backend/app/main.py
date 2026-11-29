@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.ai.lifecycle import ensure_rag_corpus
 from app.core.config import settings
 from app.core.errors import AppError, app_error_handler, generic_error_handler
+from app.core.rate_limit import close_rate_limit_client
 from app.modules.agriculture.router import router as agriculture_router
 from app.modules.ai.router import router as ai_router
 from app.modules.auth.router import router as auth_router
@@ -17,9 +18,12 @@ from app.modules.users.router import router as users_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Amorçage idempotent : n'indexe que si le corpus est vide (base neuve).
-    await ensure_rag_corpus()
-    yield
+    try:
+        # Amorçage idempotent : n'indexe que si le corpus est vide (base neuve).
+        await ensure_rag_corpus()
+        yield
+    finally:
+        await close_rate_limit_client()
 
 
 app = FastAPI(

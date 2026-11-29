@@ -35,9 +35,18 @@ cd backend
 python -m venv .venv
 .venv/Scripts/activate        # Windows (Git Bash) ; source .venv/bin/activate sinon
 pip install -e ".[dev]"
+cp -n .env.example .env       # Git Bash/Linux/macOS, seulement si .env absent
+# PowerShell : if (!(Test-Path .env)) { Copy-Item .env.example .env }
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
+
+`AFRISMART_ENVIRONMENT` est obligatoire. En staging/production, le backend refuse
+le secret JWT par défaut, un secret de moins de 32 caractères, CORS `*` et le
+limiteur mémoire ou Redis local par défaut : injecter un secret JWT aléatoire, les
+origines exactes autorisées, `AFRISMART_RATE_LIMIT_BACKEND=redis` et l'URL Redis
+du fournisseur backend.
+Ne placez aucun secret backend dans Netlify ni dans le bundle Flutter.
 
 Documentation interactive : http://localhost:8000/api/docs
 
@@ -45,15 +54,36 @@ Tests : `pytest` (16 tests d'intégration sur SQLite via ASGI, sans service exte
 
 ### 3. Client Flutter
 
+Chaque cible doit recevoir l'URL de l'API au build ou au lancement via
+`--dart-define=AFRISMART_API_URL=...` ; aucune URL implicite n'est intégrée.
+
 ```bash
 cd apps/client_flutter
 flutter pub get
 flutter run -d chrome --dart-define=AFRISMART_API_URL=http://localhost:8000/api/v1
+# Emulateur Android : http://10.0.2.2:8000/api/v1
+# Appareil physique et Netlify : URL HTTPS publique de l'API
 ```
 
-La valeur par défaut de `AFRISMART_API_URL` est déjà `http://localhost:8000/api/v1`.
+Pour Netlify, définir `AFRISMART_API_URL` dans les variables de build et lancer
+`flutter build web --dart-define=AFRISMART_API_URL=$AFRISMART_API_URL`. Configurer
+la même origine Netlify explicitement dans `AFRISMART_CORS_ORIGINS` côté backend.
+En release, le client refuse toute URL API qui n'utilise pas HTTPS.
 
-Qualité : `flutter analyze` (0 problème) · `flutter test` (11 tests).
+Qualité : `flutter analyze` · `flutter test --dart-define=AFRISMART_API_URL=https://api.example.org/api/v1`.
+
+### Amorçage initial de l'administrateur
+
+Après les migrations et avant toute création manuelle d'admin, injecter
+temporairement `AFRISMART_ADMIN_BOOTSTRAP_TOKEN` (au moins 32 caractères), puis
+exécuter `python -m app.cli.bootstrap_admin` depuis `backend`. Le CLI demande le
+nom, l'email et le mot de passe sans les exposer dans les arguments du processus.
+Il refuse l'opération si un administrateur existe et écrit l'action `admin.bootstrap`
+dans l'audit. Retirer immédiatement le jeton de l'environnement / du gestionnaire
+de secrets après succès ; s'il doit être conservé plus longtemps, le remplacer par
+un nouveau jeton aléatoire dans le gestionnaire de secrets puis redémarrer le service.
+Toute nouvelle exécution est ensuite bloquée par la présence de l'administrateur.
+La rotation ultérieure du mot de passe se fait depuis le compte.
 
 ## Socle MVP livré (phase 1)
 

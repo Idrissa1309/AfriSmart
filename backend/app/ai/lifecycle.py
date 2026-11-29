@@ -26,14 +26,22 @@ async def _chunk_count(session: AsyncSession) -> int:
     )
 
 
-async def ensure_rag_corpus() -> int | None:
+async def _ensure_rag_corpus(session: AsyncSession) -> int | None:
+    if await _chunk_count(session) > 0:
+        return None
+    result = await reindex_rag(session)
+    logger.info("Amorçage du corpus RAG : %s chunks indexés", result["chunks"])
+    return result["chunks"]
+
+
+async def ensure_rag_corpus(session: AsyncSession | None = None) -> int | None:
     """Amorce le corpus si la table rag_chunks est vide.
 
     Retourne le nombre de chunks indexés si une indexation a eu lieu, sinon None.
+    Une session peut être fournie pour intégrer l'amorçage à une transaction de test.
     """
+    if session is not None:
+        return await _ensure_rag_corpus(session)
+
     async with AsyncSession(engine) as session:
-        if await _chunk_count(session) > 0:
-            return None
-        result = await reindex_rag(session)
-        logger.info("Amorçage du corpus RAG : %s chunks indexés", result["chunks"])
-        return result["chunks"]
+        return await _ensure_rag_corpus(session)

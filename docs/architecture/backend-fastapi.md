@@ -160,3 +160,15 @@ infrastructure/docker/
 
 - Configuration externalisée (env) ; migrations Alembic exécutées au déploiement ; healthchecks (`/health`) ; environnement de **staging** avec données de test avant mise en production.
 - Sauvegarde BDD quotidienne chiffrée + restauration testée ; politique de rétention documentée.
+
+## 8. Amorçage initial de l'administrateur
+
+Après les migrations, définir temporairement `AFRISMART_ADMIN_BOOTSTRAP_TOKEN`
+(au moins 32 caractères) dans l'environnement du backend puis exécuter
+`python -m app.cli.bootstrap_admin`. Le CLI collecte l'identité et le mot de passe
+de façon interactive, refuse toute création dès qu'un administrateur existe et
+inscrit `admin.bootstrap` dans `AuditLog`. Le jeton est à retirer du gestionnaire
+de secrets dès le succès ; s'il est conservé provisoirement, le remplacer par un
+nouveau jeton aléatoire dans le gestionnaire de secrets puis redémarrer le backend.
+L'existence de l'administrateur empêche tout nouvel amorçage. Le mot de passe
+courant se renouvelle ensuite via le parcours de compte.

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import httpx
+
 from app.models.ai import RagChunk
 
 from .safety import (
@@ -23,11 +25,15 @@ class ChatResult:
     completion_tokens: int
 
 
+class ProviderError(Exception):
+    """Erreur fournisseur sans donnée de requête destinée aux logs ou à l'API."""
+
+
 class ProviderAdapter:
     name = "base"
     model = "base"
 
-    def complete_chat(self, system_prompt: str, question: str, chunks: list[RagChunk]) -> ChatResult:
+    async def complete_chat(self, system_prompt: str, question: str, chunks: list[RagChunk]) -> ChatResult:
         raise NotImplementedError
 
 
@@ -37,7 +43,7 @@ class EchoProvider(ProviderAdapter):
     name = "echo"
     model = "echo-composer-1"
 
-    def complete_chat(self, system_prompt: str, question: str, chunks: list[RagChunk]) -> ChatResult:
+    async def complete_chat(self, system_prompt: str, question: str, chunks: list[RagChunk]) -> ChatResult:
         lines = ["Voici ce que nos sources validées indiquent :", ""]
         for chunk in chunks:
             lines.append(f"• {chunk.title} — {chunk.section} : {chunk.content}")
@@ -62,46 +68,75 @@ class OpenAICompatibleProvider(ProviderAdapter):
 
     name = "openai-compatible"
 
-    def __init__(self, base_url: str, api_key: str, model: str) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        api_key: str,
+        model: str,
+        timeout_seconds: float = 15,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
         self.model = model
+        self._timeout_seconds = timeout_seconds
+        self._transport = transport
 
-    def complete_chat(self, system_prompt: str, question: str, chunks: list[RagChunk]) -> ChatResult:
-        import httpx
-
+    async def complete_chat(self, system_prompt: str, question: str, chunks: list[RagChunk]) -> ChatResult:
         context = "\n\n".join(
             f"[{c.title} — {c.section} | {c.source_title}] {c.content}" for c in chunks
         )
-        response = httpx.post(
-            f"{self._base_url}/chat/completions",
-            headers={"Authorization": f"Bearer {self._api_key}"},
-            json={
-                "model": self.model,
-                "messages": [
-                    {"role": "system", "content": f"{system_prompt}\n\nPassages sourcés :\n{context}"},
-                    {"role": "user", "content": question},
-                ],
-            },
-            timeout=30,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        usage = payload.get("usage", {})
+        try:
+            async with httpx.AsyncClient(
+                timeout=self._timeout_seconds,
+                transport=self._transport,
+            ) as client:
+                response = await client.post(
+                    f"{self._base_url}/chat/completions",
+                    headers={"Authorization": f"Bearer {self._api_key}"},
+                    json={
+                        "model": self.model,
+                        "messages": [
+                            {"role": "system", "content": f"{system_prompt}\n\nPassages sourcés :\n{context}"},
+                            {"role": "user", "content": question},
+                        ],
+                    },
+                )
+                response.raise_for_status()
+                payload = response.json()
+        except (
+            httpx.TimeoutException,
+            httpx.RequestError,
+            httpx.HTTPStatusError,
+            httpx.InvalidURL,
+            ValueError,
+        ) as exc:
+            raise ProviderError("Le fournisseur IA est indisponible") from exc
+
+        try:
+            message = payload["choices"][0]["message"]["content"]
+            if not isinstance(message, str):
+                raise TypeError("Invalid response message")
+            usage = payload.get("usage", {})
+            prompt_tokens = int(usage.get("prompt_tokens", 0))
+            completion_tokens = int(usage.get("completion_tokens", 0))
+        except (KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
+            raise ProviderError("Réponse fournisseur IA invalide") from exc
         return ChatResult(
-            text=payload["choices"][0]["message"]["content"],
-            prompt_tokens=int(usage.get("prompt_tokens", 0)),
-            completion_tokens=int(usage.get("completion_tokens", 0)),
+            text=message,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
         )
 
 
 def get_provider():
     from app.core.config import settings
 
-    if settings.ai_provider == "openai-compatible" and settings.ai_api_key:
+    if settings.ai_provider == "openai-compatible":
         return OpenAICompatibleProvider(
             base_url=settings.ai_base_url,
             api_key=settings.ai_api_key,
             model=settings.ai_model,
+            timeout_seconds=settings.ai_provider_timeout_seconds,
         )
     return EchoProvider()
