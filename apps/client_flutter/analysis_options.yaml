@@ -14,6 +14,11 @@ analyzer:
     # @JsonKey sur les paramètres du constructeur freezed : faux positif
     # avec freezed 2.x sur les SDK récents (le codegen fonctionne).
     invalid_annotation_target: ignore
+    # Flutter 3.44 signale progressivement package:flutter/material.dart comme
+    # obsolète avant que les API de remplacement soient disponibles dans
+    # l'écosystème de l'application. Garder les imports actuels évite une
+    # migration massive incompatible avec les dépendances existantes.
+    deprecated_member_use: ignore
 
 linter:
   # The lint rules applied to this project can be customized in the

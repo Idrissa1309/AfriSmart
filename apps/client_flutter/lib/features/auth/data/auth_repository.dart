@@ -20,7 +20,7 @@ class AuthRepository {
         accessToken: tokens['access_token'] as String,
         refreshToken: tokens['refresh_token'] as String,
       );
-      return _fetchMe();
+      return await _fetchMe();
     } on DioException {
       await _store.clear();
       return null;
