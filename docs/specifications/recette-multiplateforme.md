@@ -3,9 +3,10 @@
 ## Outils de CI
 
 - Backend : tests, couverture et smoke `/health`.
-- Flutter : `flutter analyze`, `flutter test --coverage`, Web, Android APK et build iOS sans signature.
-- Artefacts : Web, APK, Runner iOS et couverture Flutter.
-- iOS nécessite ensuite une archive/signature Apple sur les comptes de distribution.
+- Le workflow principal Flutter : `flutter analyze`, `flutter test --coverage`, Web et Android APK.
+- Le workflow manuel `Build iOS non signé` compile l’app iOS sur macOS avec une URL d’API HTTPS fournie au lancement.
+- Artefacts du workflow principal : Web, APK et couverture Flutter. Le workflow iOS publie `Runner.app`.
+- `Runner.app` est non signé et ne peut pas être installé sur un iPhone. Un IPA installable nécessite une signature Apple et un compte Apple Developer.
 
 ## Parcours obligatoires
 

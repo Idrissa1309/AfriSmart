@@ -1,0 +1,51 @@
+name: Build iOS non signé
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: URL HTTPS publique du backend, terminant par /api/v1
+        required: true
+        type: string
+
+jobs:
+  ios:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: apps/client_flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.44.6"
+      - name: Installer les dépendances
+        run: flutter pub get
+      - name: Vérifier les localisations générées
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/app/l10n/generated
+          test -z "$(git status --porcelain -- lib/app/l10n/generated)"
+      - name: Valider l’URL du backend
+        env:
+          AFRISMART_API_URL: ${{ inputs.api_url }}
+        run: |
+          if [[ "$AFRISMART_API_URL" != https://* ]]; then
+            echo "::error::L’URL du backend doit commencer par https://"
+            exit 1
+          fi
+          if [[ "$AFRISMART_API_URL" != */api/v1 ]]; then
+            echo "::error::L’URL du backend doit se terminer par /api/v1"
+            exit 1
+          fi
+      - name: Construire l’app iOS sans signature
+        env:
+          AFRISMART_API_URL: ${{ inputs.api_url }}
+        run: flutter build ios --release --no-codesign --dart-define="AFRISMART_API_URL=$AFRISMART_API_URL"
+      - name: Publier l’app iOS non signée
+        uses: actions/upload-artifact@v4
+        with:
+          name: afrismart-ios-non-signe
+          path: apps/client_flutter/build/ios/iphoneos/Runner.app
+          if-no-files-found: error
