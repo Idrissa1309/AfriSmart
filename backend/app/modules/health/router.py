@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import or_, select
 
 from app.core.deps import CurrentUser, SessionDep, require_any_role
@@ -17,6 +17,7 @@ from app.models.health import (
 )
 from app.models.user import User
 from app.modules.notifications.service import notify_users_of_published_content
+from app.core.audit import write_audit
 from app.core.editorial import (
     TransitionIn,
     apply_transition,
@@ -270,6 +271,7 @@ async def transition_disease(
     data: TransitionIn,
     user: ContentUser,
     session: SessionDep,
+    request: Request,
 ) -> HealthDiseaseAdminOut:
     disease = await _get_disease(session, disease_id)
     action_roles = {
@@ -286,6 +288,15 @@ async def transition_disease(
         raise forbidden_error("Rôle insuffisant pour cette action")
     target = await check_transition(disease, data.action)
     apply_transition(disease, data.action, target, user)
+    await write_audit(
+        session,
+        action=f"health.disease.{data.action}",
+        actor_user_id=user.id,
+        entity_type="health_disease",
+        entity_id=str(disease.id),
+        request_id=getattr(request.state, "request_id", None),
+        diff={"status": target},
+    )
     if target == "publie":
         await notify_users_of_published_content(session, "health")
     session.add(disease)

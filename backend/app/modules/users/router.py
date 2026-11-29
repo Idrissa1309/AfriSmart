@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from sqlalchemy import func, or_, select
 
 from app.core.deps import CurrentUser, SessionDep
@@ -13,6 +13,7 @@ from app.core.errors import (
 )
 from app.models.session import UserSession
 from app.models.user import Role, User, UserPreference
+from app.core.audit import write_audit
 
 from .schemas import (
     PreferencesOut,
@@ -93,7 +94,11 @@ async def _assert_contact_free(
 
 @router.patch("/{user_id}/roles", response_model=UserOut)
 async def set_roles(
-    user_id: str, data: RolesUpdateIn, caller: CurrentUser, session: SessionDep
+    user_id: str,
+    data: RolesUpdateIn,
+    caller: CurrentUser,
+    session: SessionDep,
+    request: Request,
 ) -> UserOut:
     if "admin" not in caller.role_codes:
         raise forbidden_error("Rôle insuffisant")
@@ -111,6 +116,15 @@ async def set_roles(
         raise validation_error("Rôle inconnu", "roles")
     target.roles = roles
     session.add(target)
+    await write_audit(
+        session,
+        action="user.roles_changed",
+        actor_user_id=caller.id,
+        entity_type="user",
+        entity_id=str(target.id),
+        request_id=getattr(request.state, "request_id", None),
+        diff={"roles": list(data.roles)},
+    )
     await session.commit()
     await session.refresh(target)
     return UserOut.from_user(target)
@@ -200,7 +214,11 @@ async def revoke_session(session_id: str, user: CurrentUser, session: SessionDep
 
 
 @router.get("/me/export")
-async def export_data(user: CurrentUser, session: SessionDep) -> dict:
+async def export_data(
+    user: CurrentUser,
+    session: SessionDep,
+    request: Request,
+) -> dict:
     prefs_result = await session.execute(
         select(UserPreference).where(UserPreference.user_id == user.id)
     )
@@ -208,6 +226,15 @@ async def export_data(user: CurrentUser, session: SessionDep) -> dict:
     sessions_result = await session.execute(
         select(UserSession).where(UserSession.user_id == user.id)
     )
+    await write_audit(
+        session,
+        action="user.data_exported",
+        actor_user_id=user.id,
+        entity_type="user",
+        entity_id=str(user.id),
+        request_id=getattr(request.state, "request_id", None),
+    )
+    await session.commit()
     return {
         "user": UserOut.from_user(user).model_dump(),
         "preferences": PreferencesOut(
@@ -227,7 +254,11 @@ async def export_data(user: CurrentUser, session: SessionDep) -> dict:
 
 
 @router.delete("/me", status_code=204)
-async def delete_me(user: CurrentUser, session: SessionDep) -> None:
+async def delete_me(
+    user: CurrentUser,
+    session: SessionDep,
+    request: Request,
+) -> None:
     user.deleted_at = _now()
     result = await session.execute(
         select(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
@@ -235,6 +266,14 @@ async def delete_me(user: CurrentUser, session: SessionDep) -> None:
     for user_session in result.scalars():
         user_session.revoked_at = _now()
     session.add(user)
+    await write_audit(
+        session,
+        action="user.deleted",
+        actor_user_id=user.id,
+        entity_type="user",
+        entity_id=str(user.id),
+        request_id=getattr(request.state, "request_id", None),
+    )
     await session.commit()
 
 

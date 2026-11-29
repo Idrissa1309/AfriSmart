@@ -50,7 +50,7 @@ Ne placez aucun secret backend dans Netlify ni dans le bundle Flutter.
 
 Documentation interactive : http://localhost:8000/api/docs
 
-Tests backend : `python -m pytest -q` (**84 tests** au dernier relevé ; SQLite via ASGI, sans service externe).
+Tests backend : `python -m pytest -q` (**87 tests** au dernier relevé ; SQLite via ASGI, sans service externe).
 
 ### 3. Client Flutter
 
@@ -98,6 +98,11 @@ FastAPI (`/api/openapi.json`).
 | 3 — Santé | Maladies et workflow éditorial, sources, contacts d'urgence, notes et mesures personnelles avec consentement. | Endpoints dédiés à la prévention et à la nutrition. |
 | 4 — Botanique | Catalogue, recherche, fiches, niveaux de preuve et workflow éditorial des plantes. | Identification par image et endpoints dédiés aux préparations. |
 | 5 — IA | Assistant à quatre domaines, RAG, garde-fous, historique, citations et journaux de coûts. | Capacités avancées et fournisseurs vision ; les routes absentes listées dans l'API restent prévues. |
+
+P3 complète la recette industrielle avec une CI Web/Android/iOS, des artefacts
+de build, des logs JSON corrélés par `X-Request-Id`, les audits opérationnels et
+une checklist multiplateforme. Le staging Docker, la signature iOS et les vrais
+appareils restent dépendants de l’environnement d’exploitation.
 
 Le tableau de bord consomme `/api/v1/dashboard/summary`, qui agrège les indicateurs
 côté serveur. Le centre persistant de notifications est alimenté lors de la

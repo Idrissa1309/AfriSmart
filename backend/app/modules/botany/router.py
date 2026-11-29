@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import distinct, or_, select
 
 from app.core.deps import CurrentUser, SessionDep, require_any_role
@@ -17,6 +17,7 @@ from app.models.botanical import BotanicalPlant
 from app.models.health import HealthSource
 from app.models.user import User
 from app.modules.notifications.service import notify_users_of_published_content
+from app.core.audit import write_audit
 
 from .schemas import (
     BotanicalPlantAdminOut,
@@ -265,6 +266,7 @@ async def transition_plant(
     data: TransitionIn,
     user: ContentUser,
     session: SessionDep,
+    request: Request,
 ) -> BotanicalPlantAdminOut:
     plant = await _get_plant(session, plant_id)
     action_roles = {
@@ -286,6 +288,15 @@ async def transition_plant(
             "Des précautions doivent être publiées avant toute préparation", "precautions"
         )
     apply_transition(plant, data.action, target, user)
+    await write_audit(
+        session,
+        action=f"botany.plant.{data.action}",
+        actor_user_id=user.id,
+        entity_type="botanical_plant",
+        entity_id=str(plant.id),
+        request_id=getattr(request.state, "request_id", None),
+        diff={"status": target},
+    )
     if target == "publie":
         await notify_users_of_published_content(session, "botany")
     session.add(plant)

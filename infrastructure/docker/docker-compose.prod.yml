@@ -1,0 +1,74 @@
+name: afri-smart-prod
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: afri_smart
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis}
+      POSTGRES_DB: afri_smart
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backups:/backups
+      - ./scripts:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afri_smart -d afri_smart"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    environment:
+      AFRISMART_ENVIRONMENT: ${AFRISMART_ENVIRONMENT:-production}
+      AFRISMART_DATABASE_URL: postgresql+asyncpg://afri_smart:${POSTGRES_PASSWORD}@db:5432/afri_smart
+      AFRISMART_JWT_SECRET: ${AFRISMART_JWT_SECRET:?AFRISMART_JWT_SECRET requis}
+      AFRISMART_CORS_ORIGINS: ${AFRISMART_CORS_ORIGINS:?AFRISMART_CORS_ORIGINS requis}
+      AFRISMART_RATE_LIMIT_BACKEND: redis
+      AFRISMART_REDIS_URL: redis://redis:6379/0
+      AFRISMART_AI_PROVIDER: ${AFRISMART_AI_PROVIDER:-echo}
+      AFRISMART_AI_API_KEY: ${AFRISMART_AI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      AFRISMART_DOMAIN: ${AFRISMART_DOMAIN:?AFRISMART_DOMAIN requis}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  caddydata:
+  caddyconfig:

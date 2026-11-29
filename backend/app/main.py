@@ -1,4 +1,6 @@
 import uuid
+import logging
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -8,6 +10,7 @@ from app.ai.lifecycle import ensure_rag_corpus
 from app.core.config import settings
 from app.core.errors import AppError, app_error_handler, generic_error_handler
 from app.core.rate_limit import close_rate_limit_client
+from app.core.observability import configure_json_logging
 from app.modules.agriculture.router import router as agriculture_router
 from app.modules.ai.router import router as ai_router
 from app.modules.auth.router import router as auth_router
@@ -36,6 +39,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+configure_json_logging()
+
 if settings.cors_origins == ["*"]:
     app.add_middleware(
         CORSMiddleware,
@@ -55,9 +60,21 @@ else:
 
 @app.middleware("http")
 async def request_id_middleware(request: Request, call_next):
-    request.state.request_id = request.headers.get("X-Request-Id", str(uuid.uuid4()))
+    started = time.perf_counter()
+    request_id = request.headers.get("X-Request-Id") or str(uuid.uuid4())
+    request.state.request_id = request_id
     response = await call_next(request)
-    response.headers["X-Request-Id"] = request.state.request_id
+    response.headers["X-Request-Id"] = request_id
+    logging.getLogger("afrismart.http").info(
+        "request_completed",
+        extra={
+            "request_id": request_id,
+            "http_method": request.method,
+            "route": request.url.path,
+            "status_code": response.status_code,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        },
+    )
     return response
 
 

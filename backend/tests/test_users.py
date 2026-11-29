@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models.user import Role, User
+from app.models.audit import AuditLog
 
 API = "/api/v1/auth"
 USERS = "/api/v1/users"
@@ -140,6 +141,40 @@ async def test_update_me_email_phone_and_uniqueness(client):
     me = await client.get(f"{USERS}/me", headers=other_headers)
     assert me.json()["email"] == "contact2@example.sn"
     assert me.json()["phone"] is None
+
+
+@pytest.mark.asyncio
+async def test_sensitive_account_actions_create_audit_entries(client, db_session):
+    _, admin_headers = await setup_user(client, "audit-admin@example.sn")
+    admin_me = await client.get(f"{USERS}/me", headers=admin_headers)
+    await grant_role(db_session, admin_me.json()["id"], ["admin"])
+
+    _, member_headers = await setup_user(client, "audit-member@example.sn")
+    member_me = await client.get(f"{USERS}/me", headers=member_headers)
+
+    changed = await client.patch(
+        f"{USERS}/{member_me.json()['id']}/roles",
+        json={"roles": ["user", "contributor"]},
+        headers=admin_headers,
+    )
+    assert changed.status_code == 200, changed.text
+
+    exported = await client.get(
+        f"{USERS}/me/export",
+        headers=member_headers,
+    )
+    assert exported.status_code == 200
+
+    deleted = await client.delete(f"{USERS}/me", headers=member_headers)
+    assert deleted.status_code == 204
+
+    result = await db_session.execute(
+        select(AuditLog).order_by(AuditLog.created_at.desc())
+    )
+    actions = [entry.action for entry in result.scalars()]
+    assert "user.roles_changed" in actions
+    assert "user.data_exported" in actions
+    assert "user.deleted" in actions
 
 
 @pytest.mark.asyncio

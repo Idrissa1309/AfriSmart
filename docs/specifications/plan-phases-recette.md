@@ -8,6 +8,10 @@ Les phases sont des objectifs de portée ; **les phases 1 à 5 sont partiellemen
 livrées**, et les fonctionnalités listées sous « Livrables » ne sont pas toutes
 disponibles. L'OpenAPI généré par FastAPI est la référence pour les endpoints.
 
+P3 a ajouté une CI Web/Android/iOS, des journaux JSON corrélés, des audit logs
+opérationnels et une recette multiplateforme documentée. Les vrais appareils,
+la signature iOS et l’hébergement staging restent des validations d’exploitation.
+
 | Phase | Déjà présent | Encore prévu / incomplet |
 |---|---|---|
 | 1 — Socle | Auth, profils, préférences, sessions, rôles, shell Flutter, CI et centre de notifications. | Staging et opérations de compte complémentaires. |

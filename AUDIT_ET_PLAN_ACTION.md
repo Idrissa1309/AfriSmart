@@ -336,6 +336,7 @@ Les estimations de complexité sont qualitatives : **Faible**, **Moyenne**, **É
 - **Résultat attendu :** chaque PR valide le code et les artefacts ; une staging reproductible existe avant production.
 - **Priorité :** P2.
 - **Complexité :** Élevée.
+- **Réalisation P3 :** CI Web/Android/iOS avec artefacts ; manifeste Docker production avec PostgreSQL, Redis, Caddy/TLS, healthcheck et procédures de sauvegarde/restauration.
 
 ### A-15 — Mettre en place l’observabilité et l’audit opérationnel
 
@@ -347,6 +348,7 @@ Les estimations de complexité sont qualitatives : **Faible**, **Moyenne**, **É
 - **Résultat attendu :** traçabilité conforme aux critères de recette 3.5 du plan de phases.
 - **Priorité :** P2.
 - **Complexité :** Moyenne.
+- **Réalisation P3 :** middleware `X-Request-Id`, logs JSON d’opérations HTTP sans contenu utilisateur et `AuditLog` pour rôles, publications, export/suppression.
 
 ### A-16 — Exécuter la recette multiplateforme
 
@@ -355,6 +357,7 @@ Les estimations de complexité sont qualitatives : **Faible**, **Moyenne**, **É
 - **Manipulations :** checklist inscription/connexion, agriculture, santé, botanique, IA, profil, admin ; responsive sidebar/bottom nav ; deep links ; refresh silencieux ; permissions caméra/galerie si activées plus tard.
 - **Dépendances :** A-03, A-11, A-12 et builds A-14.
 - **Tests :** E2E manuel ou automatisé ; rapport de défects par plateforme.
+- **Réalisation P3 :** feuille de recette Web/Android/iOS ajoutée dans `docs/specifications/recette-multiplateforme.md` ; les tests widgets automatisés couvrent les parcours principaux, tandis que les appareils physiques et navigateurs réels restent à consigner comme recette d’exploitation.
 - **Résultat attendu :** critères 3.4 du plan de phases satisfaits ou écarts acceptés par écrit.
 - **Priorité :** P2.
 - **Complexité :** Élevée.

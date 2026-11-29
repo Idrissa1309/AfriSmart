@@ -157,7 +157,10 @@ Règles de dépendances : les modules ne s'importent que via leurs interfaces pu
 
 - Format d'erreur unique (voir docs/api/conception-api.md) : `code` stable, `message` utilisateur (localisable), `details` (champs de validation), `request_id`.
 - Corrélation : `X-Request-Id` propagé client ↔ backend ↔ logs.
-- Métriques : latence par route, taux d'erreur, requêtes IA (tokens, coût), files d'attente.
+- Middleware HTTP JSON : horodatage UTC, niveau, méthode, route, statut et durée sans corps ni paramètres.
+- Métriques opérationnelles : latence par route, taux d'erreur, requêtes IA (tokens, coût), files d'attente.
+- Audit : `AuditLog` pour changements de rôles, transitions éditoriales, export et suppression de compte, avec identifiant d'acteur, entité et `request_id`.
+- Confidentialité : aucun titre de fiche, contenu santé, note personnelle, message IA ou mot de passe dans les logs structurés.
 - Sentry/erreurs : empreintes sans contenu utilisateur ; PII exclue des stack traces.
 
 ---
