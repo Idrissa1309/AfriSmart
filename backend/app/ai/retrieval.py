@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -51,7 +51,7 @@ async def reindex_rag(session: AsyncSession) -> dict:
         await session.execute(select(HealthDisease).where(HealthDisease.status == "publie"))
     ).scalars().all()
     for disease in diseases:
-        published_at = disease.published_at or datetime(2026, 1, 1)
+        published_at = disease.published_at or datetime(2026, 1, 1, tzinfo=timezone.utc)
         sections = [
             ("Résumé", disease.summary),
             ("Symptômes", ". ".join(disease.symptoms or [])),
@@ -78,7 +78,7 @@ async def reindex_rag(session: AsyncSession) -> dict:
         await session.execute(select(BotanicalPlant).where(BotanicalPlant.status == "publie"))
     ).scalars().all()
     for plant in plants:
-        published_at = plant.published_at or datetime(2026, 1, 1)
+        published_at = plant.published_at or datetime(2026, 1, 1, tzinfo=timezone.utc)
         sections = [
             ("Description", plant.description),
             ("Bénéfices", ". ".join(b.get("label", "") for b in (plant.benefits or []) if isinstance(b, dict))),

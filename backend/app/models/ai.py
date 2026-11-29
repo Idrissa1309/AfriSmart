@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
@@ -44,7 +44,7 @@ class Message(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         # Microsecondes pour un ordre fiable entre messages d'une même seconde
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
     )
 
 

@@ -236,6 +236,7 @@ Chaque écran est décrit avec : objectif, composants, champs/règles, états. L
   - Fiche maladie structurée : définition, facteurs de risque, symptômes, complications, signes d'alerte/urgence (encart corail), prévention, informations générales sur les traitements reconnus ; **sources, auteur/réviseur, date de publication, date de révision** en pied de fiche.
   - **Conseils de consultation** (encart) : préparer ses symptômes à l'avance, carnet de santé, poser des questions au médecin.
   - **Urgences & Contacts** (encart permanent) : SAMU Sénégal : 15 15 ; Allo Santé : 111 ; pharmacies de garde ; centres de santé les plus proches. Contenu paramétrable par l'administration.
+    > Numéro SAMU vérifié auprès de la source officielle (samu.sn — « via la ligne 1515 ») lors de l'audit A-02 (2026-11-29).
 - **Onglet Prévention :** fiches d'habitudes de vie (sommeil, activité physique, hydratation, hygiène, prévention des infections) avec listes à coches (ex. moustiquaire imprégnée, éviter les eaux stagnantes, consulter un professionnel).
 - **Onglet Nutrition :** fiches alimentaires et recettes générales à base d'ingrédients locaux ; conseils généraux, **sans régime thérapeutique personnalisé**.
 - **Suivi personnel facultatif :** vide par défaut ; activation par consentement explicite ; notes et mesures protégées ; export et suppression disponibles dans Profil.

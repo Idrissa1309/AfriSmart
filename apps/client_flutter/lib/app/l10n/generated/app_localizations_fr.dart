@@ -695,7 +695,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiSafetyTitle =>
-      'Signes graves détectés — appelez le SAMU au 15 15 15';
+      'Signes graves détectés — appelez le SAMU au 15 15';
 
   @override
   String get aiAbstainTitle =>

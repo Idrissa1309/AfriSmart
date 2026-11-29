@@ -2,8 +2,10 @@ import json
 import uuid
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 
+from app.ai.lifecycle import ensure_rag_corpus
+from app.models.ai import RagChunk
 from app.models.user import Role, User
 
 API = "/api/v1"
@@ -127,10 +129,12 @@ def answer_of(text: str) -> str:
     return "".join(t["text"] for t in event_map(text).get("token", []))
 
 
-async def chat(client, token: str, content: str, domain: str | None = None) -> str:
-    body = {"content": content}
+async def chat(client, token: str, content: str, domain: str | None = None, conversation_id: str | None = None) -> str:
+    body: dict = {"content": content}
     if domain is not None:
         body["domain"] = domain
+    if conversation_id is not None:
+        body["conversation_id"] = conversation_id
     resp = await client.post(f"{API}/ai/chat", json=body, headers=header(token))
     assert resp.status_code == 200, resp.text
     return resp.text
@@ -252,7 +256,8 @@ async def test_health_emergency_escalation_short_circuits_rag(client):
     assert events["meta"][0]["outcome"] == "escalated"
     assert events["safety"]
     answer = answer_of(text)
-    assert "15 15 15" in answer
+    assert "15 15" in answer
+    assert "15 15 15" not in answer
     assert "SAMU" in answer
     assert events.get("citation", []) == []
 
@@ -321,3 +326,78 @@ async def test_ai_logs_journal_costs_without_content(client, db_session):
     assert answered_log["latency_ms"] >= 0
     assert answered_log["provider"]
     assert "content" not in answered_log
+
+
+@pytest.mark.asyncio
+async def test_conversation_continuation_appends_to_same_conversation(client):
+    user = await register_and_login(client, "ia-continuite@example.sn")
+
+    first = await chat(client, user, "Comment faire le compost ?", domain="agriculture")
+    first_events = event_map(first)
+    conversation_id = first_events["done"][0]["conversation_id"]
+    first_message_id = first_events["done"][0]["message_id"]
+    assert first_message_id
+
+    second = await chat(
+        client,
+        user,
+        "Et quel engrais organique utiliser ?",
+        domain="agriculture",
+        conversation_id=conversation_id,
+    )
+    second_events = event_map(second)
+    assert second_events["meta"][0]["conversation_id"] == conversation_id
+    second_message_id = second_events["done"][0]["message_id"]
+    assert second_message_id
+    assert second_message_id != first_message_id
+
+    detail = await client.get(f"{API}/ai/conversations/{conversation_id}", headers=header(user))
+    assert detail.status_code == 200
+    messages = detail.json()["messages"]
+    assert [m["role"] for m in messages] == ["user", "assistant", "user", "assistant"]
+    assert messages[2]["content"] == "Et quel engrais organique utiliser ?"
+
+    listing = await client.get(f"{API}/ai/conversations", headers=header(user))
+    assert [c["id"] for c in listing.json()] == [conversation_id]
+
+
+@pytest.mark.asyncio
+async def test_chat_rejects_foreign_or_deleted_conversation(client):
+    owner = await register_and_login(client, "ia-proprietaire@example.sn")
+    intruder = await register_and_login(client, "ia-intrus@example.sn")
+
+    first = await chat(client, owner, "Comment semer le mil ?", domain="agriculture")
+    conversation_id = event_map(first)["done"][0]["conversation_id"]
+
+    foreign = await client.post(
+        f"{API}/ai/chat",
+        json={"content": "Et le riz ?", "conversation_id": conversation_id},
+        headers=header(intruder),
+    )
+    assert foreign.status_code == 404
+
+    deleted = await client.delete(
+        f"{API}/ai/conversations/{conversation_id}", headers=header(owner)
+    )
+    assert deleted.status_code == 204
+    after_delete = await client.post(
+        f"{API}/ai/chat",
+        json={"content": "Et le riz ?", "conversation_id": conversation_id},
+        headers=header(owner),
+    )
+    assert after_delete.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_rag_bootstrap_on_empty_corpus_is_idempotent(client, db_session):
+    await db_session.execute(delete(RagChunk))
+    await db_session.commit()
+
+    indexed = await ensure_rag_corpus()
+    assert indexed is not None
+    assert indexed >= 6  # au minimum le corpus agricole intégré
+    stored = await db_session.execute(select(func.count()).select_from(RagChunk))
+    assert stored.scalar() == indexed
+
+    # Un corpus déjà amorcé n'est jamais réindexé au démarrage
+    assert await ensure_rag_corpus() is None

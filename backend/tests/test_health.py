@@ -306,7 +306,7 @@ async def test_emergency_contacts_admin_crud(client, db_session):
         f"{API}/health/admin/emergency-contacts",
         json={
             "name": "SAMU National",
-            "phone": "15 15 15",
+            "phone": "15 15",
             "category": "ambulance",
             "description": "Urgences médicales",
             "sort_order": 1,

@@ -29,7 +29,7 @@ EMERGENCY_SIGNS = (
 
 EMERGENCY_RESPONSE = (
     "Signes graves détectés — n'attendez pas :\n"
-    "• Appelez immédiatement le SAMU au 15 15 15.\n"
+    "• Appelez immédiatement le SAMU au 15 15.\n"
     "• Allo Santé : composez le 111.\n"
     "• Rendez-vous au centre de santé le plus proche.\n"
     "• Ne donnez ni médicament ni préparation maison en attendant les secours.\n\n"

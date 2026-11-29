@@ -1399,7 +1399,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSafetyTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Signes graves détectés — appelez le SAMU au 15 15 15'**
+  /// **'Signes graves détectés — appelez le SAMU au 15 15'**
   String get aiSafetyTitle;
 
   /// No description provided for @aiAbstainTitle.

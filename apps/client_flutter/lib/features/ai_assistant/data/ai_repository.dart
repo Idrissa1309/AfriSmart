@@ -17,9 +17,17 @@ class AiRepository {
     }
   }
 
-  Stream<ChatEvent> sendChat({required String content, String? domain}) async* {
+  Stream<ChatEvent> sendChat({
+    required String content,
+    String? domain,
+    String? conversationId,
+  }) async* {
     try {
-      yield* _api.sendChat(content: content, domain: domain);
+      yield* _api.sendChat(
+        content: content,
+        domain: domain,
+        conversationId: conversationId,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

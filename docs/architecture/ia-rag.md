@@ -71,6 +71,14 @@ POST /ai/chat (SSE)
 3. Un test d'intégration dédié vérifie qu'aucun chunk hors domaine n'est jamais retourné.
 4. Les données personnelles (santé comme agriculture) ne sont pas indexées dans le RAG — jamais.
 
+### 3.4 Amorçage du corpus (bootstrap) — A-04
+
+- **Au démarrage du backend** (hook `lifespan` de FastAPI), `ensure_rag_corpus()` (backend/app/ai/lifecycle.py) vérifie si `core.rag_chunks` est vide **par un simple COUNT** (aucun coût d'embedding si le corpus est déjà amorcé) :
+  - corpus vide → réindexation complète (corpus agricole technique intégré + contenus publiés) et log du nombre de chunks indexés ;
+  - corpus non vide → aucun traitement (idempotent).
+- **Réindexation complète à la demande** : `POST /api/v1/ai/admin/reindex` (rôle admin) — à lancer après publication de nouvelles fiches ou modification du corpus intégré.
+- **Procédure post-déploiement** : rien à faire à la première installation (bootstrap automatique) ; après chaque publication éditoriale, déclencher le reindex admin (ou automatiser ce déclenchement côté workflow éditorial en évolution).
+
 ---
 
 ## 4. Providers interchangeables
@@ -99,6 +107,7 @@ POST /ai/chat (SSE)
 ### Santé (le plus strict)
 - Ne diagnostique pas, ne prescrit pas, ne recommande pas de modifier ou d'arrêter un traitement.
 - **Classification d'urgence** : si le message contient des signes graves (référentiel de signes d'alerte paramétrable), l'orchestrateur court-circuite le flux RAG et répond par l'orientation d'urgence (SAMU 15 15, Allo Santé 111, centre de santé le plus proche) + événement `safety`.
+  > Numéro SAMU vérifié auprès de la source officielle (samu.sn — « via la ligne 1515 ») lors de l'audit A-02 (2026-11-29).
 - Ne transmet aucune donnée de santé personnelle au fournisseur IA.
 - Rappel systématique en fin de réponse santé : information générale, ne remplace pas un avis médical.
 

@@ -1,8 +1,10 @@
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.ai.lifecycle import ensure_rag_corpus
 from app.core.config import settings
 from app.core.errors import AppError, app_error_handler, generic_error_handler
 from app.modules.agriculture.router import router as agriculture_router
@@ -12,11 +14,20 @@ from app.modules.botany.router import router as botany_router
 from app.modules.health.router import router as health_router
 from app.modules.users.router import router as users_router
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Amorçage idempotent : n'indexe que si le corpus est vide (base neuve).
+    await ensure_rag_corpus()
+    yield
+
+
 app = FastAPI(
     title="AfriSmart API",
     version="0.1.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
+    lifespan=lifespan,
 )
 
 if settings.cors_origins == ["*"]:

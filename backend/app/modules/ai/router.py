@@ -1,6 +1,6 @@
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -133,7 +133,12 @@ async def chat(data: ChatIn, user: CurrentUser, session: SessionDep) -> Streamin
 
     # Le pipeline complet (RAG, garde-fous, provider, journalisation) est exécuté
     # avant le streaming ; les événements rejouent ensuite le résultat en SSE.
-    outcome, conversation = await run_chat(session, user.id, data.content, data.domain)
+    # conversation_id permet de poursuivre une conversation existante : la
+    # propriété et la suppression douce sont vérifiées avant l'appel.
+    conversation = None
+    if data.conversation_id is not None:
+        conversation = await _get_own_conversation(session, user.id, str(data.conversation_id))
+    outcome, conversation = await run_chat(session, user.id, data.content, data.domain, conversation)
 
     async def event_stream():
         yield _sse(
@@ -157,7 +162,7 @@ async def chat(data: ChatIn, user: CurrentUser, session: SessionDep) -> Streamin
             "done",
             {
                 "conversation_id": str(conversation.id),
-                "message_id": None,
+                "message_id": outcome.message_id,
                 "log_id": outcome.log_id,
                 "outcome": outcome.outcome,
                 "domain": outcome.domain,
@@ -202,7 +207,7 @@ async def delete_conversation(
     conversation_id: str, user: CurrentUser, session: SessionDep
 ) -> None:
     conversation = await _get_own_conversation(session, user.id, conversation_id)
-    conversation.deleted_at = datetime.utcnow()
+    conversation.deleted_at = datetime.now(timezone.utc)
     session.add(conversation)
     await session.commit()
 

@@ -122,13 +122,9 @@ async def register(
     role_result = await session.execute(select(Role).where(Role.code == "user"))
     role = role_result.scalar_one_or_none()
     if role is not None:
-        user.roles.append(role)
+        user.roles = [role]
 
     session.add(user)
-    role_result = await session.execute(select(Role).where(Role.code == "user"))
-    role = role_result.scalar_one_or_none()
-    if role is not None:
-        user.roles.append(role)
     await session.flush()
     session.add(UserPreference(user_id=user.id))
     await _audit(

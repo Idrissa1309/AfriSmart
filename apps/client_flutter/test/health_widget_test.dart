@@ -54,7 +54,7 @@ class _FakeDiseaseRepository extends _FakeHealthRepository {
         const EmergencyContact(
           id: 'c1',
           name: 'SAMU National',
-          phone: '15 15 15',
+          phone: '15 15',
           category: 'ambulance',
           description: 'Urgences médicales',
           sortOrder: 1,
@@ -117,7 +117,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('SAMU National'), findsOneWidget);
-    expect(find.textContaining('15 15 15'), findsOneWidget);
+    expect(find.textContaining('15 15'), findsOneWidget);
   });
 
   testWidgets('la fiche maladie affiche signes d\'alerte, sources et dates',

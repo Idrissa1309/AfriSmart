@@ -14,6 +14,8 @@ import 'package:afri_smart/features/ai_assistant/providers/ai_providers.dart';
 class _FakeAiRepository extends AiRepository {
   _FakeAiRepository() : super(AiApi(Dio()));
 
+  final List<String?> sentConversationIds = [];
+
   @override
   Future<List<DomainInfo>> listDomains() async => const [
         DomainInfo(code: 'agriculture', label: 'Agriculture', scope: 'corpus agricole'),
@@ -61,14 +63,19 @@ class _FakeAiRepository extends AiRepository {
       );
 
   @override
-  Stream<ChatEvent> sendChat({required String content, String? domain}) {
+  Stream<ChatEvent> sendChat({
+    required String content,
+    String? domain,
+    String? conversationId,
+  }) {
+    sentConversationIds.add(conversationId);
     if (content.contains('convulsions')) {
       return Stream.fromIterable(const [
         ChatMetaEvent(
             conversationId: 'c-emergency', domain: 'health', outcome: 'escalated'),
         ChatSafetyEvent(kind: 'health_emergency'),
         ChatTokenEvent(
-            text: 'Signes graves détectés. Appelez immédiatement le SAMU au 15 15 15.'),
+            text: 'Signes graves détectés. Appelez immédiatement le SAMU au 15 15.'),
         ChatDoneEvent(
             conversationId: 'c-emergency',
             logId: 'log-1',
@@ -194,7 +201,7 @@ void main() {
     await _ask(tester, 'Mon enfant a des convulsions');
 
     expect(find.textContaining('— appelez le SAMU'), findsOneWidget); // bandeau
-    expect(find.textContaining('15 15 15'), findsNWidgets(2)); // bandeau + bulle
+    expect(find.textContaining('15 15'), findsNWidgets(2)); // bandeau + bulle
     expect(find.byType(TextField), findsOneWidget); // le chat reste utilisable
   });
 
@@ -241,5 +248,38 @@ void main() {
     expect(find.text('Comment faire le compost ?'), findsOneWidget);
     expect(find.text('Le compost améliore la réserve en eau du sol.'), findsOneWidget);
     expect(find.text('Fertilité des sols — Fertilisation et compost'), findsOneWidget);
+  });
+
+  testWidgets('la relance passe le conversation_id du tour précédent',
+      (tester) async {
+    final repository = _FakeAiRepository();
+    await tester.pumpWidget(_wrap(
+      overrides: [aiRepositoryProvider.overrideWithValue(repository)],
+      child: const AiChatPage(),
+    ));
+    await tester.pumpAndSettle();
+
+    await _ask(tester, 'Comment semer le mil ?');
+    await _ask(tester, 'Et quel engrais organique utiliser ?');
+
+    expect(repository.sentConversationIds, [null, 'c-1']);
+  });
+
+  testWidgets('la relance après reprise d\'historique conserve la conversation',
+      (tester) async {
+    final repository = _SeededHistoryRepository();
+    await tester.pumpWidget(_wrap(
+      overrides: [aiRepositoryProvider.overrideWithValue(repository)],
+      child: const AiChatPage(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.history));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Comment faire le compost ?'));
+    await tester.pumpAndSettle();
+    await _ask(tester, 'Et quel engrais organique utiliser ?');
+
+    expect(repository.sentConversationIds, ['conv-1']);
   });
 }

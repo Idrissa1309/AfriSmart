@@ -37,12 +37,17 @@ class AiApi {
   /// Chat en SSE : un flux d'événements parsés depuis le corps streamé.
   /// Le pipeline serveur (RAG cloisonné, garde-fous, journalisation) est
   /// exécuté avant le streaming ; le client rejoue les événements.
-  Stream<ChatEvent> sendChat({required String content, String? domain}) async* {
+  Stream<ChatEvent> sendChat({
+    required String content,
+    String? domain,
+    String? conversationId,
+  }) async* {
     final response = await _dio.post(
       '/ai/chat',
       data: {
         'content': content,
         'domain': ?domain,
+        'conversation_id': ?conversationId,
       },
       options: Options(
         responseType: ResponseType.stream,

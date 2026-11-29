@@ -122,6 +122,7 @@ class ChatController extends Notifier<ChatState> {
       final stream = ref.read(aiRepositoryProvider).sendChat(
             content: trimmed,
             domain: state.activeDomain,
+            conversationId: state.conversationId,
           );
       await for (final event in stream) {
         switch (event) {

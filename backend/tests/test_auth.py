@@ -41,6 +41,7 @@ async def test_register_login_me_refresh_logout(client):
     me = await client.get("/api/v1/users/me", headers=auth_header(tokens))
     assert me.status_code == 200
     assert me.json()["id"] == user["id"]
+    assert me.json()["roles"] == ["user"]
 
     refresh_resp = await client.post(f"{API}/refresh", json={"refresh_token": tokens["refresh_token"]})
     assert refresh_resp.status_code == 200

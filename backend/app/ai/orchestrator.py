@@ -7,7 +7,7 @@ from __future__ import annotations
 import unicodedata
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -106,6 +106,7 @@ class ChatOutcome:
     latency_ms: int = 0
     cost_amount: float = 0.0
     log_id: str | None = None
+    message_id: str | None = None
 
 
 def _citations_of(chunks: list[RagChunk]) -> list[dict]:
@@ -127,15 +128,20 @@ async def run_chat(
     user_id: uuid.UUID,
     content: str,
     domain: str | None,
+    conversation: Conversation | None = None,
 ) -> tuple[ChatOutcome, Conversation]:
+    """Exécute un tour de chat ; si `conversation` est fournie (continuité),
+    le tour est ajouté à cette conversation existante, sinon une nouvelle
+    conversation est créée. L'appelant doit avoir vérifié la propriété."""
     resolved_domain = domain if domain in DOMAIN_LABELS else detect_domain(content)
-    conversation = Conversation(
-        user_id=user_id,
-        domain=resolved_domain,
-        title=content[:60],
-    )
-    session.add(conversation)
-    await session.flush()
+    if conversation is None:
+        conversation = Conversation(
+            user_id=user_id,
+            domain=resolved_domain,
+            title=content[:60],
+        )
+        session.add(conversation)
+        await session.flush()
     session.add(
         Message(
             conversation_id=conversation.id,
@@ -144,9 +150,9 @@ async def run_chat(
         )
     )
 
-    started = datetime.utcnow()
+    started = datetime.now(timezone.utc)
     outcome = await _answer(session, resolved_domain, content)
-    outcome.latency_ms = int((datetime.utcnow() - started).total_seconds() * 1000)
+    outcome.latency_ms = int((datetime.now(timezone.utc) - started).total_seconds() * 1000)
 
     assistant_message = Message(
         conversation_id=conversation.id,
@@ -156,6 +162,7 @@ async def run_chat(
     )
     session.add(assistant_message)
     await session.flush()
+    outcome.message_id = str(assistant_message.id)
 
     outcome.cost_amount = round(
         outcome.prompt_tokens / 1000 * settings.ai_cost_per_1k_prompt

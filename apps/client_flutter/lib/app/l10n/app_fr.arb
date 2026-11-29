@@ -227,7 +227,7 @@
   "aiEmpty": "Choisissez un domaine puis posez votre question : l'assistant répond en citant ses extraits validés.",
   "aiSourcesBanner": "Réponses basées sur des sources fiables — l'assistant cite ses extraits",
   "aiHealthDisclaimer": "L'assistant ne remplace pas un avis médical ni un professionnel de santé.",
-  "aiSafetyTitle": "Signes graves détectés — appelez le SAMU au 15 15 15",
+  "aiSafetyTitle": "Signes graves détectés — appelez le SAMU au 15 15",
   "aiAbstainTitle": "Références insuffisantes — reformulez ou consultez les fiches du module",
   "aiHistory": "Historique",
   "aiNewChat": "Nouvelle conversation",
