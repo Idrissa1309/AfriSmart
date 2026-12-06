@@ -14,16 +14,30 @@ class AuthRepository {
   Future<UserAccount?> restoreSession() async {
     final refreshToken = await _store.readRefreshToken();
     if (refreshToken == null) return null;
+
+    late final Map<String, dynamic> tokens;
     try {
-      final tokens = await _api.refresh(refreshToken);
-      await _store.save(
-        accessToken: tokens['access_token'] as String,
-        refreshToken: tokens['refresh_token'] as String,
-      );
+      tokens = await _api.refresh(refreshToken);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await _store.clear();
+        return null;
+      }
+      throw ApiException.fromDio(e);
+    }
+
+    await _store.save(
+      accessToken: tokens['access_token'] as String,
+      refreshToken: tokens['refresh_token'] as String,
+    );
+    try {
       return await _fetchMe();
-    } on DioException {
-      await _store.clear();
-      return null;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await _store.clear();
+        return null;
+      }
+      throw ApiException.fromDio(e);
     }
   }
 

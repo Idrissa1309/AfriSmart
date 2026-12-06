@@ -5,14 +5,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/dto.dart';
 import 'auth_repository_provider.dart';
 
+class SessionRestoreFailure implements Exception {
+  final Object cause;
+
+  const SessionRestoreFailure(this.cause);
+}
+
 /// État d'authentification global : `AsyncValue<UserAccount?>`.
 /// - build() : restaure la session au démarrage (refresh silencieux) ;
 /// - login/register/logout : transitions explicites ;
 /// - forceLogout() : expiration de session côté interceptor.
 class AuthController extends AsyncNotifier<UserAccount?> {
   @override
-  FutureOr<UserAccount?> build() {
-    return ref.watch(authRepositoryProvider).restoreSession();
+  FutureOr<UserAccount?> build() async {
+    try {
+      return await ref.watch(authRepositoryProvider).restoreSession();
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(SessionRestoreFailure(error), stackTrace);
+    }
   }
 
   Future<void> login({

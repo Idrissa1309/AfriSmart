@@ -38,9 +38,10 @@ class _MemTokenStore extends TokenStore {
 
 class _StubAdapter implements HttpClientAdapter {
   final Map<String, (int, Map<String, dynamic>)> routes;
+  final bool failConnection;
   final List<(String, Map<String, dynamic>)> requests = [];
 
-  _StubAdapter(this.routes);
+  _StubAdapter(this.routes, {this.failConnection = false});
 
   @override
   void close({bool force = false}) {}
@@ -58,17 +59,29 @@ class _StubAdapter implements HttpClientAdapter {
       '${options.method} ${options.uri.path}',
       body == null || body.isEmpty ? <String, dynamic>{} : jsonDecode(body),
     ));
+    if (failConnection) {
+      throw DioException(
+        requestOptions: options,
+        type: DioExceptionType.connectionError,
+      );
+    }
     final match = routes['${options.method} ${options.uri.path}'];
     if (match == null) {
-      return ResponseBody.fromString('{"code":"NOT_FOUND"}', 404,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          });
-    }
-    return ResponseBody.fromString(jsonEncode(match.$2), match.$1,
+      return ResponseBody.fromString(
+        '{"code":"NOT_FOUND"}',
+        404,
         headers: {
           Headers.contentTypeHeader: [Headers.jsonContentType],
-        });
+        },
+      );
+    }
+    return ResponseBody.fromString(
+      jsonEncode(match.$2),
+      match.$1,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
   }
 }
 
@@ -120,48 +133,88 @@ void main() {
     expect(store.values['access_token'], 'access-v1');
     expect(store.values['refresh_token'], 'refresh-v1');
     expect(adapter.requests.any((r) => r.$1 == 'POST /auth/login'), isTrue);
-    expect(
-      adapter.requests.firstWhere((r) => r.$1 == 'POST /auth/login').$2,
-      {
-        'identifier': 'moussa@example.sn',
-        'password': 'Passw0rd!2026',
-        'remember_me': true,
-      },
-    );
-  });
-
-  test('restoreSession restaure la session et applique la rotation des tokens',
-      () async {
-    final adapter = _StubAdapter({
-      'POST /auth/refresh': (200, _tokensV2),
-      'GET /users/me': (200, _userJson),
+    expect(adapter.requests.firstWhere((r) => r.$1 == 'POST /auth/login').$2, {
+      'identifier': 'moussa@example.sn',
+      'password': 'Passw0rd!2026',
+      'remember_me': true,
     });
-    final store = _MemTokenStore();
-    await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
-    final repository = _repository(store, adapter);
-
-    final user = await repository.restoreSession();
-
-    expect(user?.fullName, 'Moussa Diop');
-    expect(store.values['access_token'], 'access-v2');
-    expect(store.values['refresh_token'], 'refresh-v2');
   });
 
-  test('restoreSession efface les tokens quand le refresh est refusé',
-      () async {
-    final adapter = _StubAdapter({
-      'POST /auth/refresh': (401, {'code': 'AUTH', 'message': 'invalide'}),
-    });
-    final store = _MemTokenStore();
-    await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
-    final repository = _repository(store, adapter);
+  test(
+    'restoreSession restaure la session et applique la rotation des tokens',
+    () async {
+      final adapter = _StubAdapter({
+        'POST /auth/refresh': (200, _tokensV2),
+        'GET /users/me': (200, _userJson),
+      });
+      final store = _MemTokenStore();
+      await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
+      final repository = _repository(store, adapter);
 
-    final user = await repository.restoreSession();
+      final user = await repository.restoreSession();
 
-    expect(user, isNull);
-    expect(store.values['access_token'], isNull);
-    expect(store.values['refresh_token'], isNull);
-  });
+      expect(user?.fullName, 'Moussa Diop');
+      expect(store.values['access_token'], 'access-v2');
+      expect(store.values['refresh_token'], 'refresh-v2');
+    },
+  );
+
+  test(
+    'restoreSession efface les tokens quand le refresh est refusé',
+    () async {
+      final adapter = _StubAdapter({
+        'POST /auth/refresh': (401, {'code': 'AUTH', 'message': 'invalide'}),
+      });
+      final store = _MemTokenStore();
+      await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
+      final repository = _repository(store, adapter);
+
+      final user = await repository.restoreSession();
+
+      expect(user, isNull);
+      expect(store.values['access_token'], isNull);
+      expect(store.values['refresh_token'], isNull);
+    },
+  );
+
+  test(
+    'restoreSession conserve les tokens si le serveur est indisponible',
+    () async {
+      final adapter = _StubAdapter({}, failConnection: true);
+      final store = _MemTokenStore();
+      await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
+      final repository = _repository(store, adapter);
+
+      await expectLater(
+        repository.restoreSession(),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'NETWORK')),
+      );
+
+      expect(store.values['access_token'], 'access-v1');
+      expect(store.values['refresh_token'], 'refresh-v1');
+    },
+  );
+
+  test(
+    'restoreSession conserve les tokens renouvelés si le profil est indisponible',
+    () async {
+      final adapter = _StubAdapter({
+        'POST /auth/refresh': (200, _tokensV2),
+        'GET /users/me': (503, {'code': 'SERVER', 'message': 'indisponible'}),
+      });
+      final store = _MemTokenStore();
+      await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
+      final repository = _repository(store, adapter);
+
+      await expectLater(
+        repository.restoreSession(),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'SERVER')),
+      );
+
+      expect(store.values['access_token'], 'access-v2');
+      expect(store.values['refresh_token'], 'refresh-v2');
+    },
+  );
 
   test('restoreSession sans token stocké ne contacte pas le serveur', () async {
     final adapter = _StubAdapter({});
@@ -173,8 +226,7 @@ void main() {
     expect(adapter.requests, isEmpty);
   });
 
-  test('logout efface les tokens même si le serveur est injoignable',
-      () async {
+  test('logout efface les tokens même si le serveur est injoignable', () async {
     final adapter = _StubAdapter({
       'POST /auth/logout': (500, {'code': 'SERVER'}),
     });
@@ -190,7 +242,10 @@ void main() {
 
   test('login en échec lève ApiException et ne sauvegarde rien', () async {
     final adapter = _StubAdapter({
-      'POST /auth/login': (401, {'code': 'AUTH', 'message': 'Identifiants invalides'}),
+      'POST /auth/login': (
+        401,
+        {'code': 'AUTH', 'message': 'Identifiants invalides'},
+      ),
     });
     final store = _MemTokenStore();
     final repository = _repository(store, adapter);
@@ -201,9 +256,11 @@ void main() {
         password: 'Mauvais!123',
         rememberMe: false,
       ),
-      throwsA(isA<ApiException>()
-          .having((e) => e.code, 'code', 'AUTH')
-          .having((e) => e.message, 'message', 'Identifiants invalides')),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.code, 'code', 'AUTH')
+            .having((e) => e.message, 'message', 'Identifiants invalides'),
+      ),
     );
     expect(store.values['access_token'], isNull);
     expect(store.values['refresh_token'], isNull);

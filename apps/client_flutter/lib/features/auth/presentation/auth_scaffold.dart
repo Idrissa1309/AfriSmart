@@ -7,7 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../shared/widgets/af_app_logo.dart';
 import '../providers/auth_controller.dart';
 
-class AuthScaffold extends StatelessWidget {
+class AuthScaffold extends ConsumerWidget {
   final String title;
   final String subtitle;
   final Widget formFields;
@@ -28,7 +28,13 @@ class AuthScaffold extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authControllerProvider);
+    final l10n = AppLocalizations.of(context)!;
+    final restoreError = authState.error is SessionRestoreFailure
+        ? (authState.error as SessionRestoreFailure).cause
+        : null;
+
     return Scaffold(
       backgroundColor: AfColors.pageBlue,
       body: SafeArea(
@@ -84,6 +90,37 @@ class AuthScaffold extends StatelessWidget {
                               ],
                             ),
                           ),
+                          if (restoreError != null)
+                            Container(
+                              margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AfColors.error.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AfColors.error.withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      restoreError is ApiException
+                                          ? restoreError.message
+                                          : l10n.errorGeneric,
+                                      style: const TextStyle(
+                                        color: AfColors.error,
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        ref.invalidate(authControllerProvider),
+                                    child: Text(l10n.healthRetry),
+                                  ),
+                                ],
+                              ),
+                            ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Container(
@@ -162,12 +199,15 @@ class _SocialDivider extends StatelessWidget {
 void listenAuthErrors(
   BuildContext context,
   WidgetRef ref,
-  AppLocalizations l10n,
-) {
+  AppLocalizations l10n, {
+  bool Function()? shouldShow,
+}) {
   ref.listen(authControllerProvider, (previous, next) {
     if (next.hasError &&
         !next.isLoading &&
-        (previous == null || !previous.hasError)) {
+        next.error is! SessionRestoreFailure &&
+        (previous == null || !previous.hasError) &&
+        (shouldShow == null || shouldShow())) {
       final error = next.error;
       final message = error is ApiException ? error.message : l10n.errorGeneric;
       ScaffoldMessenger.of(context)

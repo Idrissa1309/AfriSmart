@@ -25,6 +25,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _identifier = TextEditingController();
   final _password = TextEditingController();
   bool _rememberMe = false;
+  bool _hasAttemptedAuthentication = false;
 
   @override
   void dispose() {
@@ -35,6 +36,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   void _submit(AppLocalizations l10n) {
     if (!_formKey.currentState!.validate()) return;
+    _hasAttemptedAuthentication = true;
     ref
         .read(authControllerProvider.notifier)
         .login(
@@ -47,10 +49,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isLoading = ref.watch(
-      authControllerProvider.select((state) => state.isLoading),
+    final authState = ref.watch(authControllerProvider);
+    final isLoading = authState.isLoading;
+    listenAuthErrors(
+      context,
+      ref,
+      l10n,
+      shouldShow: () => _hasAttemptedAuthentication,
     );
-    listenAuthErrors(context, ref, l10n);
 
     return AuthScaffold(
       title: l10n.loginWelcome,
@@ -60,9 +66,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ? GoogleAuthButton(
               enabled: true,
               isLoading: isLoading,
-              onIdToken: (idToken) => ref
-                  .read(authControllerProvider.notifier)
-                  .loginWithGoogle(idToken: idToken, acceptTerms: false),
+              onIdToken: (idToken) {
+                _hasAttemptedAuthentication = true;
+                return ref
+                    .read(authControllerProvider.notifier)
+                    .loginWithGoogle(idToken: idToken, acceptTerms: false);
+              },
               onError: (_) => ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Connexion Google impossible.')),
               ),
