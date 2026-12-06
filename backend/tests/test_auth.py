@@ -1,7 +1,10 @@
 import pytest
+from sqlalchemy import select
 
 from app.core.config import settings
 from app.core.email import EmailDeliveryError
+from app.modules.auth import service
+from app.models.user import User
 
 API = "/api/v1/auth"
 
@@ -111,6 +114,149 @@ async def test_login_wrong_password_and_missing_user(client):
 
     unknown = await login(client, identifier="inconnu@example.sn")
     assert unknown.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_google_oauth_registers_and_reuses_the_verified_identity(
+    client, db_session, monkeypatch
+):
+    monkeypatch.setattr(settings, "google_oauth_client_id", "google-web-client-id")
+    monkeypatch.setattr(
+        service,
+        "_verify_google_id_token",
+        lambda _: service.GoogleIdentity(
+            subject="google-sub-123",
+            email="google-user@example.sn",
+            full_name="Google User",
+        ),
+    )
+
+    created = await client.post(
+        f"{API}/google",
+        json={"id_token": "a.valid.google.id.token", "accept_terms": True},
+    )
+    assert created.status_code == 200, created.text
+    tokens = created.json()
+
+    profile = await client.get(
+        "/api/v1/users/me",
+        headers=auth_header(tokens),
+    )
+    assert profile.status_code == 200
+    assert profile.json()["email"] == "google-user@example.sn"
+    assert profile.json()["full_name"] == "Google User"
+
+    user_result = await db_session.execute(
+        select(User).where(User.email == "google-user@example.sn")
+    )
+    user = user_result.scalar_one()
+    assert user.google_subject == "google-sub-123"
+    assert user.password_hash is None
+
+    signed_in = await client.post(
+        f"{API}/google",
+        json={"id_token": "a.valid.google.id.token", "accept_terms": False},
+    )
+    assert signed_in.status_code == 200, signed_in.text
+    assert signed_in.json()["session_id"] != tokens["session_id"]
+
+
+@pytest.mark.asyncio
+async def test_google_oauth_requires_terms_for_new_accounts(client, monkeypatch):
+    monkeypatch.setattr(settings, "google_oauth_client_id", "google-web-client-id")
+    monkeypatch.setattr(
+        service,
+        "_verify_google_id_token",
+        lambda _: service.GoogleIdentity(
+            subject="google-sub-terms",
+            email="google-terms@example.sn",
+            full_name="Google Terms",
+        ),
+    )
+
+    response = await client.post(
+        f"{API}/google",
+        json={"id_token": "a.valid.google.id.token", "accept_terms": False},
+    )
+    assert response.status_code == 422
+    assert "conditions" in response.json()["message"]
+
+
+@pytest.mark.asyncio
+async def test_google_oauth_does_not_link_existing_email_automatically(
+    client, monkeypatch
+):
+    await register_user(client, email="existing-google@example.sn")
+    monkeypatch.setattr(settings, "google_oauth_client_id", "google-web-client-id")
+    monkeypatch.setattr(
+        service,
+        "_verify_google_id_token",
+        lambda _: service.GoogleIdentity(
+            subject="unlinked-google-sub",
+            email="existing-google@example.sn",
+            full_name="Existing User",
+        ),
+    )
+
+    response = await client.post(
+        f"{API}/google",
+        json={"id_token": "a.valid.google.id.token", "accept_terms": True},
+    )
+    assert response.status_code == 409
+    assert response.json()["code"] == "CONFLICT"
+
+
+@pytest.mark.asyncio
+async def test_google_oauth_rejects_unverified_id_tokens(client, monkeypatch):
+    monkeypatch.setattr(settings, "google_oauth_client_id", "google-web-client-id")
+
+    def reject_token(_):
+        raise ValueError("email not verified")
+
+    monkeypatch.setattr(service, "_verify_google_id_token", reject_token)
+    response = await client.post(
+        f"{API}/google",
+        json={"id_token": "an.invalid.google.id.token", "accept_terms": True},
+    )
+    assert response.status_code == 401
+    assert response.json()["code"] == "AUTH"
+
+
+def test_google_id_token_verification_checks_audience_and_verified_email(monkeypatch):
+    seen = {}
+
+    def verify(token, request, audience):
+        seen.update(token=token, request=request, audience=audience)
+        return {
+            "sub": "verified-sub",
+            "email": "Verified@Example.sn",
+            "email_verified": True,
+            "name": "Verified User",
+        }
+
+    monkeypatch.setattr(settings, "google_oauth_client_id", "expected-client-id")
+    monkeypatch.setattr(service, "verify_oauth2_token", verify)
+
+    identity = service._verify_google_id_token("signed.id.token")
+
+    assert identity == service.GoogleIdentity(
+        subject="verified-sub",
+        email="verified@example.sn",
+        full_name="Verified User",
+    )
+    assert seen["token"] == "signed.id.token"
+    assert seen["audience"] == "expected-client-id"
+
+
+@pytest.mark.asyncio
+async def test_google_oauth_requires_server_configuration(client, monkeypatch):
+    monkeypatch.setattr(settings, "google_oauth_client_id", "")
+    response = await client.post(
+        f"{API}/google",
+        json={"id_token": "a.valid.google.id.token", "accept_terms": True},
+    )
+    assert response.status_code == 503
+    assert response.json()["code"] == "OAUTH_UNAVAILABLE"
 
 
 @pytest.mark.asyncio

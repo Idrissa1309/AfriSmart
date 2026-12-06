@@ -12,6 +12,7 @@ Document 2/7. Décrit l'organisation du code client `apps/client_flutter/` (mono
 | Gestion d'état | **Riverpod** (`flutter_riverpod`, `riverpod_annotation` + `riverpod_generator`) | État partagé, dépendances injectées, testabilité. |
 | Navigation | **GoRouter** (`go_router`) | Routes déclaratives, redirections auth/rôle, deep links. |
 | HTTP | **Dio** (`dio`) | Appels API, intercepteurs (auth, refresh, erreurs, logs). |
+| Auth Google | `google_sign_in` | Récupération du jeton d'identité côté client ; validation et création de session côté API. |
 | Modèles | **Freezed + json_serializable** (`freezed_annotation`, `json_annotation`) | Modèles immuables, unions d'états, sérialisation. |
 | Graphiques | **fl_chart** | Rendement, résultat brut, coût/ha, dépenses par catégorie. |
 | Stockage local | `flutter_secure_storage` (tokens et données sensibles) ; `shared_preferences` (préférences non sensibles) ; cache HTTP limité pour le web. | Sécurité par plateforme. |
@@ -175,6 +176,7 @@ Conventions : chaque feature est autonome (data/domain/presentation) ; interdict
 
 - `baseUrl` depuis `AppConfig` (aucune URL en dur).
 - **AuthInterceptor** : ajoute `Authorization: Bearer <access>` ; sur 401, tente un refresh unique via un lock (une seule requête de refresh concurrente), déconnecte si échec.
+- Google OAuth : définir `GOOGLE_OAUTH_CLIENT_ID` au build (ID client Web); le bouton reste masqué sans cette configuration. Le Web utilise le bouton Google Identity Services du plugin pour obtenir un ID token. Autoriser les origines exactes du frontend (et `http://localhost:7357` en développement) dans Google Cloud Console. Sur Android, déclarer aussi l'identifiant d'application et l'empreinte SHA-1 dans Google Cloud Console.
 - **ErrorInterceptor** : mapping des réponses d'erreur structurées (voir docs/api) vers `AppException` typée avec code stable (`VALIDATION`, `AUTH`, `FORBIDDEN`, `RATE_LIMITED`, `SERVER`, `NETWORK`).
 - **RetryInterceptor** : retries bornés et uniquement sur méthodes idempotentes (GET) et erreurs réseau.
 - Timeouts : connect 10 s, receive 30 s ; streaming SSE/chunked pour le chat IA (voir docs/architecture/ia-rag.md).

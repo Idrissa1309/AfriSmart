@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/router/routes.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/af_button.dart';
 import '../../../shared/widgets/af_text_field.dart';
 import '../providers/auth_controller.dart';
 import 'auth_scaffold.dart';
+import 'google_sign_in_button.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -45,12 +47,28 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       );
       return;
     }
-    ref.read(authControllerProvider.notifier).register(
+    ref
+        .read(authControllerProvider.notifier)
+        .register(
           fullName: _fullName.text.trim(),
           identifier: _identifier.text.trim(),
           password: _password.text,
           acceptTerms: _acceptTerms,
         );
+  }
+
+  Future<void> _signInWithGoogle(String idToken) {
+    if (!_acceptTerms) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Veuillez accepter les conditions d'utilisation."),
+        ),
+      );
+      return Future<void>.value();
+    }
+    return ref
+        .read(authControllerProvider.notifier)
+        .loginWithGoogle(idToken: idToken, acceptTerms: true);
   }
 
   @override
@@ -65,6 +83,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       title: l10n.registerTitle,
       subtitle: l10n.registerSubtitle,
       bottomImage: 'assets/images/auth_village.jpg',
+      googleButton: AppConfig.googleOAuthEnabled
+          ? GoogleAuthButton(
+              enabled: _acceptTerms,
+              isLoading: isLoading,
+              onIdToken: _signInWithGoogle,
+              onError: (_) => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Connexion Google impossible.')),
+              ),
+            )
+          : null,
       formFields: Form(
         key: _formKey,
         child: Column(

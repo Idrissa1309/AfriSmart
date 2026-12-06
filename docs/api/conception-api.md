@@ -47,6 +47,7 @@ fonctionnalités concernées sont reportées (détail §6).
 |---|---|---|
 | `POST /api/v1/auth/register` | public | nom complet, email **ou** téléphone, mot de passe, consentements. |
 | `POST /api/v1/auth/login` | public | identifiant + mot de passe ; retourne access + refresh + session_id. |
+| `POST /api/v1/auth/google` | public | ID token Google vérifié par le backend ; crée un compte si `accept_terms=true`, ou ouvre un compte Google lié. Les comptes classiques avec le même email ne sont pas liés automatiquement. |
 | `POST /api/v1/auth/refresh` | session | rotation du refresh. |
 | `POST /api/v1/auth/logout` | authentifié | révoque la session courante. |
 | `POST /api/v1/auth/password/forgot` / `reset` | public | jeton à usage unique; envoyé par email via Resend en staging/production (comptes avec email uniquement). |

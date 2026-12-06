@@ -161,7 +161,7 @@ Chaque écran est décrit avec : objectif, composants, champs/règles, états. L
 **Objectif :** créer un compte en quelques champs, avec consentement.
 
 - Champs : Nom complet ; Email ou téléphone ; Mot de passe (œil d'affichage) ; Confirmer le mot de passe.
-- CTA « S'inscrire » ; séparateur « ou continuer avec » ; boutons Google / Facebook (affichés seulement si les fournisseurs OAuth sont activés — décision à confirmer, désactivés par défaut au MVP).
+- CTA « S'inscrire » ; bouton Google affiché uniquement si Google OAuth est configuré ; Facebook reste masqué tant que son fournisseur OAuth n'est pas implémenté.
 - Lien « Déjà un compte ? Se connecter ».
 - Après validation : acceptation des conditions d'utilisation et de la politique de confidentialité (case à cocher obligatoire — blocage si non acceptée), puis écran de choix de langue et de préférences de base (devise XOF par défaut, modules d'intérêt).
 - Validation côté client : correspondance des mots de passe, robustesse minimale ; **validation et hashage toujours côté backend**.
@@ -169,7 +169,7 @@ Chaque écran est décrit avec : objectif, composants, champs/règles, états. L
 ### 5.3 Connexion (maquette « sign-in »)
 
 - Champs : Email ou téléphone ; Mot de passe (œil) ; « Se souvenir de moi » (durée de session prolongée) ; « Mot de passe oublié ? » (parcours email/téléphone de réinitialisation).
-- CTA « Se connecter » ; Google/Facebook conditionnels ; lien vers inscription.
+- CTA « Se connecter » ; bouton Google conditionnel à la configuration OAuth ; lien vers inscription.
 - États : erreur d'identifiants (message générique sans révéler si l'email existe), compte suspendu, limite de tentatives (anti brute force côté backend).
 - Décor mobile : feuilles aquarelle + paysage de savane stylisé (baobabs).
 

@@ -14,6 +14,7 @@ class AuthScaffold extends StatelessWidget {
   final Widget belowFields;
   final Widget footer;
   final String bottomImage;
+  final Widget? googleButton;
 
   const AuthScaffold({
     super.key,
@@ -23,6 +24,7 @@ class AuthScaffold extends StatelessWidget {
     required this.belowFields,
     required this.footer,
     required this.bottomImage,
+    this.googleButton,
   });
 
   @override
@@ -56,8 +58,7 @@ class AuthScaffold extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Padding(
-                            padding:
-                                const EdgeInsets.fromLTRB(24, 28, 24, 16),
+                            padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
                             child: Column(
                               children: [
                                 const Center(child: AfAppLogo()),
@@ -84,8 +85,7 @@ class AuthScaffold extends StatelessWidget {
                             ),
                           ),
                           Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(16),
@@ -101,8 +101,13 @@ class AuthScaffold extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
                             child: belowFields,
                           ),
-                          const _SocialDivider(),
-                          const _SocialButtons(),
+                          if (googleButton != null) ...[
+                            const _SocialDivider(),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+                              child: googleButton!,
+                            ),
+                          ],
                           const SizedBox(height: 20),
                           Image.asset(
                             bottomImage,
@@ -154,93 +159,15 @@ class _SocialDivider extends StatelessWidget {
   }
 }
 
-class _SocialButtons extends StatelessWidget {
-  const _SocialButtons();
-
-  Future<void> _notAvailable(BuildContext context, String provider) async {
-    final l10n = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('$provider — ${l10n.comingSoon}')),
-      );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: _SocialButton(
-              icon: 'assets/images/icon_google.png',
-              label: 'Google',
-              onTap: () => _notAvailable(context, 'Google'),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _SocialButton(
-              icon: 'assets/images/icon_facebook.png',
-              label: 'Facebook',
-              onTap: () => _notAvailable(context, 'Facebook'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SocialButton extends StatelessWidget {
-  final String icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _SocialButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        side: const BorderSide(color: AfColors.border),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset(icon, width: 22, height: 22),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AfColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 void listenAuthErrors(
   BuildContext context,
   WidgetRef ref,
   AppLocalizations l10n,
 ) {
   ref.listen(authControllerProvider, (previous, next) {
-    if (next.hasError && !next.isLoading && (previous == null || !previous.hasError)) {
+    if (next.hasError &&
+        !next.isLoading &&
+        (previous == null || !previous.hasError)) {
       final error = next.error;
       final message = error is ApiException ? error.message : l10n.errorGeneric;
       ScaffoldMessenger.of(context)

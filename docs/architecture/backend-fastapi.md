@@ -92,8 +92,8 @@ Règles de dépendances : les modules ne s'importent que via leurs interfaces pu
 ### 4.1 auth
 - `POST /register` : nom complet, email **ou** téléphone, mot de passe (politique de robustesse), consentements ; hash **Argon2id** ; compte en statut actif.
 - `POST /login` : identifiant + mot de passe ; génère access (courte durée) et refresh (par session, révocable) ; anti brute force (limitation par IP/identifiant, délais progressifs).
+- `POST /google` : vérifie côté serveur le jeton Google signé et son audience (`AFRISMART_GOOGLE_OAUTH_CLIENT_ID`), puis crée ou ouvre un compte Google. Un compte classique portant le même email n'est jamais lié automatiquement ; l'inscription Google exige l'acceptation des conditions.
 - `POST /refresh`, `POST /logout` (révocation de la session), `POST /password/forgot` et `/reset` (jetons à usage unique, expiration courte). En staging/production, le jeton est envoyé par Resend à l'adresse email du compte ; les comptes sans email ne peuvent pas utiliser ce parcours.
-- OAuth Google/Facebook derrière un flag de configuration, désactivé par défaut au MVP.
 
 ### 4.2 users
 - `GET/PATCH /users/me` : informations, langue, devise, unités, formats.
@@ -176,6 +176,7 @@ infrastructure/docker/
 
 - Configuration externalisée (env) ; migrations Alembic exécutées au déploiement ; healthchecks (`/health`) ; environnement de **staging** avec données de test avant mise en production.
 - En production, définir `AFRISMART_RESEND_API_KEY` et `AFRISMART_EMAIL_FROM` (domaine expéditeur vérifié chez Resend). Les limites d'inscription et de demande de réinitialisation sont distribuées via Redis.
+- Pour Google OAuth, créer un ID client OAuth Web dans Google Cloud Console, configurer `AFRISMART_GOOGLE_OAUTH_CLIENT_ID` dans Render et fournir le même ID au build Flutter via `--dart-define=GOOGLE_OAUTH_CLIENT_ID=...`. Pour Android, enregistrer `isow.idy.afri_smart` et l'empreinte SHA-1 de signature dans Google Cloud Console ; pour le Web, autoriser l'origine exacte du frontend. Le backend valide l'audience et l'adresse email vérifiée; aucune clé client secrète n'est embarquée dans Flutter.
 - `/health` vérifie PostgreSQL et Redis avec un délai court ; `/health/live` indique uniquement que le processus HTTP répond. Le démarrage Docker applique encore les migrations pour rester compatible avec un service Render à instance unique ; avant tout déploiement multi-instance, exécuter `alembic upgrade head` en pré-déploiement (fonction disponible sur les Web Services Render payants), puis retirer les migrations de la commande de démarrage.
 - Pour Render payant, le même découplage est activable sans modifier l'image : configurer `alembic upgrade head` comme commande de pré-déploiement, puis mettre `AFRISMART_MIGRATE_ON_STARTUP=false`. Sur le plan gratuit, laisser cette variable à `true` (pas de commande de pré-déploiement disponible).
 - Sauvegarde BDD quotidienne chiffrée + restauration testée ; politique de rétention documentée.

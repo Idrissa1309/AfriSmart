@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     email_from: str = ""
     resend_timeout_seconds: float = 10
     migrate_on_startup: bool = True
+    google_oauth_client_id: str = ""
 
     # Echo remains the safe no-cost default; external providers require secrets.
     ai_provider: Literal["echo", "openai-compatible", "google", "openrouter", "nvidia"] = "echo"

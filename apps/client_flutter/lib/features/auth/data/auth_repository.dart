@@ -48,6 +48,25 @@ class AuthRepository {
     }
   }
 
+  Future<UserAccount> loginWithGoogle({
+    required String idToken,
+    required bool acceptTerms,
+  }) async {
+    try {
+      final tokens = await _api.loginWithGoogle(
+        idToken: idToken,
+        acceptTerms: acceptTerms,
+      );
+      await _store.save(
+        accessToken: tokens['access_token'] as String,
+        refreshToken: tokens['refresh_token'] as String,
+      );
+      return await _fetchMe();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<UserAccount> register({
     required String fullName,
     required String identifier,
@@ -63,7 +82,11 @@ class AuthRepository {
         password: password,
         acceptTerms: acceptTerms,
       );
-      return await login(identifier: identifier, password: password, rememberMe: false);
+      return await login(
+        identifier: identifier,
+        password: password,
+        rememberMe: false,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
@@ -100,7 +123,9 @@ class AuthRepository {
     }
   }
 
-  Future<({String message, String? devToken})> forgotPassword(String identifier) async {
+  Future<({String message, String? devToken})> forgotPassword(
+    String identifier,
+  ) async {
     try {
       final data = await _api.forgotPassword(identifier);
       return (
@@ -112,7 +137,10 @@ class AuthRepository {
     }
   }
 
-  Future<void> resetPassword({required String token, required String newPassword}) async {
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
     try {
       await _api.resetPassword(token: token, newPassword: newPassword);
     } on DioException catch (e) {

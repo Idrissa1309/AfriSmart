@@ -2,6 +2,11 @@ import 'package:flutter/foundation.dart';
 
 class AppConfig {
   static const _apiUrl = String.fromEnvironment('AFRISMART_API_URL');
+  static const googleOAuthClientId = String.fromEnvironment(
+    'GOOGLE_OAUTH_CLIENT_ID',
+  );
+
+  static bool get googleOAuthEnabled => googleOAuthClientId.trim().isNotEmpty;
 
   static String get apiUrl {
     if (_apiUrl.isEmpty) {

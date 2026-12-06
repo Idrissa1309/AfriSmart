@@ -33,6 +33,11 @@ class LoginIn(BaseModel):
     remember_me: bool = False
 
 
+class GoogleLoginIn(BaseModel):
+    id_token: str = Field(min_length=10, max_length=8192)
+    accept_terms: bool = False
+
+
 class RefreshIn(BaseModel):
     refresh_token: str = Field(min_length=10, max_length=200)
 

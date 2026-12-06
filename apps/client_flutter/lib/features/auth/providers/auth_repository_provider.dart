@@ -6,5 +6,8 @@ import '../data/auth_api.dart';
 import '../data/auth_repository.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return AuthRepository(AuthApi(ref.watch(apiClientProvider)), ref.watch(tokenStoreProvider));
+  return AuthRepository(
+    AuthApi(ref.watch(apiClientProvider)),
+    ref.watch(tokenStoreProvider),
+  );
 });

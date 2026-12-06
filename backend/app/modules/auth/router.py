@@ -9,6 +9,7 @@ from . import service
 from .schemas import (
     ForgotPasswordIn,
     ForgotPasswordOut,
+    GoogleLoginIn,
     LoginIn,
     RefreshIn,
     RegisterIn,
@@ -44,6 +45,22 @@ async def register(data: RegisterIn, session: SessionDep, request: Request) -> U
 async def login(data: LoginIn, session: SessionDep, request: Request) -> TokenPairOut:
     ip, device_info, request_id = _request_context(request)
     return await service.login(data, session, ip=ip, device_info=device_info, request_id=request_id)
+
+
+@router.post("/google", response_model=TokenPairOut)
+async def google_login(
+    data: GoogleLoginIn,
+    session: SessionDep,
+    request: Request,
+) -> TokenPairOut:
+    ip, device_info, request_id = _request_context(request)
+    return await service.google_login(
+        data,
+        session,
+        ip=ip,
+        device_info=device_info,
+        request_id=request_id,
+    )
 
 
 @router.post("/refresh", response_model=TokenPairOut)

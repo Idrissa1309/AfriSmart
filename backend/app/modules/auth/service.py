@@ -1,13 +1,19 @@
+import asyncio
 import logging
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
+from google.auth.exceptions import GoogleAuthError, TransportError
+from google.auth.transport.requests import Request as GoogleRequest
+from google.oauth2.id_token import verify_oauth2_token
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.email import EmailDeliveryError, send_password_reset_email
 from app.core.errors import (
+    AppError,
     auth_error,
     conflict_error,
     not_found_error,
@@ -30,6 +36,7 @@ from app.models.user import Role, User, UserPreference
 from .schemas import (
     ForgotPasswordIn,
     ForgotPasswordOut,
+    GoogleLoginIn,
     LoginIn,
     RefreshIn,
     RegisterIn,
@@ -41,6 +48,59 @@ from .schemas import (
 REFRESH_DAYS_REMEMBER = settings.refresh_token_expire_days_remember_me
 REFRESH_DAYS = settings.refresh_token_expire_days
 logger = logging.getLogger(__name__)
+
+GOOGLE_TOKEN_VERIFICATION_TIMEOUT_SECONDS = 5
+
+
+@dataclass(frozen=True)
+class GoogleIdentity:
+    subject: str
+    email: str
+    full_name: str
+
+
+class _GoogleRequest(GoogleRequest):
+    def __call__(
+        self,
+        url,
+        method="GET",
+        body=None,
+        headers=None,
+        timeout=GOOGLE_TOKEN_VERIFICATION_TIMEOUT_SECONDS,
+        **kwargs,
+    ):
+        return super().__call__(
+            url,
+            method=method,
+            body=body,
+            headers=headers,
+            timeout=timeout,
+            **kwargs,
+        )
+
+
+def _verify_google_id_token(id_token: str) -> GoogleIdentity:
+    claims = verify_oauth2_token(
+        id_token,
+        _GoogleRequest(),
+        audience=settings.google_oauth_client_id,
+    )
+    if claims.get("email_verified") is not True:
+        raise ValueError("Google email is not verified")
+
+    subject = claims.get("sub")
+    email = claims.get("email")
+    if not isinstance(subject, str) or not subject:
+        raise ValueError("Google subject is missing")
+    if not isinstance(email, str) or not email:
+        raise ValueError("Google email is missing")
+    name = claims.get("name")
+    full_name = name.strip() if isinstance(name, str) else ""
+    return GoogleIdentity(
+        subject=subject,
+        email=email.strip().lower(),
+        full_name=full_name or email.split("@", 1)[0],
+    )
 
 
 def _now() -> datetime:
@@ -164,7 +224,11 @@ async def login(
         raise rate_limited_error()
 
     user = await _find_user_by_identifier(session, data.identifier)
-    if user is None or not verify_password(user.password_hash, data.password):
+    if (
+        user is None
+        or user.password_hash is None
+        or not verify_password(user.password_hash, data.password)
+    ):
         await _audit(session, "auth.login_failed", user.id if user else None, ip_hash=hash_ip(ip) if ip else None, request_id=request_id)
         await session.commit()
         raise auth_error("Identifiants invalides")
@@ -185,6 +249,111 @@ async def login(
     await _audit(session, "auth.login", user.id, ip_hash=hash_ip(ip) if ip else None, request_id=request_id)
     await session.commit()
     await session.refresh(user_session)
+
+    return TokenPairOut(
+        access_token=create_access_token(str(user.id)),
+        refresh_token=refresh_token,
+        session_id=str(user_session.id),
+    )
+
+
+async def google_login(
+    data: GoogleLoginIn,
+    session: AsyncSession,
+    ip: str | None = None,
+    device_info: str | None = None,
+    request_id: str | None = None,
+) -> TokenPairOut:
+    if not settings.google_oauth_client_id.strip():
+        raise AppError(
+            "OAUTH_UNAVAILABLE",
+            "La connexion Google n'est pas configurée sur le serveur",
+            503,
+        )
+
+    rate_limit_key = f"google-login:{ip or 'unknown'}"
+    if not await allow(
+        rate_limit_key,
+        attempts=settings.login_rate_limit_attempts,
+        window_seconds=settings.login_rate_limit_window_seconds,
+    ):
+        raise rate_limited_error()
+
+    try:
+        identity = await asyncio.to_thread(_verify_google_id_token, data.id_token)
+    except TransportError as exc:
+        raise AppError(
+            "OAUTH_UNAVAILABLE",
+            "La vérification Google est temporairement indisponible",
+            503,
+        ) from exc
+    except (GoogleAuthError, ValueError) as exc:
+        raise auth_error("Jeton Google invalide ou expiré") from exc
+
+    result = await session.execute(
+        select(User).where(
+            User.google_subject == identity.subject,
+        )
+    )
+    user = result.scalar_one_or_none()
+    if user is not None and user.deleted_at is not None:
+        raise auth_error("Compte indisponible")
+    if user is None:
+        email_result = await session.execute(
+            select(User).where(User.email == identity.email)
+        )
+        if email_result.scalar_one_or_none() is not None:
+            raise conflict_error(
+                "Un compte existe déjà avec cet email. Connectez-vous avec votre méthode habituelle."
+            )
+        if not data.accept_terms:
+            raise validation_error(
+                "Acceptez les conditions d'utilisation pour créer votre compte Google."
+            )
+
+        role_result = await session.execute(select(Role).where(Role.code == "user"))
+        role = role_result.scalar_one_or_none()
+        user = User(
+            full_name=identity.full_name[:120],
+            email=identity.email,
+            phone=None,
+            password_hash=None,
+            google_subject=identity.subject,
+            status="active",
+            accepted_terms_at=_now(),
+            roles=[role] if role is not None else [],
+        )
+        session.add(user)
+        await session.flush()
+        session.add(UserPreference(user_id=user.id))
+        action = "auth.google_register"
+    else:
+        if user.status != "active":
+            raise auth_error("Compte indisponible")
+        action = "auth.google_login"
+
+    refresh_token = new_refresh_token()
+    user_session = UserSession(
+        user_id=user.id,
+        refresh_token_hash=hash_token(refresh_token),
+        device_info=(device_info or "unknown")[:255],
+        ip_hash=hash_ip(ip) if ip else None,
+        remember_me=False,
+        expires_at=_refresh_expiry(False),
+    )
+    session.add(user_session)
+    await _audit(
+        session,
+        action,
+        user.id,
+        ip_hash=hash_ip(ip) if ip else None,
+        request_id=request_id,
+        entity_type="user",
+        entity_id=str(user.id),
+    )
+    await session.commit()
+    await session.refresh(user_session)
+    await reset(rate_limit_key)
 
     return TokenPairOut(
         access_token=create_access_token(str(user.id)),

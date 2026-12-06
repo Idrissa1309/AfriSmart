@@ -49,6 +49,20 @@ class AuthController extends AsyncNotifier<UserAccount?> {
     );
   }
 
+  Future<void> loginWithGoogle({
+    required String idToken,
+    required bool acceptTerms,
+  }) async {
+    state = const AsyncLoading();
+    final repository = ref.read(authRepositoryProvider);
+    state = await AsyncValue.guard(
+      () => repository.loginWithGoogle(
+        idToken: idToken,
+        acceptTerms: acceptTerms,
+      ),
+    );
+  }
+
   Future<void> updateProfile({
     String? fullName,
     String? email,
@@ -56,7 +70,9 @@ class AuthController extends AsyncNotifier<UserAccount?> {
     String? locale,
   }) async {
     if (state.value == null) return;
-    final updated = await ref.read(authRepositoryProvider).updateProfile(
+    final updated = await ref
+        .read(authRepositoryProvider)
+        .updateProfile(
           fullName: fullName,
           email: email,
           phone: phone,

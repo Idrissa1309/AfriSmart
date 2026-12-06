@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/router/routes.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/af_button.dart';
 import '../../../shared/widgets/af_text_field.dart';
 import '../providers/auth_controller.dart';
 import 'auth_scaffold.dart';
+import 'google_sign_in_button.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -33,7 +35,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   void _submit(AppLocalizations l10n) {
     if (!_formKey.currentState!.validate()) return;
-    ref.read(authControllerProvider.notifier).login(
+    ref
+        .read(authControllerProvider.notifier)
+        .login(
           identifier: _identifier.text.trim(),
           password: _password.text,
           rememberMe: _rememberMe,
@@ -52,6 +56,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       title: l10n.loginWelcome,
       subtitle: l10n.loginSubtitle,
       bottomImage: 'assets/images/auth_savanna.jpg',
+      googleButton: AppConfig.googleOAuthEnabled
+          ? GoogleAuthButton(
+              enabled: true,
+              isLoading: isLoading,
+              onIdToken: (idToken) => ref
+                  .read(authControllerProvider.notifier)
+                  .loginWithGoogle(idToken: idToken, acceptTerms: false),
+              onError: (_) => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Connexion Google impossible.')),
+              ),
+            )
+          : null,
       formFields: Form(
         key: _formKey,
         child: Column(

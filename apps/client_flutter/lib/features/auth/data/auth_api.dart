@@ -12,13 +12,16 @@ class AuthApi {
     required String password,
     required bool acceptTerms,
   }) async {
-    final response = await _dio.post('/auth/register', data: {
-      'full_name': fullName,
-      'email': ?email,
-      'phone': ?phone,
-      'password': password,
-      'accept_terms': acceptTerms,
-    });
+    final response = await _dio.post(
+      '/auth/register',
+      data: {
+        'full_name': fullName,
+        'email': ?email,
+        'phone': ?phone,
+        'password': password,
+        'accept_terms': acceptTerms,
+      },
+    );
     return (response.data as Map).cast<String, dynamic>();
   }
 
@@ -27,17 +30,33 @@ class AuthApi {
     required String password,
     required bool rememberMe,
   }) async {
-    final response = await _dio.post('/auth/login', data: {
-      'identifier': identifier,
-      'password': password,
-      'remember_me': rememberMe,
-    });
+    final response = await _dio.post(
+      '/auth/login',
+      data: {
+        'identifier': identifier,
+        'password': password,
+        'remember_me': rememberMe,
+      },
+    );
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> loginWithGoogle({
+    required String idToken,
+    required bool acceptTerms,
+  }) async {
+    final response = await _dio.post(
+      '/auth/google',
+      data: {'id_token': idToken, 'accept_terms': acceptTerms},
+    );
     return (response.data as Map).cast<String, dynamic>();
   }
 
   Future<Map<String, dynamic>> refresh(String refreshToken) async {
-    final response = await _dio
-        .post('/auth/refresh', data: {'refresh_token': refreshToken});
+    final response = await _dio.post(
+      '/auth/refresh',
+      data: {'refresh_token': refreshToken},
+    );
     return (response.data as Map).cast<String, dynamic>();
   }
 
@@ -56,18 +75,23 @@ class AuthApi {
     String? phone,
     String? locale,
   }) async {
-    final response = await _dio.patch('/users/me', data: {
-      'full_name': ?fullName,
-      'email': ?email,
-      'phone': ?phone,
-      'locale': ?locale,
-    });
+    final response = await _dio.patch(
+      '/users/me',
+      data: {
+        'full_name': ?fullName,
+        'email': ?email,
+        'phone': ?phone,
+        'locale': ?locale,
+      },
+    );
     return (response.data as Map).cast<String, dynamic>();
   }
 
   Future<Map<String, dynamic>> forgotPassword(String identifier) async {
-    final response =
-        await _dio.post('/auth/password/forgot', data: {'identifier': identifier});
+    final response = await _dio.post(
+      '/auth/password/forgot',
+      data: {'identifier': identifier},
+    );
     return (response.data as Map).cast<String, dynamic>();
   }
 
@@ -75,9 +99,9 @@ class AuthApi {
     required String token,
     required String newPassword,
   }) async {
-    await _dio.post('/auth/password/reset', data: {
-      'token': token,
-      'new_password': newPassword,
-    });
+    await _dio.post(
+      '/auth/password/reset',
+      data: {'token': token, 'new_password': newPassword},
+    );
   }
 }
