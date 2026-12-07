@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 class AuthApi {
@@ -69,6 +71,20 @@ class AuthApi {
     return (response.data as Map).cast<String, dynamic>();
   }
 
+  Future<Uint8List> exportPersonalData() async {
+    final response = await _dio.get(
+      '/users/me/export',
+      options: Options(
+        responseType: ResponseType.bytes,
+        headers: const {'Accept': 'application/json'},
+      ),
+    );
+    final data = response.data;
+    if (data is Uint8List) return data;
+    if (data is List<int>) return Uint8List.fromList(data);
+    throw StateError('Unexpected personal data export response');
+  }
+
   Future<Map<String, dynamic>> updateMe({
     String? fullName,
     String? email,
@@ -83,6 +99,19 @@ class AuthApi {
         'phone': ?phone,
         'locale': ?locale,
       },
+    );
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> requestEmailVerification() async {
+    final response = await _dio.post('/auth/email/verification/request');
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> confirmEmailVerification(String code) async {
+    final response = await _dio.post(
+      '/auth/email/verification/confirm',
+      data: {'code': code},
     );
     return (response.data as Map).cast<String, dynamic>();
   }

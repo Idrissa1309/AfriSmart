@@ -32,12 +32,32 @@ def auth_header(tokens: dict) -> dict:
     return {"Authorization": f"Bearer {tokens['access_token']}"}
 
 
+async def verify_email(client, email: str) -> dict:
+    tokens = (await login(client, identifier=email)).json()
+    headers = auth_header(tokens)
+    requested = await client.post(
+        f"{API}/email/verification/request",
+        headers=headers,
+    )
+    assert requested.status_code == 200, requested.text
+    code = requested.json()["dev_code"]
+    confirmed = await client.post(
+        f"{API}/email/verification/confirm",
+        headers=headers,
+        json={"code": code},
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["email_verified"] is True
+    return confirmed.json()
+
+
 @pytest.mark.asyncio
 async def test_register_login_me_refresh_logout(client):
     user = await register_user(client)
     assert user["full_name"] == "Moussa Diop"
     assert user["roles"] == ["user"]
     assert user["email"] == "moussa@example.sn"
+    assert user["email_verified"] is False
 
     login_resp = await login(client)
     assert login_resp.status_code == 200, login_resp.text
@@ -85,6 +105,121 @@ async def test_register_requires_terms_acceptance(client):
         },
     )
     assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_email_verification_code_verifies_email_once(client):
+    user = await register_user(client, email="verify@example.sn")
+    tokens = (await login(client, identifier="verify@example.sn")).json()
+    headers = auth_header(tokens)
+
+    forgot = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "verify@example.sn"},
+    )
+    assert forgot.status_code == 200
+    assert "dev_token" not in forgot.json()
+
+    request = await client.post(
+        f"{API}/email/verification/request",
+        headers=headers,
+    )
+    assert request.status_code == 200
+    code = request.json()["dev_code"]
+    assert len(code) == 6
+    assert code.isdigit()
+
+    wrong_code = "000000" if code != "000000" else "000001"
+    invalid = await client.post(
+        f"{API}/email/verification/confirm",
+        headers=headers,
+        json={"code": wrong_code},
+    )
+    assert invalid.status_code == 422
+
+    confirmed = await client.post(
+        f"{API}/email/verification/confirm",
+        headers=headers,
+        json={"code": code},
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["email_verified"] is True
+
+    forgot_verified = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "verify@example.sn"},
+    )
+    assert forgot_verified.status_code == 200
+    assert forgot_verified.json()["dev_token"]
+    assert user["email_verified"] is False
+
+
+@pytest.mark.asyncio
+async def test_email_verification_request_is_rate_limited(client, monkeypatch):
+    monkeypatch.setattr(settings, "email_verification_rate_limit_attempts", 1)
+    user = await register_user(client, email="verify-limit@example.sn")
+    tokens = (await login(client, identifier="verify-limit@example.sn")).json()
+    headers = auth_header(tokens)
+
+    first = await client.post(f"{API}/email/verification/request", headers=headers)
+    second = await client.post(f"{API}/email/verification/request", headers=headers)
+
+    assert first.status_code == 200, first.text
+    assert user["email_verified"] is False
+    assert second.status_code == 429
+
+
+@pytest.mark.asyncio
+async def test_email_verification_is_sent_in_staging_without_returning_code(
+    client,
+    monkeypatch,
+):
+    await register_user(client, email="verify-staging@example.sn")
+    tokens = (await login(client, identifier="verify-staging@example.sn")).json()
+    monkeypatch.setattr(settings, "environment", "staging")
+    sent = []
+
+    async def fake_send_email_verification(recipient, code):
+        sent.append((recipient, code))
+
+    monkeypatch.setattr(
+        "app.modules.auth.service.send_email_verification_email",
+        fake_send_email_verification,
+    )
+    request = await client.post(
+        f"{API}/email/verification/request",
+        headers=auth_header(tokens),
+    )
+
+    assert request.status_code == 200
+    assert "dev_code" not in request.json()
+    assert sent[0][0] == "verify-staging@example.sn"
+    assert len(sent[0][1]) == 6
+    assert sent[0][1].isdigit()
+
+
+@pytest.mark.asyncio
+async def test_email_verification_confirmation_is_rate_limited(client, monkeypatch):
+    monkeypatch.setattr(settings, "email_verification_submission_rate_limit_attempts", 1)
+    await register_user(client, email="verify-submit-limit@example.sn")
+    tokens = (await login(client, identifier="verify-submit-limit@example.sn")).json()
+    headers = auth_header(tokens)
+    request = await client.post(f"{API}/email/verification/request", headers=headers)
+    code = request.json()["dev_code"]
+
+    invalid = await client.post(
+        f"{API}/email/verification/confirm",
+        headers=headers,
+        json={"code": "000000" if code != "000000" else "000001"},
+    )
+    limited = await client.post(
+        f"{API}/email/verification/confirm",
+        headers=headers,
+        json={"code": code},
+    )
+
+    assert invalid.status_code == 422
+    assert limited.status_code == 429
 
 
 @pytest.mark.asyncio
@@ -144,6 +279,7 @@ async def test_google_oauth_registers_and_reuses_the_verified_identity(
     )
     assert profile.status_code == 200
     assert profile.json()["email"] == "google-user@example.sn"
+    assert profile.json()["email_verified"] is True
     assert profile.json()["full_name"] == "Google User"
 
     user_result = await db_session.execute(
@@ -152,6 +288,7 @@ async def test_google_oauth_registers_and_reuses_the_verified_identity(
     user = user_result.scalar_one()
     assert user.google_subject == "google-sub-123"
     assert user.password_hash is None
+    assert user.email_verified_at is not None
 
     signed_in = await client.post(
         f"{API}/google",
@@ -313,6 +450,7 @@ async def test_password_reset_requests_are_rate_limited_by_ip(client, monkeypatc
 async def test_password_reset_submissions_are_rate_limited_by_ip(client, monkeypatch):
     monkeypatch.setattr(settings, "password_reset_submission_rate_limit_attempts", 1)
     await register_user(client, email="reset-submit-limit@example.sn")
+    await verify_email(client, "reset-submit-limit@example.sn")
 
     forgot = await client.post(
         f"{API}/password/forgot",
@@ -334,22 +472,30 @@ async def test_password_reset_submissions_are_rate_limited_by_ip(client, monkeyp
 
 @pytest.mark.asyncio
 async def test_login_with_phone_identifier(client):
-    await register_user(
+    user = await register_user(
         client,
         email=None,
         phone="+221771234567",
         password="Passw0rd!2026",
     )
+    assert user["email_verified"] is False
     resp = await client.post(
         f"{API}/login",
         json={"identifier": "+221 77 123 45 67", "password": "Passw0rd!2026"},
     )
     assert resp.status_code == 200, resp.text
+    forgot = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "+221771234567"},
+    )
+    assert forgot.status_code == 200
+    assert "dev_token" not in forgot.json()
 
 
 @pytest.mark.asyncio
 async def test_forgot_and_reset_password(client):
     await register_user(client, email="reset@example.sn")
+    await verify_email(client, "reset@example.sn")
     tokens = (await login(client, identifier="reset@example.sn")).json()
 
     forgot = await client.post(f"{API}/password/forgot", json={"identifier": "reset@example.sn"})
@@ -375,6 +521,8 @@ async def test_forgot_and_reset_password(client):
 
 @pytest.mark.asyncio
 async def test_password_reset_token_is_omitted_outside_development(client, monkeypatch):
+    await register_user(client, email="reset-staging@example.sn")
+    await verify_email(client, "reset-staging@example.sn")
     monkeypatch.setattr(settings, "environment", "staging")
     sent = []
 
@@ -385,8 +533,6 @@ async def test_password_reset_token_is_omitted_outside_development(client, monke
         "app.modules.auth.service.send_password_reset_email",
         fake_send_password_reset_email,
     )
-    await register_user(client, email="reset-staging@example.sn")
-
     forgot = await client.post(
         f"{API}/password/forgot",
         json={"identifier": "reset-staging@example.sn"},
@@ -403,6 +549,8 @@ async def test_resend_failure_keeps_generic_response_and_invalidates_token(
     client,
     monkeypatch,
 ):
+    await register_user(client, email="resend-failure@example.sn")
+    await verify_email(client, "resend-failure@example.sn")
     monkeypatch.setattr(settings, "environment", "staging")
     sent = []
 
@@ -418,8 +566,6 @@ async def test_resend_failure_keeps_generic_response_and_invalidates_token(
         "app.modules.auth.service.send_password_reset_email",
         fail_send_password_reset_email,
     )
-    await register_user(client, email="resend-failure@example.sn")
-
     forgot = await client.post(
         f"{API}/password/forgot",
         json={"identifier": "resend-failure@example.sn"},

@@ -9,6 +9,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/af_button.dart';
 import '../../../shared/widgets/af_text_field.dart';
+import '../data/auth_repository.dart';
 import '../providers/auth_controller.dart';
 import 'auth_scaffold.dart';
 import 'google_sign_in_button.dart';
@@ -57,6 +58,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         );
   }
 
+  void _retryLoginAfterRegistration() {
+    ref
+        .read(authControllerProvider.notifier)
+        .login(
+          identifier: _identifier.text.trim(),
+          password: _password.text,
+          rememberMe: false,
+        );
+  }
+
   Future<void> _signInWithGoogle(String idToken) {
     if (!_acceptTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -74,9 +85,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isLoading = ref.watch(
-      authControllerProvider.select((state) => state.isLoading),
-    );
+    final authState = ref.watch(authControllerProvider);
+    final isLoading = authState.isLoading;
+    final accountCreatedLoginFailed =
+        authState.error is AccountCreatedLoginFailure;
     listenAuthErrors(context, ref, l10n);
 
     return AuthScaffold(
@@ -151,6 +163,34 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       belowFields: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (accountCreatedLoginFailed) ...[
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AfColors.accentWarningSoft,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AfColors.accentWarning),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.registerAccountCreatedLoginFailed,
+                    style: const TextStyle(color: AfColors.textPrimary),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: _retryLoginAfterRegistration,
+                      child: Text(l10n.registerRetryLogin),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,7 +223,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             child: AfButton(
               label: l10n.signUp,
               loading: isLoading,
-              onPressed: _submit,
+              onPressed: accountCreatedLoginFailed ? null : _submit,
             ),
           ),
         ],

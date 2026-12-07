@@ -28,7 +28,7 @@ from app.models.health import (
     PersonalMeasurement,
     SOURCE_KINDS,
 )
-from app.models.session import PasswordResetToken, UserSession
+from app.models.session import EmailVerificationToken, PasswordResetToken, UserSession
 from app.models.notification import Notification
 from app.models.user import (
     Permission,
@@ -51,6 +51,7 @@ __all__ = [
     "DISEASE_STATUSES",
     "EMERGENCY_CONTACT_CATEGORIES",
     "EmergencyContact",
+    "EmailVerificationToken",
     "Expense",
     "Farm",
     "Harvest",

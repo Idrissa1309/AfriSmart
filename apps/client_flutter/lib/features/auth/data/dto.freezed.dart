@@ -25,6 +25,8 @@ mixin _$UserAccount {
   @JsonKey(name: 'full_name')
   String get fullName => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
+  @JsonKey(name: 'email_verified')
+  bool get emailVerified => throw _privateConstructorUsedError;
   String? get phone => throw _privateConstructorUsedError;
   String get locale => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
@@ -53,6 +55,7 @@ abstract class $UserAccountCopyWith<$Res> {
     String id,
     @JsonKey(name: 'full_name') String fullName,
     String? email,
+    @JsonKey(name: 'email_verified') bool emailVerified,
     String? phone,
     String locale,
     String status,
@@ -79,6 +82,7 @@ class _$UserAccountCopyWithImpl<$Res, $Val extends UserAccount>
     Object? id = null,
     Object? fullName = null,
     Object? email = freezed,
+    Object? emailVerified = null,
     Object? phone = freezed,
     Object? locale = null,
     Object? status = null,
@@ -99,6 +103,10 @@ class _$UserAccountCopyWithImpl<$Res, $Val extends UserAccount>
                 ? _value.email
                 : email // ignore: cast_nullable_to_non_nullable
                       as String?,
+            emailVerified: null == emailVerified
+                ? _value.emailVerified
+                : emailVerified // ignore: cast_nullable_to_non_nullable
+                      as bool,
             phone: freezed == phone
                 ? _value.phone
                 : phone // ignore: cast_nullable_to_non_nullable
@@ -138,6 +146,7 @@ abstract class _$$UserAccountImplCopyWith<$Res>
     String id,
     @JsonKey(name: 'full_name') String fullName,
     String? email,
+    @JsonKey(name: 'email_verified') bool emailVerified,
     String? phone,
     String locale,
     String status,
@@ -163,6 +172,7 @@ class __$$UserAccountImplCopyWithImpl<$Res>
     Object? id = null,
     Object? fullName = null,
     Object? email = freezed,
+    Object? emailVerified = null,
     Object? phone = freezed,
     Object? locale = null,
     Object? status = null,
@@ -183,6 +193,10 @@ class __$$UserAccountImplCopyWithImpl<$Res>
             ? _value.email
             : email // ignore: cast_nullable_to_non_nullable
                   as String?,
+        emailVerified: null == emailVerified
+            ? _value.emailVerified
+            : emailVerified // ignore: cast_nullable_to_non_nullable
+                  as bool,
         phone: freezed == phone
             ? _value.phone
             : phone // ignore: cast_nullable_to_non_nullable
@@ -215,6 +229,7 @@ class _$UserAccountImpl implements _UserAccount {
     required this.id,
     @JsonKey(name: 'full_name') required this.fullName,
     this.email,
+    @JsonKey(name: 'email_verified') this.emailVerified = false,
     this.phone,
     required this.locale,
     required this.status,
@@ -232,6 +247,9 @@ class _$UserAccountImpl implements _UserAccount {
   final String fullName;
   @override
   final String? email;
+  @override
+  @JsonKey(name: 'email_verified')
+  final bool emailVerified;
   @override
   final String? phone;
   @override
@@ -253,7 +271,7 @@ class _$UserAccountImpl implements _UserAccount {
 
   @override
   String toString() {
-    return 'UserAccount(id: $id, fullName: $fullName, email: $email, phone: $phone, locale: $locale, status: $status, roles: $roles, createdAt: $createdAt)';
+    return 'UserAccount(id: $id, fullName: $fullName, email: $email, emailVerified: $emailVerified, phone: $phone, locale: $locale, status: $status, roles: $roles, createdAt: $createdAt)';
   }
 
   @override
@@ -265,6 +283,8 @@ class _$UserAccountImpl implements _UserAccount {
             (identical(other.fullName, fullName) ||
                 other.fullName == fullName) &&
             (identical(other.email, email) || other.email == email) &&
+            (identical(other.emailVerified, emailVerified) ||
+                other.emailVerified == emailVerified) &&
             (identical(other.phone, phone) || other.phone == phone) &&
             (identical(other.locale, locale) || other.locale == locale) &&
             (identical(other.status, status) || other.status == status) &&
@@ -280,6 +300,7 @@ class _$UserAccountImpl implements _UserAccount {
     id,
     fullName,
     email,
+    emailVerified,
     phone,
     locale,
     status,
@@ -306,6 +327,7 @@ abstract class _UserAccount implements UserAccount {
     required final String id,
     @JsonKey(name: 'full_name') required final String fullName,
     final String? email,
+    @JsonKey(name: 'email_verified') final bool emailVerified,
     final String? phone,
     required final String locale,
     required final String status,
@@ -323,6 +345,9 @@ abstract class _UserAccount implements UserAccount {
   String get fullName;
   @override
   String? get email;
+  @override
+  @JsonKey(name: 'email_verified')
+  bool get emailVerified;
   @override
   String? get phone;
   @override

@@ -5,6 +5,7 @@ import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../shared/widgets/af_app_logo.dart';
+import '../data/auth_repository.dart';
 import '../providers/auth_controller.dart';
 
 class AuthScaffold extends ConsumerWidget {
@@ -206,6 +207,7 @@ void listenAuthErrors(
     if (next.hasError &&
         !next.isLoading &&
         next.error is! SessionRestoreFailure &&
+        next.error is! AccountCreatedLoginFailure &&
         (previous == null || !previous.hasError) &&
         (shouldShow == null || shouldShow())) {
       final error = next.error;

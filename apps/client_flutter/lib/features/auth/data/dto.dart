@@ -9,6 +9,7 @@ class UserAccount with _$UserAccount {
     required String id,
     @JsonKey(name: 'full_name') required String fullName,
     String? email,
+    @Default(false) @JsonKey(name: 'email_verified') bool emailVerified,
     String? phone,
     required String locale,
     required String status,

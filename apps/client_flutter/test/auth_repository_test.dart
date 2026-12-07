@@ -265,4 +265,39 @@ void main() {
     expect(store.values['access_token'], isNull);
     expect(store.values['refresh_token'], isNull);
   });
+
+  test(
+    'register distingue un échec de connexion après création du compte',
+    () async {
+      final adapter = _StubAdapter({
+        'POST /auth/register': (201, _userJson),
+        'POST /auth/login': (
+          503,
+          {'code': 'SERVER', 'message': 'indisponible'},
+        ),
+      });
+      final repository = _repository(_MemTokenStore(), adapter);
+
+      await expectLater(
+        repository.register(
+          fullName: 'Moussa Diop',
+          identifier: 'moussa@example.sn',
+          password: 'Passw0rd!2026',
+          acceptTerms: true,
+        ),
+        throwsA(
+          isA<AccountCreatedLoginFailure>().having(
+            (failure) => failure.cause.message,
+            'cause.message',
+            'indisponible',
+          ),
+        ),
+      );
+
+      expect(adapter.requests.map((request) => request.$1), [
+        'POST /auth/register',
+        'POST /auth/login',
+      ]);
+    },
+  );
 }

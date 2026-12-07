@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     password_reset_rate_limit_window_seconds: int = 3600
     password_reset_identifier_rate_limit_attempts: int = 3
     password_reset_submission_rate_limit_attempts: int = 10
+    email_verification_token_expire_minutes: int = 15
+    email_verification_rate_limit_attempts: int = 5
+    email_verification_rate_limit_window_seconds: int = 3600
+    email_verification_submission_rate_limit_attempts: int = 10
     rate_limit_backend: Literal["memory", "redis"] = "memory"
     redis_url: str = "redis://localhost:6379/0"
     ai_rate_limit_attempts: int = 30
@@ -50,8 +54,11 @@ class Settings(BaseSettings):
     def validate_deployment_security(self) -> "Settings":
         if self.admin_bootstrap_token and len(self.admin_bootstrap_token) < 32:
             raise ValueError("The admin bootstrap token must contain at least 32 characters")
-        if self.password_reset_token_expire_minutes <= 0:
-            raise ValueError("The password reset token expiry must be greater than zero")
+        if (
+            self.password_reset_token_expire_minutes <= 0
+            or self.email_verification_token_expire_minutes <= 0
+        ):
+            raise ValueError("Authentication token expiries must be greater than zero")
         if (
             self.access_token_expire_minutes <= 0
             or self.refresh_token_expire_days <= 0
@@ -66,6 +73,8 @@ class Settings(BaseSettings):
             self.password_reset_rate_limit_attempts,
             self.password_reset_identifier_rate_limit_attempts,
             self.password_reset_submission_rate_limit_attempts,
+            self.email_verification_rate_limit_attempts,
+            self.email_verification_submission_rate_limit_attempts,
             self.ai_rate_limit_attempts,
         ):
             if attempts <= 0:
@@ -74,6 +83,7 @@ class Settings(BaseSettings):
             self.login_rate_limit_window_seconds,
             self.registration_rate_limit_window_seconds,
             self.password_reset_rate_limit_window_seconds,
+            self.email_verification_rate_limit_window_seconds,
             self.ai_rate_limit_window_seconds,
         ):
             if window <= 0:

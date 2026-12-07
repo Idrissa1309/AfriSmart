@@ -12,11 +12,6 @@ class PreferencesCard extends ConsumerWidget {
 
   const PreferencesCard({super.key, required this.prefs});
 
-  static const _languages = <String, String>{
-    'fr': 'Français',
-    'wo': 'Wolof',
-    'en': 'English',
-  };
   static const _currencies = ['XOF', 'XAF', 'GNF', 'EUR'];
   static const _unitCodes = ['metric', 'imperial'];
 
@@ -54,28 +49,7 @@ class PreferencesCard extends ConsumerWidget {
                 color: AfColors.brandPrimary,
               ),
               title: Text(l10n.settingsLanguage),
-              trailing: DropdownButton<String>(
-                value: _languages.containsKey(prefs.language)
-                    ? prefs.language
-                    : 'fr',
-                items: [
-                  for (final entry in _languages.entries)
-                    DropdownMenuItem(
-                      value: entry.key,
-                      child: Text(entry.value),
-                    ),
-                ],
-                onChanged: (value) {
-                  if (value != null) {
-                    _update(context, ref, {'language': value});
-                  }
-                },
-                underline: const SizedBox.shrink(),
-                icon: const Icon(
-                  Icons.keyboard_arrow_down,
-                  color: AfColors.textSecondary,
-                ),
-              ),
+              trailing: Text(l10n.settingsLanguageValue),
             ),
           ),
           const Divider(height: 1, indent: 56),

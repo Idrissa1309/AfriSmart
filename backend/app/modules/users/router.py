@@ -1,9 +1,12 @@
 from datetime import datetime, timezone
+from typing import Any, Sequence
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
-from sqlalchemy import func, or_, select
+from fastapi import APIRouter, Query, Request, Response
+from fastapi.encoders import jsonable_encoder
+from sqlalchemy import or_, select
 
+from app.core.audit import write_audit
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import (
     conflict_error,
@@ -11,9 +14,23 @@ from app.core.errors import (
     not_found_error,
     validation_error,
 )
-from app.models.session import UserSession
+from app.models.agriculture import (
+    Activity,
+    Campaign,
+    Expense,
+    Farm,
+    Harvest,
+    Parcel,
+    Planting,
+    Revenue,
+)
+from app.models.ai import AiRequestLog, Conversation, Message
+from app.models.audit import AuditLog
+from app.models.botanical import BotanicalPlant
+from app.models.health import HealthDisease, PersonalHealthNote, PersonalMeasurement
+from app.models.notification import Notification
+from app.models.session import EmailVerificationToken, PasswordResetToken, UserSession
 from app.models.user import Role, User, UserPreference
-from app.core.audit import write_audit
 
 from .schemas import (
     PreferencesOut,
@@ -31,6 +48,18 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _export_records(records: Sequence[Any]) -> list[dict[str, Any]]:
+    return [
+        jsonable_encoder(
+            {
+                column.name: getattr(record, column.name)
+                for column in record.__table__.columns
+            }
+        )
+        for record in records
+    ]
+
+
 @router.get("/me", response_model=UserOut)
 async def get_me(user: CurrentUser) -> UserOut:
     return UserOut.from_user(user)
@@ -38,15 +67,34 @@ async def get_me(user: CurrentUser) -> UserOut:
 
 @router.patch("/me", response_model=UserOut)
 async def update_me(data: UserUpdateIn, user: CurrentUser, session: SessionDep) -> UserOut:
-    if data.email is not None and data.email != user.email:
-        await _assert_contact_free(session, email=data.email)
+    if data.email is not None:
+        email = str(data.email).strip().lower()
+        if email != user.email:
+            await _assert_contact_free(session, email=email)
+            user.email = email
+            user.email_verified_at = None
+            verification_tokens = await session.execute(
+                select(EmailVerificationToken).where(
+                    EmailVerificationToken.user_id == user.id,
+                    EmailVerificationToken.used_at.is_(None),
+                )
+            )
+            for token in verification_tokens.scalars():
+                token.used_at = _now()
+            reset_tokens = await session.execute(
+                select(PasswordResetToken).where(
+                    PasswordResetToken.user_id == user.id,
+                    PasswordResetToken.used_at.is_(None),
+                )
+            )
+            for token in reset_tokens.scalars():
+                token.used_at = _now()
     if data.phone is not None and data.phone != user.phone:
         await _assert_contact_free(session, phone=data.phone)
     if data.full_name is not None:
         user.full_name = data.full_name.strip()
     if data.locale is not None:
         user.locale = data.locale
-    user.email = data.email if data.email is not None else user.email
     user.phone = data.phone if data.phone is not None else user.phone
     session.add(user)
     await session.commit()
@@ -218,7 +266,14 @@ async def export_data(
     user: CurrentUser,
     session: SessionDep,
     request: Request,
-) -> dict:
+    response: Response,
+) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Content-Disposition"] = (
+        'attachment; filename="afrismart-data-export.json"'
+    )
+
     prefs_result = await session.execute(
         select(UserPreference).where(UserPreference.user_id == user.id)
     )
@@ -226,18 +281,79 @@ async def export_data(
     sessions_result = await session.execute(
         select(UserSession).where(UserSession.user_id == user.id)
     )
-    await write_audit(
-        session,
-        action="user.data_exported",
-        actor_user_id=user.id,
-        entity_type="user",
-        entity_id=str(user.id),
-        request_id=getattr(request.state, "request_id", None),
+
+    farms_result = await session.execute(
+        select(Farm).where(Farm.owner_id == user.id)
     )
-    await session.commit()
-    return {
-        "user": UserOut.from_user(user).model_dump(),
-        "preferences": PreferencesOut(
+    farms = farms_result.scalars().all()
+    farm_ids = [farm.id for farm in farms]
+
+    parcels_result = await session.execute(
+        select(Parcel).where(Parcel.farm_id.in_(farm_ids))
+    )
+    campaigns_result = await session.execute(
+        select(Campaign).where(Campaign.farm_id.in_(farm_ids))
+    )
+    campaigns = campaigns_result.scalars().all()
+    campaign_ids = [campaign.id for campaign in campaigns]
+    plantings_result = await session.execute(
+        select(Planting).where(Planting.campaign_id.in_(campaign_ids))
+    )
+    plantings = plantings_result.scalars().all()
+    planting_ids = [planting.id for planting in plantings]
+
+    activities_result = await session.execute(
+        select(Activity).where(Activity.planting_id.in_(planting_ids))
+    )
+    expenses_result = await session.execute(
+        select(Expense).where(Expense.farm_id.in_(farm_ids))
+    )
+    revenues_result = await session.execute(
+        select(Revenue).where(Revenue.farm_id.in_(farm_ids))
+    )
+    harvests_result = await session.execute(
+        select(Harvest).where(Harvest.planting_id.in_(planting_ids))
+    )
+
+    health_notes_result = await session.execute(
+        select(PersonalHealthNote).where(PersonalHealthNote.user_id == user.id)
+    )
+    measurements_result = await session.execute(
+        select(PersonalMeasurement).where(PersonalMeasurement.user_id == user.id)
+    )
+    health_contributions_result = await session.execute(
+        select(HealthDisease).where(HealthDisease.created_by == user.id)
+    )
+    botanical_contributions_result = await session.execute(
+        select(BotanicalPlant).where(BotanicalPlant.created_by == user.id)
+    )
+    conversations_result = await session.execute(
+        select(Conversation).where(Conversation.user_id == user.id)
+    )
+    conversations = conversations_result.scalars().all()
+    conversation_ids = [conversation.id for conversation in conversations]
+    messages_result = await session.execute(
+        select(Message).where(Message.conversation_id.in_(conversation_ids))
+    )
+    ai_logs_result = await session.execute(
+        select(AiRequestLog).where(AiRequestLog.user_id == user.id)
+    )
+    notifications_result = await session.execute(
+        select(Notification).where(Notification.user_id == user.id)
+    )
+
+    # Export action/time only; avoid exposing IP hashes, request IDs, or third-party details.
+    activity_result = await session.execute(
+        select(AuditLog.action, AuditLog.created_at)
+        .where(AuditLog.actor_user_id == user.id)
+        .order_by(AuditLog.created_at)
+    )
+
+    account = UserOut.from_user(user).model_dump()
+    account["accepted_terms_at"] = user.accepted_terms_at
+    account["email_verified_at"] = user.email_verified_at
+    preferences = (
+        PreferencesOut(
             language=prefs.language,
             currency=prefs.currency,
             units_profile=prefs.units_profile,
@@ -247,10 +363,62 @@ async def export_data(
             health_tracking_consent=prefs.health_tracking_consent,
         ).model_dump()
         if prefs
-        else None,
-        "sessions": [SessionOut.from_session(s).model_dump() for s in sessions_result.scalars()],
+        else None
+    )
+    if preferences is not None and prefs is not None:
+        preferences["health_consent_at"] = prefs.health_consent_at
+
+    await write_audit(
+        session,
+        action="user.data_exported",
+        actor_user_id=user.id,
+        entity_type="user",
+        entity_id=str(user.id),
+        request_id=getattr(request.state, "request_id", None),
+    )
+    await session.commit()
+
+    return jsonable_encoder({
+        "user": account,
+        "preferences": preferences,
+        "sessions": [
+            SessionOut.from_session(item).model_dump()
+            for item in sessions_result.scalars()
+        ],
+        "agriculture": {
+            "farms": _export_records(farms),
+            "parcels": _export_records(parcels_result.scalars().all()),
+            "campaigns": _export_records(campaigns),
+            "plantings": _export_records(plantings),
+            "activities": _export_records(activities_result.scalars().all()),
+            "expenses": _export_records(expenses_result.scalars().all()),
+            "revenues": _export_records(revenues_result.scalars().all()),
+            "harvests": _export_records(harvests_result.scalars().all()),
+        },
+        "personal_health": {
+            "notes": _export_records(health_notes_result.scalars().all()),
+            "measurements": _export_records(measurements_result.scalars().all()),
+        },
+        "editorial_contributions": {
+            "health_diseases": _export_records(
+                health_contributions_result.scalars().all()
+            ),
+            "botanical_plants": _export_records(
+                botanical_contributions_result.scalars().all()
+            ),
+        },
+        "ai": {
+            "conversations": _export_records(conversations),
+            "messages": _export_records(messages_result.scalars().all()),
+            "request_logs": _export_records(ai_logs_result.scalars().all()),
+        },
+        "notifications": _export_records(notifications_result.scalars().all()),
+        "audit_events": [
+            {"action": row.action, "created_at": row.created_at}
+            for row in activity_result
+        ],
         "exported_at": _now().isoformat(),
-    }
+    })
 
 
 @router.delete("/me", status_code=204)

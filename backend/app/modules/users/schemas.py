@@ -8,6 +8,7 @@ class UserOut(BaseModel):
     id: str
     full_name: str
     email: str | None
+    email_verified: bool
     phone: str | None
     locale: str
     status: str
@@ -20,6 +21,7 @@ class UserOut(BaseModel):
             id=str(user.id),
             full_name=user.full_name,
             email=user.email,
+            email_verified=bool(user.email and user.email_verified_at is not None),
             phone=user.phone,
             locale=user.locale,
             status=user.status,

@@ -2,13 +2,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from app.core.deps import SessionDep
+from app.core.deps import CurrentUser, SessionDep
 from app.core.security import hash_ip
 
 from . import service
 from .schemas import (
     ForgotPasswordIn,
     ForgotPasswordOut,
+    EmailVerificationIn,
+    EmailVerificationOut,
     GoogleLoginIn,
     LoginIn,
     RefreshIn,
@@ -72,6 +74,43 @@ async def refresh(data: RefreshIn, session: SessionDep) -> TokenPairOut:
 async def logout(data: RefreshIn, session: SessionDep) -> Response:
     await service.logout(data, session)
     return Response(status_code=204)
+
+
+@router.post(
+    "/email/verification/request",
+    response_model=EmailVerificationOut,
+    response_model_exclude_none=True,
+)
+async def request_email_verification(
+    user: CurrentUser,
+    session: SessionDep,
+    request: Request,
+) -> EmailVerificationOut:
+    ip, _, request_id = _request_context(request)
+    return await service.request_email_verification(
+        user,
+        session,
+        ip=ip,
+        request_id=request_id,
+    )
+
+
+@router.post("/email/verification/confirm", response_model=UserOut)
+async def confirm_email_verification(
+    data: EmailVerificationIn,
+    user: CurrentUser,
+    session: SessionDep,
+    request: Request,
+) -> UserOut:
+    ip, _, request_id = _request_context(request)
+    verified_user = await service.confirm_email_verification(
+        data,
+        user,
+        session,
+        ip=ip,
+        request_id=request_id,
+    )
+    return UserOut.from_user(verified_user)
 
 
 @router.post(

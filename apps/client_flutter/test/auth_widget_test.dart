@@ -69,6 +69,7 @@ class _FakeAuthRepository extends AuthRepository {
   final loginCalls = <({String identifier, String password})>[];
   final registerCalls = <({String fullName, String identifier})>[];
   Object? loginError;
+  Object? registerError;
 
   _FakeAuthRepository() : super(AuthApi(Dio()), _MemTokenStore());
 
@@ -100,6 +101,8 @@ class _FakeAuthRepository extends AuthRepository {
     required bool acceptTerms,
   }) async {
     registerCalls.add((fullName: fullName, identifier: identifier));
+    final error = registerError;
+    if (error != null) throw error;
     return _user;
   }
 
@@ -303,6 +306,56 @@ void main() {
       expect(repo.registerCalls, hasLength(1));
       expect(repo.registerCalls.single.fullName, 'Moussa Diop');
       expect(repo.registerCalls.single.identifier, 'moussa@example.sn');
+    },
+  );
+
+  testWidgets(
+    'inscription : si la connexion échoue après création, on peut la réessayer',
+    (tester) async {
+      final repo = _FakeAuthRepository()
+        ..registerError = AccountCreatedLoginFailure(
+          ApiException('NETWORK', 'Connexion au serveur impossible'),
+        );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(repo)],
+          child: _materialApp(home: const RegisterPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'Moussa Diop');
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'moussa@example.sn',
+      );
+      await tester.enterText(find.byType(TextFormField).at(2), 'Passw0rd!2026');
+      await tester.enterText(find.byType(TextFormField).at(3), 'Passw0rd!2026');
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text("S'inscrire"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("S'inscrire"));
+      await tester.pumpAndSettle();
+
+      expect(repo.registerCalls, hasLength(1));
+      expect(
+        find.text(
+          'Votre compte a été créé, mais la connexion n\'a pas abouti. Réessayez sans créer un autre compte.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.ensureVisible(find.text('Réessayer la connexion'));
+      await tester.tap(find.text('Réessayer la connexion'));
+      await tester.pumpAndSettle();
+
+      expect(repo.registerCalls, hasLength(1));
+      expect(repo.loginCalls, hasLength(1));
+      expect(repo.loginCalls.single.identifier, 'moussa@example.sn');
+      expect(repo.loginCalls.single.password, 'Passw0rd!2026');
     },
   );
 

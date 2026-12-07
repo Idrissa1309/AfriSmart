@@ -43,6 +43,36 @@ async def send_password_reset_email(
         ),
     }
 
+    await _send_email(payload, transport=transport)
+
+
+async def send_email_verification_email(
+    recipient: str,
+    code: str,
+    *,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> None:
+    payload = {
+        "from": settings.email_from,
+        "to": [recipient],
+        "subject": "Vérification de votre adresse email AfriSmart",
+        "text": (
+            "Vous avez demandé à vérifier l'adresse email de votre compte AfriSmart.\n\n"
+            f"Votre code de vérification : {code}\n\n"
+            f"Ce code est valable {settings.email_verification_token_expire_minutes} minutes. "
+            "Saisissez-le dans votre profil AfriSmart. "
+            "Si vous n'êtes pas à l'origine de cette demande, ignorez cet email."
+        ),
+    }
+
+    await _send_email(payload, transport=transport)
+
+
+async def _send_email(
+    payload: dict[str, object],
+    *,
+    transport: httpx.AsyncBaseTransport | None,
+) -> None:
     try:
         async with httpx.AsyncClient(
             timeout=settings.resend_timeout_seconds,

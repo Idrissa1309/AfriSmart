@@ -86,6 +86,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get registerSubtitle => 'Rejoignez notre communauté';
 
   @override
+  String get registerAccountCreatedLoginFailed =>
+      'Votre compte a été créé, mais la connexion n\'a pas abouti. Réessayez sans créer un autre compte.';
+
+  @override
+  String get registerRetryLogin => 'Réessayer la connexion';
+
+  @override
   String get forgotTitle => 'Mot de passe oublié';
 
   @override
@@ -186,6 +193,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileTitle => 'Mon Profil';
+
+  @override
+  String get profileEmailVerified => 'Adresse email vérifiée';
+
+  @override
+  String get profileEmailUnverified => 'Adresse email non vérifiée';
+
+  @override
+  String get profileVerifyEmail => 'Vérifier mon email';
+
+  @override
+  String get fieldVerificationCode => 'Code de vérification';
+
+  @override
+  String get profileEmailVerificationTitle => 'Vérifier votre adresse email';
+
+  @override
+  String get profileEmailVerificationInstructions =>
+      'Saisissez le code à 6 chiffres envoyé à votre adresse email.';
+
+  @override
+  String profileEmailVerificationDevCode(String code) {
+    return 'Code de vérification (environnement de développement) : $code';
+  }
+
+  @override
+  String get profileEmailVerificationConfirm => 'Confirmer';
+
+  @override
+  String get profileEmailVerifiedSuccess => 'Adresse email vérifiée.';
 
   @override
   String get logout => 'Déconnexion';

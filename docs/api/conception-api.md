@@ -50,11 +50,13 @@ fonctionnalités concernées sont reportées (détail §6).
 | `POST /api/v1/auth/google` | public | ID token Google vérifié par le backend ; crée un compte si `accept_terms=true`, ou ouvre un compte Google lié. Les comptes classiques avec le même email ne sont pas liés automatiquement. |
 | `POST /api/v1/auth/refresh` | session | rotation du refresh. |
 | `POST /api/v1/auth/logout` | authentifié | révoque la session courante. |
-| `POST /api/v1/auth/password/forgot` / `reset` | public | jeton à usage unique; envoyé par email via Resend en staging/production (comptes avec email uniquement). |
+| `POST /api/v1/auth/email/verification/request` | authentifié | demande un code à 6 chiffres envoyé par Resend en staging/production ; le code n'est retourné qu'en développement. |
+| `POST /api/v1/auth/email/verification/confirm` | authentifié | confirme le code à usage unique ; changer d'adresse invalide le statut et les codes précédents. |
+| `POST /api/v1/auth/password/forgot` / `reset` | public | jeton à usage unique envoyé via Resend en staging/production ; seules les adresses vérifiées peuvent récupérer le compte. |
 | `GET/PATCH /api/v1/users/me` | authentifié | informations, langue, devise, unités, formats. |
 | `GET/PATCH /api/v1/users/me/preferences` | authentifié | préférences et consentement santé horodaté. |
 | `GET /api/v1/users/me/sessions` · `DELETE /api/v1/users/me/sessions/{id}` | authentifié | sessions et révocation. |
-| `GET /api/v1/users/me/export` | authentifié | réponse JSON synchrone avec le profil, préférences et sessions ; pas d'archive asynchrone. |
+| `GET /api/v1/users/me/export` | authentifié | téléchargement JSON du profil, préférences, sessions (sans jetons), données agricoles détenues, données santé personnelles, contenus éditoriaux créés par l’utilisateur, conversations/messages IA, notifications et dates/actions d’audit. Réponse `no-store`; les mots de passe, empreintes de jetons, IP hachées et détails internes ne sont pas inclus. |
 | `DELETE /api/v1/users/me` | authentifié | procédure de suppression conforme (délais, audit). |
 | `GET /api/v1/users?q=&limit=&offset=` · `PATCH /api/v1/users/{id}/roles` | admin | liste filtrable et changement de rôles ; ces routes ne sont pas sous `/admin`. |
 

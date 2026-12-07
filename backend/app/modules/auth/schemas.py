@@ -58,6 +58,15 @@ class ForgotPasswordOut(BaseModel):
     dev_token: str | None = None
 
 
+class EmailVerificationIn(BaseModel):
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+class EmailVerificationOut(BaseModel):
+    message: str
+    dev_code: str | None = None
+
+
 class ResetPasswordIn(BaseModel):
     token: str = Field(min_length=10, max_length=200)
     new_password: str = Field(min_length=8, max_length=128)

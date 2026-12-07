@@ -1,8 +1,23 @@
+from datetime import date
 import uuid
 
 import pytest
 from sqlalchemy import select
 
+from app.models.agriculture import (
+    Activity,
+    Campaign,
+    Expense,
+    Farm,
+    Harvest,
+    Parcel,
+    Planting,
+    Revenue,
+)
+from app.models.ai import AiRequestLog, Conversation, Message
+from app.models.botanical import BotanicalPlant
+from app.models.health import HealthDisease, PersonalHealthNote, PersonalMeasurement
+from app.models.notification import Notification
 from app.models.user import Role, User
 from app.models.audit import AuditLog
 
@@ -54,6 +69,158 @@ async def test_preferences_get_update_and_consent(client):
     export = await client.get(f"{USERS}/me/export", headers=headers)
     assert export.status_code == 200
     assert export.json()["preferences"]["health_tracking_consent"] is True
+
+
+@pytest.mark.asyncio
+async def test_export_includes_personal_data_and_is_scoped_to_the_requesting_user(
+    client,
+    db_session,
+):
+    _, headers = await setup_user(client, "export-owner@example.sn")
+    owner = (await client.get(f"{USERS}/me", headers=headers)).json()
+    owner_id = uuid.UUID(owner["id"])
+    _, other_headers = await setup_user(client, "export-other@example.sn")
+    other = (await client.get(f"{USERS}/me", headers=other_headers)).json()
+    other_id = uuid.UUID(other["id"])
+
+    farm_id = uuid.uuid4()
+    parcel_id = uuid.uuid4()
+    campaign_id = uuid.uuid4()
+    planting_id = uuid.uuid4()
+    conversation_id = uuid.uuid4()
+    message_id = uuid.uuid4()
+    db_session.add_all(
+        [
+            Farm(id=farm_id, owner_id=owner_id, name="Ferme export"),
+            Parcel(id=parcel_id, farm_id=farm_id, name="Parcelle export"),
+            Campaign(id=campaign_id, farm_id=farm_id, name="Campagne export"),
+            Planting(
+                id=planting_id,
+                campaign_id=campaign_id,
+                parcel_id=parcel_id,
+                crop_name="Mil",
+            ),
+            Activity(
+                planting_id=planting_id,
+                type="semis",
+                date=date(2026, 1, 1),
+                description="Semis de test",
+            ),
+            Expense(
+                farm_id=farm_id,
+                campaign_id=campaign_id,
+                category="intrants",
+                amount=1000,
+                date=date(2026, 1, 1),
+            ),
+            Revenue(
+                farm_id=farm_id,
+                campaign_id=campaign_id,
+                amount=2000,
+                date=date(2026, 1, 2),
+            ),
+            Harvest(
+                planting_id=planting_id,
+                date=date(2026, 1, 3),
+                quantity=10,
+                unit="kg",
+                destination="stock",
+            ),
+            PersonalHealthNote(
+                user_id=owner_id,
+                recorded_at=date(2026, 1, 1),
+                body="Note personnelle",
+            ),
+            PersonalMeasurement(
+                user_id=owner_id,
+                measured_at=date(2026, 1, 1),
+                metric="poids",
+                value=65,
+                unit="kg",
+            ),
+            HealthDisease(
+                slug="maladie-export",
+                title="Maladie export",
+                category="infectieuse",
+                summary="Fiche créée par le propriétaire",
+                created_by=owner_id,
+            ),
+            BotanicalPlant(
+                slug="plante-export",
+                scientific_name="Plantus exportus",
+                category="alimentaire",
+                description="Fiche créée par le propriétaire",
+                created_by=owner_id,
+            ),
+            Conversation(
+                id=conversation_id,
+                user_id=owner_id,
+                domain="general",
+                title="Conversation export",
+            ),
+            Message(
+                id=message_id,
+                conversation_id=conversation_id,
+                role="user",
+                content="Question personnelle",
+            ),
+            AiRequestLog(
+                user_id=owner_id,
+                conversation_id=conversation_id,
+                message_id=message_id,
+                domain="general",
+                provider="echo",
+                model="echo",
+                outcome="answered",
+            ),
+            Notification(
+                user_id=owner_id,
+                kind="info",
+                title="Notification export",
+                body="Contenu de notification",
+            ),
+            AuditLog(
+                actor_user_id=owner_id,
+                action="auth.login",
+                ip_hash="must-not-be-exported",
+                request_id="internal-request-id",
+            ),
+            Farm(owner_id=other_id, name="Ferme autre utilisateur"),
+        ]
+    )
+    await db_session.commit()
+
+    export = await client.get(f"{USERS}/me/export", headers=headers)
+
+    assert export.status_code == 200, export.text
+    data = export.json()
+    assert data["agriculture"]["farms"][0]["name"] == "Ferme export"
+    assert len(data["agriculture"]["farms"]) == 1
+    assert len(data["agriculture"]["parcels"]) == 1
+    assert len(data["agriculture"]["campaigns"]) == 1
+    assert len(data["agriculture"]["plantings"]) == 1
+    assert len(data["agriculture"]["activities"]) == 1
+    assert len(data["agriculture"]["expenses"]) == 1
+    assert len(data["agriculture"]["revenues"]) == 1
+    assert len(data["agriculture"]["harvests"]) == 1
+    assert data["personal_health"]["notes"][0]["body"] == "Note personnelle"
+    assert data["personal_health"]["measurements"][0]["metric"] == "poids"
+    assert data["editorial_contributions"]["health_diseases"][0]["slug"] == (
+        "maladie-export"
+    )
+    assert data["editorial_contributions"]["botanical_plants"][0]["slug"] == (
+        "plante-export"
+    )
+    assert data["ai"]["messages"][0]["content"] == "Question personnelle"
+    assert len(data["ai"]["request_logs"]) == 1
+    assert data["notifications"][0]["title"] == "Notification export"
+    assert any(event["action"] == "auth.login" for event in data["audit_events"])
+    assert "must-not-be-exported" not in export.text
+    assert "internal-request-id" not in export.text
+    assert "password_hash" not in data["user"]
+    assert all("refresh_token_hash" not in row for row in data["sessions"])
+    assert export.headers["cache-control"] == "no-store"
+    assert "attachment" in export.headers["content-disposition"]
 
 
 @pytest.mark.asyncio
@@ -141,6 +308,52 @@ async def test_update_me_email_phone_and_uniqueness(client):
     me = await client.get(f"{USERS}/me", headers=other_headers)
     assert me.json()["email"] == "contact2@example.sn"
     assert me.json()["phone"] is None
+
+
+@pytest.mark.asyncio
+async def test_changing_email_resets_verification_and_invalidates_old_codes(client):
+    _, headers = await setup_user(client, "old-contact@example.sn")
+
+    requested = await client.post(
+        f"{API}/email/verification/request",
+        headers=headers,
+    )
+    old_code = requested.json()["dev_code"]
+
+    changed = await client.patch(
+        f"{USERS}/me",
+        headers=headers,
+        json={"email": "new-contact@example.sn"},
+    )
+    assert changed.status_code == 200
+    assert changed.json()["email"] == "new-contact@example.sn"
+    assert changed.json()["email_verified"] is False
+
+    old_confirmation = await client.post(
+        f"{API}/email/verification/confirm",
+        headers=headers,
+        json={"code": old_code},
+    )
+    assert old_confirmation.status_code == 422
+
+    reset = await client.post(
+        f"{API}/password/forgot",
+        json={"identifier": "new-contact@example.sn"},
+    )
+    assert reset.status_code == 200
+    assert "dev_token" not in reset.json()
+
+    new_request = await client.post(
+        f"{API}/email/verification/request",
+        headers=headers,
+    )
+    confirmed = await client.post(
+        f"{API}/email/verification/confirm",
+        headers=headers,
+        json={"code": new_request.json()["dev_code"]},
+    )
+    assert confirmed.status_code == 200
+    assert confirmed.json()["email_verified"] is True
 
 
 @pytest.mark.asyncio

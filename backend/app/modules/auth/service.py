@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import secrets
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -11,7 +12,11 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.email import EmailDeliveryError, send_password_reset_email
+from app.core.email import (
+    EmailDeliveryError,
+    send_email_verification_email,
+    send_password_reset_email,
+)
 from app.core.errors import (
     AppError,
     auth_error,
@@ -30,12 +35,14 @@ from app.core.security import (
     verify_password,
 )
 from app.models.audit import AuditLog
-from app.models.session import PasswordResetToken, UserSession
+from app.models.session import EmailVerificationToken, PasswordResetToken, UserSession
 from app.models.user import Role, User, UserPreference
 
 from .schemas import (
     ForgotPasswordIn,
     ForgotPasswordOut,
+    EmailVerificationIn,
+    EmailVerificationOut,
     GoogleLoginIn,
     LoginIn,
     RefreshIn,
@@ -212,6 +219,143 @@ async def register(
     return user
 
 
+async def request_email_verification(
+    user: User,
+    session: AsyncSession,
+    ip: str | None = None,
+    request_id: str | None = None,
+) -> EmailVerificationOut:
+    if not user.email:
+        raise validation_error("Aucune adresse email n'est associée à ce compte")
+    if user.email_verified_at is not None:
+        return EmailVerificationOut(message="Cette adresse email est déjà vérifiée")
+
+    rate_limit_key = f"email-verification:request:{user.id}"
+    if (
+        not await allow(
+            f"{rate_limit_key}:ip:{ip or 'unknown'}",
+            attempts=settings.email_verification_rate_limit_attempts,
+            window_seconds=settings.email_verification_rate_limit_window_seconds,
+        )
+        or not await allow(
+            rate_limit_key,
+            attempts=settings.email_verification_rate_limit_attempts,
+            window_seconds=settings.email_verification_rate_limit_window_seconds,
+        )
+    ):
+        raise rate_limited_error()
+
+    now = _now()
+    previous_tokens = await session.execute(
+        select(EmailVerificationToken).where(
+            EmailVerificationToken.user_id == user.id,
+            EmailVerificationToken.used_at.is_(None),
+        )
+    )
+    for previous_token in previous_tokens.scalars():
+        previous_token.used_at = now
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    token = EmailVerificationToken(
+        user_id=user.id,
+        email=user.email,
+        token_hash=hash_token(f"{user.id}:{user.email}:{code}"),
+        expires_at=now + timedelta(minutes=settings.email_verification_token_expire_minutes),
+    )
+    session.add(token)
+    await session.commit()
+
+    if settings.environment == "development":
+        return EmailVerificationOut(
+            message="Un code de vérification a été généré pour cette adresse email",
+            dev_code=code,
+        )
+
+    try:
+        await send_email_verification_email(user.email, code)
+    except EmailDeliveryError as exc:
+        token.used_at = _now()
+        await session.commit()
+        logger.error(
+            "email_verification_delivery_failed",
+            extra={
+                "request_id": request_id,
+                "error_type": exc.failure_type,
+                "provider_status": exc.status_code,
+            },
+        )
+        raise AppError(
+            "EMAIL_DELIVERY_FAILED",
+            "Le code de vérification n'a pas pu être envoyé",
+            503,
+        ) from exc
+
+    return EmailVerificationOut(message="Un code de vérification a été envoyé par email")
+
+
+async def confirm_email_verification(
+    data: EmailVerificationIn,
+    user: User,
+    session: AsyncSession,
+    ip: str | None = None,
+    request_id: str | None = None,
+) -> User:
+    if not user.email:
+        raise validation_error("Aucune adresse email n'est associée à ce compte")
+    if user.email_verified_at is not None:
+        return user
+    submission_limit = settings.email_verification_submission_rate_limit_attempts
+    window_seconds = settings.email_verification_rate_limit_window_seconds
+    if not await allow(
+        f"email-verification:confirm:user:{user.id}",
+        attempts=submission_limit,
+        window_seconds=window_seconds,
+    ) or not await allow(
+        f"email-verification:confirm:ip:{ip or 'unknown'}",
+        attempts=submission_limit,
+        window_seconds=window_seconds,
+    ):
+        raise rate_limited_error()
+
+    now = _now()
+    token_hash = hash_token(f"{user.id}:{user.email}:{data.code}")
+    result = await session.execute(
+        select(EmailVerificationToken).where(
+            EmailVerificationToken.user_id == user.id,
+            EmailVerificationToken.email == user.email,
+            EmailVerificationToken.token_hash == token_hash,
+            EmailVerificationToken.used_at.is_(None),
+        )
+    )
+    token = result.scalar_one_or_none()
+    if token is None or _as_utc(token.expires_at) <= now:
+        raise validation_error("Code de vérification invalide ou expiré", field="code")
+
+    user.email_verified_at = now
+    other_tokens = await session.execute(
+        select(EmailVerificationToken).where(
+            EmailVerificationToken.user_id == user.id,
+            EmailVerificationToken.email == user.email,
+            EmailVerificationToken.used_at.is_(None),
+        )
+    )
+    for verification_token in other_tokens.scalars():
+        verification_token.used_at = now
+
+    await _audit(
+        session,
+        "auth.email_verified",
+        user.id,
+        ip_hash=hash_ip(ip) if ip else None,
+        request_id=request_id,
+        entity_type="user",
+        entity_id=str(user.id),
+    )
+    await session.commit()
+    await session.refresh(user)
+    return user
+
+
 async def login(
     data: LoginIn,
     session: AsyncSession,
@@ -320,6 +464,7 @@ async def google_login(
             password_hash=None,
             google_subject=identity.subject,
             status="active",
+            email_verified_at=_now(),
             accepted_terms_at=_now(),
             roles=[role] if role is not None else [],
         )
@@ -428,7 +573,7 @@ async def forgot_password(
         "Si un compte associé à cet identifiant dispose d'une adresse email, "
         "un code de réinitialisation lui sera envoyé."
     )
-    if user is None or not user.email:
+    if user is None or not user.email or user.email_verified_at is None:
         return ForgotPasswordOut(message=generic_message)
 
     token = new_refresh_token()

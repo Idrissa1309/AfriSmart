@@ -238,6 +238,18 @@ abstract class AppLocalizations {
   /// **'Rejoignez notre communauté'**
   String get registerSubtitle;
 
+  /// No description provided for @registerAccountCreatedLoginFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a été créé, mais la connexion n\'a pas abouti. Réessayez sans créer un autre compte.'**
+  String get registerAccountCreatedLoginFailed;
+
+  /// No description provided for @registerRetryLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer la connexion'**
+  String get registerRetryLogin;
+
   /// No description provided for @forgotTitle.
   ///
   /// In fr, this message translates to:
@@ -429,6 +441,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mon Profil'**
   String get profileTitle;
+
+  /// No description provided for @profileEmailVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse email vérifiée'**
+  String get profileEmailVerified;
+
+  /// No description provided for @profileEmailUnverified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse email non vérifiée'**
+  String get profileEmailUnverified;
+
+  /// No description provided for @profileVerifyEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier mon email'**
+  String get profileVerifyEmail;
+
+  /// No description provided for @fieldVerificationCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de vérification'**
+  String get fieldVerificationCode;
+
+  /// No description provided for @profileEmailVerificationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier votre adresse email'**
+  String get profileEmailVerificationTitle;
+
+  /// No description provided for @profileEmailVerificationInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code à 6 chiffres envoyé à votre adresse email.'**
+  String get profileEmailVerificationInstructions;
+
+  /// No description provided for @profileEmailVerificationDevCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de vérification (environnement de développement) : {code}'**
+  String profileEmailVerificationDevCode(String code);
+
+  /// No description provided for @profileEmailVerificationConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get profileEmailVerificationConfirm;
+
+  /// No description provided for @profileEmailVerifiedSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse email vérifiée.'**
+  String get profileEmailVerifiedSuccess;
 
   /// No description provided for @logout.
   ///
