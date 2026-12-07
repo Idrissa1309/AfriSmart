@@ -82,7 +82,7 @@ class AuthApi {
     final data = response.data;
     if (data is Uint8List) return data;
     if (data is List<int>) return Uint8List.fromList(data);
-    throw StateError('Unexpected personal data export response');
+    throw StateError('Réponse d’export inattendue');
   }
 
   Future<Map<String, dynamic>> updateMe({

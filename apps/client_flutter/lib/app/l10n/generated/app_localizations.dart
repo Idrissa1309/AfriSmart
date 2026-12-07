@@ -496,6 +496,24 @@ abstract class AppLocalizations {
   /// **'Adresse email vérifiée.'**
   String get profileEmailVerifiedSuccess;
 
+  /// No description provided for @profileExportData.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes données'**
+  String get profileExportData;
+
+  /// No description provided for @profileDataExportSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Export des données téléchargé.'**
+  String get profileDataExportSuccess;
+
+  /// No description provided for @profileDataExportError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’enregistrer l’export.'**
+  String get profileDataExportError;
+
   /// No description provided for @logout.
   ///
   /// In fr, this message translates to:

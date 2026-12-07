@@ -225,6 +225,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileEmailVerifiedSuccess => 'Adresse email vérifiée.';
 
   @override
+  String get profileExportData => 'Exporter mes données';
+
+  @override
+  String get profileDataExportSuccess => 'Export des données téléchargé.';
+
+  @override
+  String get profileDataExportError => 'Impossible d’enregistrer l’export.';
+
+  @override
   String get logout => 'Déconnexion';
 
   @override
