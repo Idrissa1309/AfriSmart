@@ -3,7 +3,7 @@
 **Date :** 8 décembre 2026
 **Périmètre :** dépôt, documentation, client Flutter, API FastAPI, migrations, tests, CI et infrastructure.  
 **Nature :** audit statique actualisé après livraison de l’export personnel, complété par les validations locales indiquées ci-dessous.
-**État du dépôt :** commit `1c317e5` poussé sur `main`; le dépôt était propre au début de cette mise à jour.
+**État du dépôt :** commit `fd285c8` poussé sur `main`; le dépôt était propre au début de cette mise à jour.
 
 ## 1. Synthèse exécutive
 
@@ -13,7 +13,7 @@ Le socle est sérieux et plusieurs risques identifiés dans l’ancien état des
 
 **Conclusion : le dépôt est un MVP avancé, mais il n’est pas encore prêt pour une livraison de production à des utilisateurs de données sensibles sans conditions.** Les blocages principaux sont :
 
-1. l’export et le cycle de suppression avec grâce de 7 jours sont implémentés ; la rétention des backups hébergés reste à régler et vérifier séparément ;
+1. l’export et le cycle de suppression avec grâce de 7 jours sont implémentés ; le plan Render confirmé pour AfriSmart est PostgreSQL Free / workspace Hobby, sans sauvegarde logique Render et sans PITR disponible ;
 2. des brouillons de CGU et de Politique de confidentialité sont maintenant présents dans `docs/legal/`, mais restent incomplets/non validés et ne sont pas reliés à l’inscription ;
 3. plusieurs onglets et actions d’administration sont des espaces réservés, pas des fonctionnalités ;
 4. l’intégration Google et son passage de configuration existent dans le dépôt, mais le déploiement Render et les identifiants OAuth réels restent à vérifier ;
@@ -27,7 +27,7 @@ L’estimation d’avancement est **qualitative** : le socle est largement en pl
 
 L’examen a porté sur `README.md`, `docs/`, `apps/client_flutter/`, `backend/`, `infrastructure/docker/`, `.github/workflows/` et les tests. Les fonctionnalités ont été comparées aux routes API, aux écrans, aux adaptateurs de données et aux spécifications ; la seule présence d’un bouton n’a pas été considérée comme preuve d’implémentation.
 
-L’audit initial observait des changements OAuth, migration, dépendances et documentation non commités. L’export personnel a été livré dans `3c6fd38`, le cycle de suppression avec grâce de 7 jours dans `6c8b253`, puis l’historique de consentement santé dans `1c317e5`. Les validations de cette mise à jour décrivent le dépôt actuel, tandis que les constats Render restent datés du contrôle indiqué.
+L’audit initial observait des changements OAuth, migration, dépendances et documentation non commités. L’export personnel a été livré dans `3c6fd38`, le cycle de suppression avec grâce de 7 jours dans `6c8b253`, l’historique de consentement santé dans `1c317e5`, puis les brouillons juridiques dans `fd285c8`. Les validations de cette mise à jour décrivent le dépôt actuel, tandis que les constats de configuration Render restent à confirmer dans le tableau de bord.
 
 ### Validations exécutées
 
@@ -35,13 +35,18 @@ L’audit initial observait des changements OAuth, migration, dépendances et do
 |---|---|
 | `backend/.venv/Scripts/python.exe -m pytest -q` | **124 tests réussis** (8 décembre 2026) |
 | `python -m compileall -q app migrations tests` | Réussi |
-| Syntaxe YAML des deux Compose et de la CI | Réussie avec PyYAML |
+| Syntaxe YAML des Compose existants et du fichier source `ci.yml.txt` (validation précédente) | Réussie avec PyYAML ; GitHub ne déclenche pas les fichiers `.yml.txt` |
 | `git diff --check` | Réussi ; avertissements Windows habituels de conversion LF/CRLF |
 | `flutter analyze` | Réussi, aucun problème signalé |
 | `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **61 tests réussis** (7 décembre 2026) |
 | `flutter build web --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | Build réussi ; le contrôle préliminaire Wasm signale des incompatibilités de `flutter_secure_storage_web`, sans empêcher le build Web standard |
 | `docker compose config` et démarrage Docker | Non exécutés : Docker n’est pas disponible dans cet environnement |
+| `bash -n` sur `backup-render-postgres-to-r2.sh` et `verify-backup-postgres.sh` | Réussi |
+| Parse YAML du workflow backup et du Compose de vérification | Réussi avec PyYAML ; Docker n’est pas disponible pour `docker compose config` ni pour un restore réel |
+| Garde de configuration du script R2 sans secrets | Sortie attendue 2 avec `DATABASE_URL` absent ; aucun accès réseau effectué |
+| Exécution Render/R2 et restauration réelle | Non exécutées : aucun identifiant configuré ; connectivité du runner et visibilité/plan GitHub restent à vérifier |
 | Render `GET /health` | **HTTP 200**, état `ok`, environnement production au moment du contrôle |
+| Backups Render | Documentation officielle consultée le 8 décembre 2026 ; plan PostgreSQL Free / workspace Hobby confirmé par le propriétaire ; aucun backup logique sur Free, PITR réservé aux bases payantes |
 | OpenAPI Render | Lors du contrôle du 6 décembre, `/api/v1/auth/login` était présent et `/api/v1/auth/google` absent. Le déploiement après les derniers changements n’a pas été recontrôlé. |
 | PostgreSQL réel, Resend réel, fournisseur IA réel, OAuth Google réel | Non vérifiés ; identifiants et environnement nécessaires indisponibles |
 | Recette visuelle / appareils réels | Non réalisée ; pas de navigateur de recette ni d’appareil Android/iOS vérifié |
@@ -69,7 +74,7 @@ Le produit cherche à proposer, en français et avec un ancrage sénégalais (XO
 - Données de santé personnelles séparées des contenus publics et exclues du RAG ; consentement nécessaire au suivi personnel.
 - Assistant avec règles de domaine, abstention, orientation urgence, journaux sans texte libre et historique de conversations.
 - Client Flutter structuré par fonctionnalités, Riverpod, GoRouter, Dio, gestion de l10n, adaptation desktop/mobile et widgets testés.
-- CI existante avec analyse, tests et builds Web/Android ; compose de production, TLS Caddy et scripts de sauvegarde/restauration fournis.
+- Définition d’une CI avec analyse, tests et builds Web/Android dans `.github/workflows/ci.yml.txt`, mais GitHub ne déclenche pas ce fichier ; compose de production, TLS Caddy et scripts de sauvegarde/restauration fournis.
 - Plusieurs défauts de l’ancien rapport sont maintenant corrigés : attribution du rôle, conversations IA, amorçage du RAG, provider HTTP asynchrone, configuration production, admin bootstrap, Redis, observabilité.
 
 ## 4. Inventaire des fonctionnalités et état actuel
@@ -147,16 +152,16 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | N-01 | Centre de vérification des coordonnées et statut email/téléphone, backend auth/users + UI profil | Aide récupération de compte et notifications fiables ; aucun contact non vérifié ne sert au reset. | Élevée. |
 | N-02 | Parcours d’onboarding après inscription | Le document UX prévoit langue et préférences ; le parcours n’est pas intégré. À ajouter uniquement après résolution de la langue et définition des choix nécessaires. | Moyenne. |
 | N-03 | Historique d’acceptation des conditions | Version du document, date, identité et retrait/consentement, avec minimisation ; utile pour audit légal. | Élevée ; dépend de validation juridique. |
-| N-04 | Recette de restauration automatisée des backups | Exécuter périodiquement une restauration isolée et vérifier tables, migrations et disponibilité ; le hash seul ne prouve pas une restauration exploitable. | Élevée. |
+| N-04 | Recette de restauration automatisée des backups | Un script vérifie maintenant un dump dans une base temporaire du même serveur, contrôle les tables essentielles et la version Alembic. Il reste à l’exécuter et à planifier périodiquement ce contrôle ; cela ne vérifie pas une restauration hors site ni ne protège la base Render Free actuelle. | Élevée. |
 
 ### 5.6 Problèmes techniques et risques
 
 | ID | Problème concret | Emplacement / effet | Priorité |
 |---|---|---|---|
-| P-01 | Rétention des backups gérés par l’hébergeur non vérifiée | `/users/me` purge les données actives après 7 jours ; l’application ne contrôle pas les backups Render ou autres sauvegardes hors processus. Vérifier leurs paramètres de rétention et les régler à 7 jours maximum, y compris les snapshots manuels. | Élevée |
+| P-01 | Aucun backup géré par Render pour le plan actuel | Le propriétaire confirme le 8 décembre 2026 une base PostgreSQL Free dans un workspace Hobby. La [documentation Render](https://render.com/docs/postgresql-backups) précise que Free n’a pas de sauvegarde logique ; le PITR n’est disponible que sur les bases payantes (fenêtre Hobby : 3 jours). Le choix est Cloudflare R2 + GitHub Actions + chiffrement client `age` ; le workflow et le script sont ajoutés, mais la protection n’est pas active avant configuration des secrets/variables, validation de l’accès externe, ajout de la règle R2 et test de restauration. | Élevée, bloquant pour les données sensibles en production |
 | P-02 | Pas de recette PostgreSQL du dépôt | `backend/tests/conftest.py` utilise SQLite ; différences SQL, JSONB, timezone et migrations sur PostgreSQL restent non prouvées. | Élevée |
-| P-03 | Sauvegarde manuelle sans chiffrement/rétention/stockage distant démontré | `infrastructure/docker/scripts/backup-postgres.sh` écrit un dump sur le volume `/backups`; hash SHA-256 seulement. Définir chiffrement, hors-site, rétention, alertes et restauration testée. | Élevée |
-| P-04 | CI iOS absente/ineffective | Seul `.github/workflows/ci.yml` est actif ; le fichier `ios-unsigned.yml.old` n’est pas un workflow reconnu par GitHub Actions. Le README évoque une CI iOS qui n’existe pas comme workflow actif. | Élevée si iOS fait partie de la livraison ; sinon déclarer iOS hors MVP. |
+| P-03 | Sauvegarde distante non encore opérationnelle | `infrastructure/docker/scripts/backup-postgres.sh` écrit un dump local avec hash ; `backup-render-postgres-to-r2.sh` crée un dump custom, vérifie son archive, le chiffre avec `age`, envoie uniquement le chiffré et son hash vers R2, puis supprime les objets de sauvegarde AfriSmart âgés de plus de 7 jours dans le préfixe dédié. Le workflow quotidien est verrouillé par `BACKUP_ENABLED` ; secrets/variables, accès réseau, règle de cycle de vie R2 et restauration réelle restent à configurer/tester avant l’activation. | Élevée |
+| P-04 | Aucun workflow CI de build/test actif | La définition `.github/workflows/ci.yml.txt` n’est pas reconnue par GitHub Actions à cause de son extension `.txt`. Le nouveau `backup-render-postgres.yml` ne fait que la sauvegarde et reste verrouillé tant que `BACKUP_ENABLED` n’est pas `true`. `ios-unsigned.yml.old` n’est pas non plus un workflow actif. Activer et valider la CI dans une tâche séparée, en arbitrant les coûts Actions si le dépôt est privé. | Élevée avant livraison |
 | P-05 | Environnement et données Render non vérifiables par le dépôt | Health Render HTTP 200 vérifie API/DB/Redis, mais pas le parcours inscription, email Resend, fournisseur IA, CORS du frontend ou qualité des données. | Élevée |
 | P-06 | Documentation d’installation client générique | `apps/client_flutter/README.md` reste le README initial Flutter. Les commandes et comptes de tests du README racine ont été synchronisés le 7 décembre 2026 ; revoir les instructions client dans une tâche séparée. | Moyenne |
 | P-07 | Documentation d’architecture et schéma de données partiellement cible | Le modèle de données décrit des schémas SQL `core/agriculture/health` et PostGIS, alors que les migrations utilisent des tables plates et l’image PostgreSQL est `pgvector/pgvector`, sans PostGIS. Indiquer clairement cible et choix actuellement déployé. | Moyenne |
@@ -189,15 +194,15 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 - Exporter les données personnelles et proposer le téléchargement JSON : **terminé**.
 - Politique demandée par le propriétaire du projet : désactivation immédiate, délai de grâce annulable de 7 jours, puis suppression définitive des données privées et des fiches éditoriales créées par le compte.
 - Révoquer les sessions immédiatement, offrir un code de récupération à usage unique, puis purger automatiquement le compte après le délai ; **implémenté**.
-- Vérifier séparément la configuration des backups Render et autres copies externes ; le code applicatif ne peut pas appliquer leur rétention.
+- Le propriétaire confirme PostgreSQL Free / workspace Hobby et choisit Cloudflare R2 + GitHub Actions + chiffrement côté client avec `age`. Le workflow quotidien et le script de dump chiffré sont ajoutés ; ils restent inactifs jusqu’à configuration des secrets/variables, validation de l’accès externe à la base Render, règle d’expiration R2 de 7 jours et exercice de restauration. D’après la [documentation Render](https://render.com/docs/postgresql-backups), Free n’a pas de sauvegarde logique et le PITR est réservé aux bases payantes.
 - Les brouillons CGU/confidentialité sont sous `docs/legal/` et ne sont pas publiables en l’état. Après revue, compléter l’identité/contact, arrêter les versions définitives, rendre les documents accessibles avant l’inscription et enregistrer l’acceptation versionnée ; ne pas présenter le brouillon comme une acceptation juridique valide.
 - Garder le suivi de consentement santé avec une trace d’octroi/retrait, date et version : **implémenté dans l’API et inclus dans l’export**. Les événements antérieurs dont seule la date était connue sont marqués `legacy-unversioned`.
 
 **Fichiers concernés :** `backend/app/modules/users/`, `backend/app/models/`, `backend/migrations/versions/`, `apps/client_flutter/lib/features/settings/`, `apps/client_flutter/lib/features/auth/presentation/register_page.dart`, `docs/legal/`.
 
-**Tests :** 124 tests backend et 61 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance et les cascades. La rétention des backups hébergés nécessite une vérification opérationnelle.
+**Tests :** 124 tests backend et 61 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance et les cascades. Le script de vérification des dumps passe `bash -n`, mais la restauration réelle n’a pas été exécutée (Docker indisponible).
 
-**État :** export, cycle de suppression de 7 jours et historique versionné du consentement santé implémentés. Les brouillons juridiques sont préparés mais doivent être complétés et validés avant intégration. La configuration/récette des backups Render reste également requise.
+**État :** export, cycle de suppression de 7 jours et historique versionné du consentement santé implémentés. Les brouillons juridiques sont préparés mais doivent être complétés et validés avant intégration. Le plan Free actuel ne fournit ni sauvegarde logique ni PITR Render ; le script et le workflow R2/GitHub Actions avec chiffrement `age` sont ajoutés, mais l’activation, la règle de rétention et la recette de restauration restent à effectuer.
 
 ### Phase 1 — Parcours de compte et préparation du lancement
 
@@ -255,8 +260,8 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 **Tâches :** P-02 à P-08, P-04, P-03.
 
 - Ajouter une CI sur PostgreSQL réel de test pour migration, contraintes, transactions et types timezone/JSON ; garder SQLite seulement pour les tests rapides.
-- Formaliser sauvegardes chiffrées, destination hors site, rotation/rétention, alertes et exercices de restauration.
-- Activer une workflow iOS valide sur runner macOS ou retirer iOS du périmètre de sortie ; `.yml.old` ne déclenche pas GitHub Actions.
+- Configurer les secrets/variables GitHub et la connectivité externe Render ; appliquer la rétention R2 de 7 jours ; mettre `BACKUP_ENABLED=true`, exécuter manuellement le workflow et vérifier le dump dans une base isolée. Le code est présent mais ne protège pas encore la base tant que ces étapes ne sont pas faites.
+- Activer le workflow CI principal en corrigeant l’extension `.github/workflows/ci.yml.txt`, puis vérifier ses exécutions et coûts ; activer une CI iOS sur runner macOS ou retirer iOS du périmètre (`.yml.old` n’est pas reconnu).
 - Produire builds vérifiables et artefacts par plateforme ; ajouter smoke tests après déploiement/staging et parcours E2E Web/Android.
 - Mettre à jour README et docs d’architecture/contrats avec les comptes de tests réellement observés et les choix DB effectivement utilisés.
 - Vérifier sur Render variables, CORS, migrations, Resend, Redis, contenus et logs sans divulguer de secrets.
@@ -312,7 +317,7 @@ N’engager cette phase qu’après arbitrage produit et validation de données/
 - `docs/api/conception-api.md`, `docs/architecture/backend-fastapi.md`, `flutter.md`, `ia-rag.md`, `docs/database/modele-donnees-postgresql.md`.
 - `backend/app/main.py`, `core/config.py`, `core/deps.py`, `core/email.py`, `core/rate_limit.py`, `core/security.py`, `modules/auth/`, `users/`, `agriculture/`, `health/`, `botany/`, `ai/`, `dashboard/`, `notifications/`, `app/ai/`, `app/models/`, migrations et tests.
 - `apps/client_flutter/lib/app/`, `core/`, `features/`, `shared/`, `pubspec.yaml`, tests widgets/repository.
-- `infrastructure/docker/docker-compose.yml`, `docker-compose.prod.yml`, `backend.Dockerfile`, `Caddyfile`, scripts de sauvegarde/restauration.
-- `.github/workflows/ci.yml` et l’ancien fichier `ios-unsigned.yml.old`.
+- `infrastructure/docker/docker-compose.yml`, `docker-compose.prod.yml`, `docker-compose.backup-check.yml`, `backend.Dockerfile`, `Caddyfile`, scripts backup/restore dont `backup-render-postgres-to-r2.sh`.
+- `.github/workflows/ci.yml.txt`, `.github/workflows/backup-render-postgres.yml` et l’ancien fichier `ios-unsigned.yml.old`.
 
-**Ce rapport ne remplace pas une recette métier, une revue juridique ou un audit de sécurité dynamique. Aucun déploiement, changement de configuration Render, appel fournisseur réel ni modification du code applicatif n’a été effectué pendant sa préparation.**
+**Ce rapport ne remplace pas une recette métier, une revue juridique ou un audit de sécurité dynamique. Le workflow de sauvegarde et le script sont ajoutés au dépôt, mais aucun secret ni configuration Render/R2 n’a été modifié et aucune sauvegarde ou restauration réelle n’a été exécutée.**

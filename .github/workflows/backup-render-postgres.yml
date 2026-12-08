@@ -1,0 +1,35 @@
+name: Encrypted Render PostgreSQL backup
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-postgres-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DATABASE_URL: ${{ secrets.RENDER_DATABASE_URL }}
+      AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+      R2_PREFIX: afrismart/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL, age, AWS CLI and jq
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes age awscli jq postgresql-client
+      - name: Create encrypted backup and upload to R2
+        run: bash infrastructure/docker/scripts/backup-render-postgres-to-r2.sh

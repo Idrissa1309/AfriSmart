@@ -121,9 +121,15 @@ est programmée après un délai de grâce de sept jours. La demande peut être 
 ce délai au moyen du code à usage unique fourni par le service.
 
 Les données contenues dans des sauvegardes techniques peuvent suivre une durée de
-conservation distincte. La durée effectivement appliquée par l’hébergeur et aux copies
-externes n’est pas encore vérifiée ; aucune durée précise ne doit être promise avant ce
-contrôle.
+conservation distincte. Selon la [documentation Render](https://render.com/docs/postgresql-backups)
+consultée le 8 décembre 2026 et le plan communiqué par le propriétaire, la base AfriSmart
+est actuellement en compute Free / workspace Hobby : aucune sauvegarde logique Render
+n’est fournie et le PITR est réservé aux bases payantes. Le propriétaire a choisi une
+sauvegarde externe chiffrée côté client avec `age` vers Cloudflare R2, planifiée par
+GitHub Actions. Le workflow est présent dans le dépôt mais n’est pas actif tant que les
+identifiants, l’accès externe et la règle de rétention ne sont pas configurés, et qu’une
+restauration réelle n’a pas été vérifiée. Aucune durée de sauvegarde ne doit être promise
+avant sa mise en place et sa vérification.
 
 ## 10. Propriété intellectuelle et disponibilité
 
@@ -161,4 +167,5 @@ le service doit présenter le document révisé avant de poursuivre les fonction
 - Fixer l’âge minimum et les règles concernant les mineurs.
 - Vérifier les contenus, sources et contacts sanitaires réellement publiés.
 - Confirmer les conditions d’usage des contributions éditoriales et les licences.
-- Confirmer les paramètres IA et la rétention des sauvegardes en production.
+- Confirmer les paramètres IA, le plan Render de production et la rétention des sauvegardes
+  externes.

@@ -124,9 +124,15 @@ contributions éditoriales, aux courriels et aux sauvegardes restent à fixer.
 Le parcours applicatif de suppression bloque immédiatement le compte, autorise une
 annulation pendant sept jours puis programme la purge des données détenues et de certaines
 contributions éditoriales. Les événements d’audit et d’usage IA référencés avec une
-identité nullable peuvent subsister sans l’identifiant du compte. Les sauvegardes gérées
-par Render ou par d’autres fournisseurs ne sont pas contrôlées par cette purge applicative ;
-leur rétention réelle doit être vérifiée et documentée avant toute promesse.
+identité nullable peuvent subsister sans l’identifiant du compte. Le propriétaire confirme
+que la base Render AfriSmart est en compute Free / workspace Hobby. Selon la
+[documentation Render](https://render.com/docs/postgresql-backups), Free ne fournit pas
+de sauvegarde logique et le PITR est réservé aux bases payantes. Le propriétaire a choisi
+une sauvegarde externe chiffrée côté client avec `age` vers Cloudflare R2, planifiée par
+GitHub Actions. Le workflow est présent dans le dépôt mais n’est pas actif tant que les
+identifiants, l’accès externe et la règle de rétention ne sont pas configurés, et qu’une
+restauration réelle n’a pas été vérifiée. Ces points doivent être résolus avant toute
+description publique de la disponibilité, de la rétention ou de la restauration des données.
 
 Les règles de conservation et d’effacement doivent être testées sur la base de production
 et sur toutes les copies externes avant validation de cette section.
@@ -176,7 +182,8 @@ renouvellement d’une acceptation lorsque nécessaire restent à définir.
 - Faire valider les bases juridiques, les formalités et les droits des personnes au Sénégal.
 - Vérifier les fournisseurs, régions, transferts et contrats de sous-traitance réellement
   activés.
-- Fixer les durées par catégorie et contrôler la rétention des backups Render et externes.
+- Fixer les durées par catégorie et mettre en place une stratégie de backup restaurable
+  pour la base Render Free actuelle, ou confirmer une mise à niveau payante.
 - Tester l’effacement, l’export et le retrait du consentement sur les données et sauvegardes.
 - Vérifier la configuration IA réelle, notamment les données envoyées pour chaque domaine.
 - Décider des règles applicables aux mineurs.
