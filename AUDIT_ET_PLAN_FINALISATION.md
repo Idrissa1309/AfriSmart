@@ -3,7 +3,7 @@
 **Date :** 8 décembre 2026
 **Périmètre :** dépôt, documentation, client Flutter, API FastAPI, migrations, tests, CI et infrastructure.  
 **Nature :** audit statique actualisé après livraison de l’export personnel, complété par les validations locales indiquées ci-dessous.
-**État du dépôt :** commit `6c8b253` poussé sur `main`; le dépôt était propre au début de cette mise à jour.
+**État du dépôt :** commit `1c317e5` poussé sur `main`; le dépôt était propre au début de cette mise à jour.
 
 ## 1. Synthèse exécutive
 
@@ -14,7 +14,7 @@ Le socle est sérieux et plusieurs risques identifiés dans l’ancien état des
 **Conclusion : le dépôt est un MVP avancé, mais il n’est pas encore prêt pour une livraison de production à des utilisateurs de données sensibles sans conditions.** Les blocages principaux sont :
 
 1. l’export et le cycle de suppression avec grâce de 7 jours sont implémentés ; la rétention des backups hébergés reste à régler et vérifier séparément ;
-2. les conditions et la politique de confidentialité sont acceptées par une case sans documents accessibles dans le dépôt ;
+2. des brouillons de CGU et de Politique de confidentialité sont maintenant présents dans `docs/legal/`, mais restent incomplets/non validés et ne sont pas reliés à l’inscription ;
 3. plusieurs onglets et actions d’administration sont des espaces réservés, pas des fonctionnalités ;
 4. l’intégration Google et son passage de configuration existent dans le dépôt, mais le déploiement Render et les identifiants OAuth réels restent à vérifier ;
 5. la récupération des comptes téléphone seul n’est pas assurée ;
@@ -27,7 +27,7 @@ L’estimation d’avancement est **qualitative** : le socle est largement en pl
 
 L’examen a porté sur `README.md`, `docs/`, `apps/client_flutter/`, `backend/`, `infrastructure/docker/`, `.github/workflows/` et les tests. Les fonctionnalités ont été comparées aux routes API, aux écrans, aux adaptateurs de données et aux spécifications ; la seule présence d’un bouton n’a pas été considérée comme preuve d’implémentation.
 
-L’audit initial observait des changements OAuth, migration, dépendances et documentation non commités. L’export personnel a été livré dans `3c6fd38`, puis le cycle de suppression de compte avec grâce de 7 jours dans `6c8b253`. Les validations de cette mise à jour décrivent le dépôt actuel, tandis que les constats Render restent datés du contrôle indiqué.
+L’audit initial observait des changements OAuth, migration, dépendances et documentation non commités. L’export personnel a été livré dans `3c6fd38`, le cycle de suppression avec grâce de 7 jours dans `6c8b253`, puis l’historique de consentement santé dans `1c317e5`. Les validations de cette mise à jour décrivent le dépôt actuel, tandis que les constats Render restent datés du contrôle indiqué.
 
 ### Validations exécutées
 
@@ -114,7 +114,7 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | T-01 | Google OAuth ; `backend/app/modules/auth/`, migration `0007`, `apps/client_flutter/.../google_sign_in_button*`, `infrastructure/docker/docker-compose.prod.yml` | La route, le client et le passage de `AFRISMART_GOOGLE_OAUTH_CLIENT_ID` dans le compose sont présents. Il faut configurer Google Cloud, publier les identifiants Web/Android, déployer et vérifier OpenAPI ainsi que les parcours sur appareils réels. | Élevée ; dépend des identifiants client, des origines Web et du SHA-1 Android. |
 | T-02 | Création admin « Nouvel utilisateur », `admin_page.dart` | Le bouton ouvre une boîte de dialogue informative avec uniquement « Annuler ». Remplacer par un vrai flux ou le retirer ; l’inscription publique existe déjà. | Moyenne ; dépend du besoin produit. |
 | T-03 | Photo de profil, `features/settings/presentation/profile_page.dart` | « Modifier la photo » affiche « Bientôt disponible » ; aucun stockage média/upload n’est exposé. Cacher l’action ou implémenter upload sécurisé et stockage privé. | Faible ; dépend du service de stockage. |
-| T-04 | Consentement d’inscription | La case est obligatoire mais les termes/politique n’ont pas de page/lien retrouvé dans le dépôt. Ajouter les documents versionnés et rendre les liens consultables avant consentement. | Critique ; dépend de validation juridique. |
+| T-04 | Consentement d’inscription | **Brouillons internes créés** dans `docs/legal/conditions-utilisation-brouillon.md` et `docs/legal/politique-confidentialite-brouillon.md`, tous deux marqués non publiables. L’inscription ne présente toujours pas les documents ; identité, contact, durées, fournisseurs/transferts et clauses doivent être confirmés puis revus juridiquement avant intégration. | Critique ; dépend des informations du responsable et d’une validation juridique. |
 | T-05 | Initialisation des contenus | Les migrations créent les tables mais n’initialisent pas un catalogue opérationnel de santé/botanique/contacts. Préparer des données éditoriales sourcées et vérifier leur présence sur Render ; ne pas assimiler le corpus de test à des contenus de production. | Élevée ; dépend des éditeurs et experts. |
 
 ### 5.3 Fonctionnalités à corriger
@@ -182,7 +182,7 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 
 ### Phase 0 — Conditions de sécurité et de conformité (bloquante)
 
-**Tâches :** C-01 (code livré, validation opérationnelle restante), T-04, C-06 (implémenté), N-03.
+**Tâches :** C-01 (code livré, validation opérationnelle restante), T-04 (brouillons créés, validation requise), C-06 (implémenté), N-03 (historique d’acceptation des documents à implémenter après validation).
 
 - Inventorier toutes les données par utilisateur : profil, fermes/finances, santé, conversations IA, notifications, sessions, audits.
 - Politique demandée par le propriétaire du projet : désactivation immédiate, délai de grâce annulable de 7 jours, puis suppression définitive des données privées et des fiches éditoriales créées par le compte.
@@ -190,14 +190,14 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 - Politique demandée par le propriétaire du projet : désactivation immédiate, délai de grâce annulable de 7 jours, puis suppression définitive des données privées et des fiches éditoriales créées par le compte.
 - Révoquer les sessions immédiatement, offrir un code de récupération à usage unique, puis purger automatiquement le compte après le délai ; **implémenté**.
 - Vérifier séparément la configuration des backups Render et autres copies externes ; le code applicatif ne peut pas appliquer leur rétention.
-- Publier les conditions et la politique de confidentialité accessibles depuis inscription et paramètres ; conserver la version acceptée.
+- Les brouillons CGU/confidentialité sont sous `docs/legal/` et ne sont pas publiables en l’état. Après revue, compléter l’identité/contact, arrêter les versions définitives, rendre les documents accessibles avant l’inscription et enregistrer l’acceptation versionnée ; ne pas présenter le brouillon comme une acceptation juridique valide.
 - Garder le suivi de consentement santé avec une trace d’octroi/retrait, date et version : **implémenté dans l’API et inclus dans l’export**. Les événements antérieurs dont seule la date était connue sont marqués `legacy-unversioned`.
 
-**Fichiers concernés :** `backend/app/modules/users/`, `backend/app/models/`, `backend/migrations/versions/`, `apps/client_flutter/lib/features/settings/`, `apps/client_flutter/lib/features/auth/presentation/register_page.dart`, documentation juridique.
+**Fichiers concernés :** `backend/app/modules/users/`, `backend/app/models/`, `backend/migrations/versions/`, `apps/client_flutter/lib/features/settings/`, `apps/client_flutter/lib/features/auth/presentation/register_page.dart`, `docs/legal/`.
 
 **Tests :** 124 tests backend et 61 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance et les cascades. La rétention des backups hébergés nécessite une vérification opérationnelle.
 
-**État :** export, cycle de suppression de 7 jours et historique versionné du consentement santé implémentés. Restent la validation juridique des documents et la configuration/récette des backups Render.
+**État :** export, cycle de suppression de 7 jours et historique versionné du consentement santé implémentés. Les brouillons juridiques sont préparés mais doivent être complétés et validés avant intégration. La configuration/récette des backups Render reste également requise.
 
 ### Phase 1 — Parcours de compte et préparation du lancement
 
