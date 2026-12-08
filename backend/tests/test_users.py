@@ -298,6 +298,9 @@ async def test_sessions_list_and_revoke(client):
     revoke = await client.delete(f"{USERS}/me/sessions/{session_id}", headers=headers)
     assert revoke.status_code == 204
 
+    access_after_revoke = await client.get(f"{USERS}/me", headers=headers)
+    assert access_after_revoke.status_code == 401
+
     revoked_refresh = await client.post(
         f"{API}/refresh", json={"refresh_token": tokens["refresh_token"]}
     )

@@ -33,6 +33,15 @@ def test_access_token_roundtrip():
     assert payload["type"] == "access"
 
 
+def test_access_token_can_be_bound_to_a_session():
+    token = create_access_token(
+        "11111111-1111-1111-1111-111111111111",
+        session_id="22222222-2222-2222-2222-222222222222",
+    )
+    payload = decode_access_token(token)
+    assert payload["sid"] == "22222222-2222-2222-2222-222222222222"
+
+
 def test_refresh_token_is_random_and_hashed_stable():
     a = new_refresh_token()
     b = new_refresh_token()

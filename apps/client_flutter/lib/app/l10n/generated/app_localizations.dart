@@ -2263,8 +2263,80 @@ abstract class AppLocalizations {
   /// No description provided for @profileSecurityNote.
   ///
   /// In fr, this message translates to:
-  /// **'La gestion avancée des sessions arrive bientôt. Vous pouvez vous déconnecter de cet appareil ci-dessous.'**
+  /// **'Consultez les sessions actives et révoquez les appareils que vous ne reconnaissez pas. Vous pouvez vous déconnecter de cet appareil ci-dessous.'**
   String get profileSecurityNote;
+
+  /// No description provided for @profileSessionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sessions actives'**
+  String get profileSessionsTitle;
+
+  /// No description provided for @profileSessionsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune session active pour le moment.'**
+  String get profileSessionsEmpty;
+
+  /// No description provided for @profileSessionsLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les sessions.'**
+  String get profileSessionsLoadError;
+
+  /// No description provided for @profileSessionsCurrentUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’identifier la session de cet appareil. Reconnectez-vous pour gérer vos autres sessions.'**
+  String get profileSessionsCurrentUnknown;
+
+  /// No description provided for @profileSessionThisDevice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appareil'**
+  String get profileSessionThisDevice;
+
+  /// No description provided for @profileSessionUnknownDevice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareil non identifié'**
+  String get profileSessionUnknownDevice;
+
+  /// No description provided for @profileSessionCreatedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion le {date}'**
+  String profileSessionCreatedAt(String date);
+
+  /// No description provided for @profileSessionExpiresAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire le {date}'**
+  String profileSessionExpiresAt(String date);
+
+  /// No description provided for @profileSessionRevoke.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer'**
+  String get profileSessionRevoke;
+
+  /// No description provided for @profileSessionRevokeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer cette session ?'**
+  String get profileSessionRevokeTitle;
+
+  /// No description provided for @profileSessionRevokeBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La session sera révoquée et ne pourra plus être renouvelée. Les connexions émises par une ancienne version peuvent rester actives jusqu’à l’expiration de leur jeton.'**
+  String get profileSessionRevokeBody;
+
+  /// No description provided for @profileSessionRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session révoquée.'**
+  String get profileSessionRevoked;
 
   /// No description provided for @profileDeleteAccount.
   ///

@@ -11,6 +11,7 @@ import 'package:afri_smart/features/auth/providers/auth_controller.dart';
 import 'package:afri_smart/features/settings/data/preferences_dto.dart';
 import 'package:afri_smart/features/settings/presentation/profile_page.dart';
 import 'package:afri_smart/features/settings/providers/preferences_providers.dart';
+import 'package:afri_smart/features/settings/providers/session_management_provider.dart';
 
 final _user = UserAccount(
   id: 'u1',
@@ -66,6 +67,12 @@ Widget _wrap() {
           currency: 'XOF',
           unitsProfile: 'metric',
           dateFormat: 'dd/MM/yyyy',
+        ),
+      ),
+      sessionManagementProvider.overrideWith(
+        (ref) async => const SessionManagementData(
+          sessions: [],
+          currentSessionId: 'current-session',
         ),
       ),
     ],

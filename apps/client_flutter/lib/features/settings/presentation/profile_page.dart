@@ -14,6 +14,7 @@ import '../../../shared/widgets/af_text_field.dart';
 import '../../auth/providers/auth_controller.dart';
 import '../providers/preferences_providers.dart';
 import 'preferences_card.dart';
+import 'session_management_section.dart';
 
 enum _ProfileTab { informations, preferences, securite }
 
@@ -632,6 +633,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     color: AfColors.textSecondary,
                   ),
                 ),
+                const SizedBox(height: 20),
+                const SessionManagementSection(),
                 const SizedBox(height: 20),
                 if (isAdmin)
                   Material(

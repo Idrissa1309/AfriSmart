@@ -35,7 +35,11 @@ def hash_ip(ip: str) -> str:
     return hashlib.sha256(f"{settings.jwt_secret}:{ip}".encode()).hexdigest()
 
 
-def create_access_token(user_id: str, token_version: int = 0) -> str:
+def create_access_token(
+    user_id: str,
+    token_version: int = 0,
+    session_id: str | None = None,
+) -> str:
     now = datetime.now(timezone.utc)
     payload: dict[str, Any] = {
         "sub": user_id,
@@ -44,6 +48,8 @@ def create_access_token(user_id: str, token_version: int = 0) -> str:
         "iat": now,
         "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
     }
+    if session_id is not None:
+        payload["sid"] = session_id
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 

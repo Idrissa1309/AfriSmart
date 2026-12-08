@@ -401,7 +401,33 @@
   "profileTabSecurity": "Sécurité",
   "profileChangePhoto": "Modifier la photo",
   "profileUpdate": "Modifier mon profil",
-  "profileSecurityNote": "La gestion avancée des sessions arrive bientôt. Vous pouvez vous déconnecter de cet appareil ci-dessous.",
+  "profileSecurityNote": "Consultez les sessions actives et révoquez les appareils que vous ne reconnaissez pas. Vous pouvez vous déconnecter de cet appareil ci-dessous.",
+  "profileSessionsTitle": "Sessions actives",
+  "profileSessionsEmpty": "Aucune session active pour le moment.",
+  "profileSessionsLoadError": "Impossible de charger les sessions.",
+  "profileSessionsCurrentUnknown": "Impossible d’identifier la session de cet appareil. Reconnectez-vous pour gérer vos autres sessions.",
+  "profileSessionThisDevice": "Cet appareil",
+  "profileSessionUnknownDevice": "Appareil non identifié",
+  "profileSessionCreatedAt": "Connexion le {date}",
+  "@profileSessionCreatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSessionExpiresAt": "Expire le {date}",
+  "@profileSessionExpiresAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSessionRevoke": "Révoquer",
+  "profileSessionRevokeTitle": "Révoquer cette session ?",
+  "profileSessionRevokeBody": "La session sera révoquée et ne pourra plus être renouvelée. Les connexions émises par une ancienne version peuvent rester actives jusqu’à l’expiration de leur jeton.",
+  "profileSessionRevoked": "Session révoquée.",
   "profileDeleteAccount": "Supprimer mon compte",
   "profileDeleteAccountConfirmTitle": "Programmer la suppression du compte ?",
   "profileDeleteAccountConfirmBody": "Votre compte sera bloqué immédiatement. La suppression définitive, y compris vos données et fiches éditoriales, aura lieu après un délai de grâce de 7 jours. Vous pourrez annuler avec le code de récupération.",

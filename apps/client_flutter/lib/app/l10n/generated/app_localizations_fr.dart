@@ -1156,7 +1156,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileSecurityNote =>
-      'La gestion avancée des sessions arrive bientôt. Vous pouvez vous déconnecter de cet appareil ci-dessous.';
+      'Consultez les sessions actives et révoquez les appareils que vous ne reconnaissez pas. Vous pouvez vous déconnecter de cet appareil ci-dessous.';
+
+  @override
+  String get profileSessionsTitle => 'Sessions actives';
+
+  @override
+  String get profileSessionsEmpty => 'Aucune session active pour le moment.';
+
+  @override
+  String get profileSessionsLoadError => 'Impossible de charger les sessions.';
+
+  @override
+  String get profileSessionsCurrentUnknown =>
+      'Impossible d’identifier la session de cet appareil. Reconnectez-vous pour gérer vos autres sessions.';
+
+  @override
+  String get profileSessionThisDevice => 'Cet appareil';
+
+  @override
+  String get profileSessionUnknownDevice => 'Appareil non identifié';
+
+  @override
+  String profileSessionCreatedAt(String date) {
+    return 'Connexion le $date';
+  }
+
+  @override
+  String profileSessionExpiresAt(String date) {
+    return 'Expire le $date';
+  }
+
+  @override
+  String get profileSessionRevoke => 'Révoquer';
+
+  @override
+  String get profileSessionRevokeTitle => 'Révoquer cette session ?';
+
+  @override
+  String get profileSessionRevokeBody =>
+      'La session sera révoquée et ne pourra plus être renouvelée. Les connexions émises par une ancienne version peuvent rester actives jusqu’à l’expiration de leur jeton.';
+
+  @override
+  String get profileSessionRevoked => 'Session révoquée.';
 
   @override
   String get profileDeleteAccount => 'Supprimer mon compte';

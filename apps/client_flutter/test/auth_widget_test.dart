@@ -46,6 +46,7 @@ class _MemTokenStore extends TokenStore {
   Future<void> save({
     required String accessToken,
     required String refreshToken,
+    String? sessionId,
   }) async {}
 
   @override

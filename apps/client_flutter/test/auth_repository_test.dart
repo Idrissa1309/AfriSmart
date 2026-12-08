@@ -21,18 +21,24 @@ class _MemTokenStore extends TokenStore {
   Future<String?> readRefreshToken() async => values['refresh_token'];
 
   @override
+  Future<String?> readSessionId() async => values['session_id'];
+
+  @override
   Future<void> save({
     required String accessToken,
     required String refreshToken,
+    String? sessionId,
   }) async {
     values['access_token'] = accessToken;
     values['refresh_token'] = refreshToken;
+    values['session_id'] = sessionId;
   }
 
   @override
   Future<void> clear() async {
     values['access_token'] = null;
     values['refresh_token'] = null;
+    values['session_id'] = null;
   }
 
   @override
@@ -51,7 +57,7 @@ class _MemTokenStore extends TokenStore {
 }
 
 class _StubAdapter implements HttpClientAdapter {
-  final Map<String, (int, Map<String, dynamic>)> routes;
+  final Map<String, (int, Object?)> routes;
   final bool failConnection;
   final List<(String, Map<String, dynamic>)> requests = [];
 
@@ -146,6 +152,7 @@ void main() {
     expect(user.fullName, 'Moussa Diop');
     expect(store.values['access_token'], 'access-v1');
     expect(store.values['refresh_token'], 'refresh-v1');
+    expect(store.values['session_id'], 'sess-1');
     expect(adapter.requests.any((r) => r.$1 == 'POST /auth/login'), isTrue);
     expect(adapter.requests.firstWhere((r) => r.$1 == 'POST /auth/login').$2, {
       'identifier': 'moussa@example.sn',
@@ -170,6 +177,7 @@ void main() {
       expect(user?.fullName, 'Moussa Diop');
       expect(store.values['access_token'], 'access-v2');
       expect(store.values['refresh_token'], 'refresh-v2');
+      expect(store.values['session_id'], 'sess-1');
     },
   );
 
@@ -252,6 +260,42 @@ void main() {
 
     expect(store.values['access_token'], isNull);
     expect(store.values['refresh_token'], isNull);
+    expect(store.values['session_id'], isNull);
+  });
+
+  test('liste les sessions actives et révoque une autre session', () async {
+    final adapter = _StubAdapter({
+      'GET /users/me/sessions': (
+        200,
+        [
+          {
+            'id': 'sess-other',
+            'device_info': 'Firefox sur Linux',
+            'remember_me': true,
+            'expires_at': '2099-01-02T00:00:00Z',
+            'revoked_at': null,
+            'created_at': '2026-01-01T00:00:00Z',
+          },
+        ],
+      ),
+      'DELETE /users/me/sessions/sess-other': (204, {}),
+    });
+    final repository = _repository(_MemTokenStore(), adapter);
+
+    final sessions = await repository.listSessions();
+    await repository.revokeSession('sess-other');
+
+    expect(sessions, hasLength(1));
+    expect(sessions.single.id, 'sess-other');
+    expect(sessions.single.deviceInfo, 'Firefox sur Linux');
+    expect(sessions.single.rememberMe, isTrue);
+    expect(
+      adapter.requests.map((request) => request.$1),
+      containsAll([
+        'GET /users/me/sessions',
+        'DELETE /users/me/sessions/sess-other',
+      ]),
+    );
   });
 
   test(

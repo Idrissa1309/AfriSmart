@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/storage/token_store.dart';
 import 'auth_api.dart';
 import 'dto.dart';
+import 'session_dto.dart';
 
 class AccountCreatedLoginFailure implements Exception {
   final ApiException cause;
@@ -37,6 +38,7 @@ class AuthRepository {
     await _store.save(
       accessToken: tokens['access_token'] as String,
       refreshToken: tokens['refresh_token'] as String,
+      sessionId: tokens['session_id'] as String?,
     );
     try {
       return await _fetchMe();
@@ -63,6 +65,7 @@ class AuthRepository {
       await _store.save(
         accessToken: tokens['access_token'] as String,
         refreshToken: tokens['refresh_token'] as String,
+        sessionId: tokens['session_id'] as String?,
       );
       return await _fetchMe();
     } on DioException catch (e) {
@@ -82,6 +85,7 @@ class AuthRepository {
       await _store.save(
         accessToken: tokens['access_token'] as String,
         refreshToken: tokens['refresh_token'] as String,
+        sessionId: tokens['session_id'] as String?,
       );
       return await _fetchMe();
     } on DioException catch (e) {
@@ -157,6 +161,24 @@ class AuthRepository {
       throw ApiException.fromDio(e);
     }
   }
+
+  Future<List<UserSession>> listSessions() async {
+    try {
+      return await _api.listSessions();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<void> revokeSession(String sessionId) async {
+    try {
+      await _api.revokeSession(sessionId);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<String?> readCurrentSessionId() => _store.readSessionId();
 
   Future<Map<String, dynamic>> requestAccountDeletion() async {
     try {

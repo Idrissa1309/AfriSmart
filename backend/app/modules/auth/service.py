@@ -395,7 +395,9 @@ async def login(
     await session.refresh(user_session)
 
     return TokenPairOut(
-        access_token=create_access_token(str(user.id), user.token_version),
+        access_token=create_access_token(
+            str(user.id), user.token_version, str(user_session.id)
+        ),
         refresh_token=refresh_token,
         session_id=str(user_session.id),
     )
@@ -501,7 +503,9 @@ async def google_login(
     await reset(rate_limit_key)
 
     return TokenPairOut(
-        access_token=create_access_token(str(user.id), user.token_version),
+        access_token=create_access_token(
+            str(user.id), user.token_version, str(user_session.id)
+        ),
         refresh_token=refresh_token,
         session_id=str(user_session.id),
     )
@@ -533,7 +537,9 @@ async def refresh(data: RefreshIn, session: AsyncSession) -> TokenPairOut:
     await session.refresh(user_session)
 
     return TokenPairOut(
-        access_token=create_access_token(str(user.id), user.token_version),
+        access_token=create_access_token(
+            str(user.id), user.token_version, str(user_session.id)
+        ),
         refresh_token=new_refresh,
         session_id=str(user_session.id),
     )

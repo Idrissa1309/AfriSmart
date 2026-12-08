@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import 'session_dto.dart';
+
 class AuthApi {
   final Dio _dio;
 
@@ -69,6 +71,26 @@ class AuthApi {
   Future<Map<String, dynamic>> me() async {
     final response = await _dio.get('/users/me');
     return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<List<UserSession>> listSessions() async {
+    final response = await _dio.get('/users/me/sessions');
+    final data = response.data;
+    if (data is! List) {
+      throw const FormatException('Réponse de sessions inattendue');
+    }
+    return data
+        .map((item) {
+          if (item is! Map) {
+            throw const FormatException('Session invalide');
+          }
+          return UserSession.fromJson(Map<String, dynamic>.from(item));
+        })
+        .toList(growable: false);
+  }
+
+  Future<void> revokeSession(String sessionId) async {
+    await _dio.delete('/users/me/sessions/${Uri.encodeComponent(sessionId)}');
   }
 
   Future<Uint8List> exportPersonalData() async {

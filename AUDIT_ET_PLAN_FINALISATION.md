@@ -33,14 +33,14 @@ L’audit initial observait des changements OAuth, migration, dépendances et do
 
 | Vérification | Résultat |
 |---|---|
-| `backend/.venv/Scripts/python.exe -m pytest -q` | **124 tests réussis** (8 décembre 2026) |
+| `backend/.venv/Scripts/python.exe -m pytest` | **125 tests réussis**, incluant l’invalidation d’un jeton d’accès après révocation de sa session |
 | `python -m compileall -q app migrations tests` | Réussi |
 | Syntaxe YAML des Compose existants et du fichier source `ci.yml.txt` (validation précédente) | Réussie avec PyYAML ; GitHub ne déclenche pas les fichiers `.yml.txt` |
 | `git diff --check` | Réussi ; avertissements Windows habituels de conversion LF/CRLF |
-| `flutter analyze` | Réussi, aucun problème signalé |
+| `flutter analyze` | Réussi, aucun problème signalé après ajout de la gestion des sessions |
 | `flutter analyze lib/features/admin/presentation/admin_page.dart test/admin_widget_test.dart` | Réussi après retrait d’un paramètre inutilisé |
 | `flutter test test/admin_widget_test.dart` | **4 tests réussis**, dont le test des actions d’administration réellement disponibles |
-| `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **61 tests réussis** (7 décembre 2026) |
+| `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **65 tests réussis**, incluant les tests de liste, révocation et protection de la session courante |
 | `flutter build web --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | Build réussi ; le contrôle préliminaire Wasm signale des incompatibilités de `flutter_secure_storage_web`, sans empêcher le build Web standard |
 | `docker compose config` et démarrage Docker | Non exécutés : Docker n’est pas disponible dans cet environnement |
 | `bash -n` sur `backup-render-postgres-to-r2.sh` et `verify-backup-postgres.sh` | Réussi |
@@ -88,8 +88,8 @@ Le produit cherche à proposer, en français et avec un ancrage sénégalais (XO
 | Réinitialisation de mot de passe | API et écran ; email Resend en environnements non développement | Aucun SMS pour compte téléphone seul ; échec d’envoi reste générique côté utilisateur. |
 | OAuth Google | Routes backend et client présentes ; l’ID client est transmis par le compose de production | Publication effective sur Render, configuration Google, origine Web, empreinte Android et expérience réelle non vérifiées depuis la dernière modification. |
 | Profil et préférences | Lecture et mise à jour API/UI ; vérification email et interface limitée au français | Le numéro de téléphone n’est pas vérifié ; les autres langues ne sont pas disponibles. |
-| Sessions | Refresh, logout et endpoints de liste/révocation côté API | Pas d’écran utilisateur pour voir/révoquer les sessions. |
-| Export/suppression de compte | Export API multi-domaines et action de téléchargement JSON depuis le profil ; suppression différée de 7 jours, annulable par code | Le cycle est implémenté et testé. La rétention des backups hébergés reste à vérifier ; les sessions n’ont pas encore d’interface de révocation. |
+| Sessions | Refresh/logout, liste et révocation côté API ; écran Sécurité pour consulter les sessions actives et révoquer les autres appareils | Les nouveaux jetons d’accès sont liés à leur session et deviennent invalides après révocation. Les jetons émis avant ce changement, sans identifiant de session, restent valides jusqu’à expiration. L’appareil courant est identifié et se déconnecte via l’action dédiée. |
+| Export/suppression de compte | Export API multi-domaines et action de téléchargement JSON depuis le profil ; suppression différée de 7 jours, annulable par code | Le cycle est implémenté et testé. La rétention des backups hébergés et une restauration réelle restent à vérifier. |
 | Dashboard | API d’agrégats et écran | Contenu réel dépend des données en base ; recette sur compte utilisateur réel non réalisée. |
 | Notifications | Persistance, lecture/marquage et panneau Flutter | Le périmètre est celui des notifications éditoriales génériques, pas un centre complet de rappels métier. |
 | Agriculture | API et écrans pour exploitations, détails, campagnes, plantations, activités, récoltes, finances et estimation d’irrigation | Stocks, événements d’irrigation, météo, cartes et analyses avancées explicitement reportés ; données de recette limitées. |
@@ -111,7 +111,7 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | M-02 | Identification botanique par image, stocks, météo, analytics agricoles avancées ; backend, Flutter et docs de phases | Non livrés, explicitement phase 6. Ne pas les présenter comme actifs ; les prioriser seulement après besoins et données locales. | Faible / scope ultérieur. |
 | M-03 | Statistiques et paramètres d’administration ; `apps/client_flutter/lib/features/admin/presentation/admin_page.dart`, backend | **Corrigé côté UI :** les onglets Contenus/Statistiques/Paramètres sans parcours opérationnel sont masqués. Les fonctions correspondantes restent absentes et ne sont pas présentées comme livrées. | Élevée pour la cohérence d’interface ; masquage terminé, fonctionnalités reportées. |
 | M-04 | Administration éditoriale depuis Flutter ; `backend/app/modules/health/`, `botany/`, `apps/client_flutter/` | Des routes éditoriales existent, mais pas de parcours intégré dans l’onglet « Contenus ». Construire un éditeur avec workflow et contrôle de rôle, ou renvoyer vers une console documentée. | Élevée si l’équipe doit alimenter le contenu sans outils externes. |
-| M-05 | Gestion des sessions, export et suppression côté client ; `apps/client_flutter/lib/features/settings/`, `features/auth/data/auth_api.dart` | **Export et demande de suppression avec délai de grâce livrés dans le code :** téléchargement JSON depuis le profil, désactivation immédiate, code d’annulation à usage unique et accès de révocation depuis la connexion. Il reste le panneau de gestion des sessions et la configuration de rétention des backups hébergés. | Élevée avant lancement ; dépend de la validation des sauvegardes Render. |
+| M-05 | Gestion des sessions, export et suppression côté client ; `apps/client_flutter/lib/features/settings/`, `features/auth/data/auth_api.dart`, `backend/app/core/deps.py` | **Parcours livrés dans le code :** export JSON, suppression avec délai de grâce/code d’annulation, liste et révocation des sessions actives. Les nouveaux jetons d’accès sont liés à une session et validés contre son état actif ; le jeton courant est conservé comme session actuelle et le bouton de déconnexion reste distinct. Les anciens jetons sans `sid` peuvent rester valides jusqu’à expiration. La rétention R2 et la restauration réelle restent des actions manuelles. | Élevée avant lancement ; dépend de la validation des sauvegardes Render et d’une recette en staging. |
 | M-06 | Récupération des comptes créés avec téléphone seul ; `backend/app/modules/auth/service.py`, `forgot_password_page.dart` | Le flux envoie uniquement un email ; un compte sans email ne reçoit aucun jeton. Ajouter un fournisseur SMS vérifié ou définir clairement une procédure de récupération alternative. | Élevée ; dépend d’un choix de fournisseur et de politique de coûts. |
 
 ### 5.2 Fonctionnalités commencées mais incomplètes
@@ -179,7 +179,7 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | UX-02 | Inscription | Case de consentement non accompagnée de liens utilisables vers les documents juridiques. Afficher les textes/version avant accord. | Critique |
 | UX-03 | Profil | Choix de langue Wolof/English non appliqué à l’interface ; ne proposer que les langues réellement prises en charge. | Moyenne |
 | UX-04 | Profil | Changement de photo affiche « Bientôt disponible ». Le garder visuellement désactivé ou l’enlever si l’upload n’est pas livré. | Faible |
-| UX-05 | Paramètres/sécurité | L’export JSON et la demande de suppression avec code d’annulation sur 7 jours sont disponibles depuis le profil ; lister/révoquer les sessions reste absent. | Moyenne |
+| UX-05 | Paramètres/sécurité | **Corrigé dans le code :** l’onglet Sécurité liste les sessions actives, distingue l’appareil courant et confirme la révocation des autres. Une session courante non identifiée bloque les révocations par sécurité ; les jetons d’accès historiques sans `sid` expirent normalement. | Moyenne — recette sur appareils réels restante |
 | UX-06 | Erreurs d’authentification | Le message « Connexion au serveur impossible » ne distingue pas panne réseau, API indisponible ou erreur de configuration. Ajouter un état de diagnostic non sensible et une reprise ; ne pas afficher de secrets ni payload complet. | Moyenne |
 | UX-07 | Responsive/accessibilité | Le code est adaptatif, mais aucun audit visuel ou clavier/lecteur d’écran sur navigateur et appareil n’a été exécuté. À traiter via la checklist de recette, pas par refonte spéculative. | Moyenne |
 
@@ -202,7 +202,7 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 
 **Fichiers concernés :** `backend/app/modules/users/`, `backend/app/models/`, `backend/migrations/versions/`, `apps/client_flutter/lib/features/settings/`, `apps/client_flutter/lib/features/auth/presentation/register_page.dart`, `docs/legal/`.
 
-**Tests :** 124 tests backend et 61 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance et les cascades. Le script de vérification des dumps passe `bash -n`, mais la restauration réelle n’a pas été exécutée (Docker indisponible).
+**Tests :** 125 tests backend et 65 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance, les cascades et la révocation effective des jetons d’accès associés à une session. Le script de vérification des dumps passe `bash -n`, mais la restauration réelle n’a pas été exécutée (Docker indisponible).
 
 **État :** export, cycle de suppression de 7 jours et historique versionné du consentement santé implémentés. Les brouillons juridiques sont préparés mais doivent être complétés et validés avant intégration. Le plan Free actuel ne fournit ni sauvegarde logique ni PITR Render ; le script et le workflow R2/GitHub Actions avec chiffrement `age` sont ajoutés, mais l’activation, la règle de rétention et la recette de restauration restent à effectuer.
 
@@ -226,11 +226,11 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 
 ### Phase 2 — Cohérence fonctionnelle et UX
 
-**Tâches :** M-03, M-04, M-05 (révocation des sessions restantes), C-02 (terminé), T-02, T-03, UX-01 à UX-07.
+**Tâches :** M-03, M-04, M-05 (parcours de compte et sessions livrés ; validation opérationnelle des sauvegardes restante), C-02 (terminé), T-02, T-03, UX-01 à UX-07.
 
 - Pour chaque écran, décider « fonctionnalité livrée » ou « hors MVP » ; masquer les onglets/actions sans route opérationnelle. **Administration : onglets incomplets et bouton de création sans endpoint masqués/retirés ; gestion des utilisateurs conservée.**
 - Terminer l’administration retenue (édition de contenus, statistiques, paramètres), ou documenter une console externe et retirer les placeholders.
-- L’export JSON et la demande de suppression avec annulation pendant 7 jours sont disponibles depuis le profil ; l’interface de révocation individuelle des sessions reste à ajouter.
+- L’export JSON, la suppression annulable pendant 7 jours et la gestion des sessions sont disponibles depuis le profil. La révocation invalide les nouveaux jetons liés à la session ; les jetons historiques sans `sid` restent valides jusqu’à expiration.
 - Ne proposer que les locales réellement disponibles ; activer d’autres langues après traduction/relecture humaine.
 - Supprimer les messages statiques « bientôt disponible » quand une action donne l’impression d’être utilisable.
 - Tester navigation, responsive, clavier, lecteur d’écran, états chargement/vide/erreur et erreurs réseau.
@@ -293,7 +293,8 @@ N’engager cette phase qu’après arbitrage produit et validation de données/
 - [ ] Reset mot de passe testé pour chaque type de compte effectivement accepté.
 - [ ] Coordonnées de récupération vérifiées ; comptes suspendus/supprimés non authentifiables.
 - [ ] Export complet et suppression/anonymisation couvrent toutes les données détenues.
-- [ ] Sessions peuvent être listées et révoquées ; panne réseau ne détruit pas les jetons sans raison.
+- [ ] Sessions actives listées ; révocation d’un autre appareil invalide son jeton lié à la session ; session courante identifiée et déconnexion explicite.
+- [ ] Vérifier en staging le comportement transitoire des anciens jetons d’accès sans `sid` jusqu’à expiration.
 - [ ] Consentement santé horodaté, retirable et traçable.
 
 ### Backend et IA
