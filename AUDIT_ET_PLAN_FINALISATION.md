@@ -3,7 +3,7 @@
 **Date :** 8 décembre 2026
 **Périmètre :** dépôt, documentation, client Flutter, API FastAPI, migrations, tests, CI et infrastructure.  
 **Nature :** audit statique actualisé après livraison de l’export personnel, complété par les validations locales indiquées ci-dessous.
-**État du dépôt :** commit `fd285c8` poussé sur `main`; le dépôt était propre au début de cette mise à jour.
+**Point de départ de cette mise à jour :** commit `6e3aa47` (gestion des sessions), dépôt propre avant les changements UX-04.
 
 ## 1. Synthèse exécutive
 
@@ -27,7 +27,7 @@ L’estimation d’avancement est **qualitative** : le socle est largement en pl
 
 L’examen a porté sur `README.md`, `docs/`, `apps/client_flutter/`, `backend/`, `infrastructure/docker/`, `.github/workflows/` et les tests. Les fonctionnalités ont été comparées aux routes API, aux écrans, aux adaptateurs de données et aux spécifications ; la seule présence d’un bouton n’a pas été considérée comme preuve d’implémentation.
 
-L’audit initial observait des changements OAuth, migration, dépendances et documentation non commités. L’export personnel a été livré dans `3c6fd38`, le cycle de suppression avec grâce de 7 jours dans `6c8b253`, l’historique de consentement santé dans `1c317e5`, puis les brouillons juridiques dans `fd285c8`. Les validations de cette mise à jour décrivent le dépôt actuel, tandis que les constats de configuration Render restent à confirmer dans le tableau de bord.
+L’audit initial observait des changements OAuth, migration, dépendances et documentation non commités. L’export personnel a été livré dans `3c6fd38`, le cycle de suppression avec grâce de 7 jours dans `6c8b253`, l’historique de consentement santé dans `1c317e5`, les brouillons juridiques dans `fd285c8`, puis la gestion des sessions dans `6e3aa47`. Les validations de cette mise à jour décrivent le dépôt actuel, tandis que les constats de configuration Render restent à confirmer dans le tableau de bord.
 
 ### Validations exécutées
 
@@ -40,7 +40,7 @@ L’audit initial observait des changements OAuth, migration, dépendances et do
 | `flutter analyze` | Réussi, aucun problème signalé après ajout de la gestion des sessions |
 | `flutter analyze lib/features/admin/presentation/admin_page.dart test/admin_widget_test.dart` | Réussi après retrait d’un paramètre inutilisé |
 | `flutter test test/admin_widget_test.dart` | **4 tests réussis**, dont le test des actions d’administration réellement disponibles |
-| `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **65 tests réussis**, incluant les tests de liste, révocation et protection de la session courante |
+| `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **66 tests réussis**, incluant la gestion des sessions et l’absence de l’action photo non fonctionnelle |
 | `flutter build web --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | Build réussi ; le contrôle préliminaire Wasm signale des incompatibilités de `flutter_secure_storage_web`, sans empêcher le build Web standard |
 | `docker compose config` et démarrage Docker | Non exécutés : Docker n’est pas disponible dans cet environnement |
 | `bash -n` sur `backup-render-postgres-to-r2.sh` et `verify-backup-postgres.sh` | Réussi |
@@ -120,7 +120,7 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 |---|---|---|---|
 | T-01 | Google OAuth ; `backend/app/modules/auth/`, migration `0007`, `apps/client_flutter/.../google_sign_in_button*`, `infrastructure/docker/docker-compose.prod.yml` | La route, le client et le passage de `AFRISMART_GOOGLE_OAUTH_CLIENT_ID` dans le compose sont présents. Il faut configurer Google Cloud, publier les identifiants Web/Android, déployer et vérifier OpenAPI ainsi que les parcours sur appareils réels. | Élevée ; dépend des identifiants client, des origines Web et du SHA-1 Android. |
 | T-02 | Création admin « Nouvel utilisateur », `admin_page.dart` | **Corrigé :** le bouton sans endpoint a été retiré ; l’inscription publique reste le parcours disponible pour créer un compte. Réintroduire l’action uniquement avec une API et un flux réellement fonctionnels. | Moyenne — terminé pour le périmètre actuel. |
-| T-03 | Photo de profil, `features/settings/presentation/profile_page.dart` | « Modifier la photo » affiche « Bientôt disponible » ; aucun stockage média/upload n’est exposé. Cacher l’action ou implémenter upload sécurisé et stockage privé. | Faible ; dépend du service de stockage. |
+| T-03 | Photo de profil, `features/settings/presentation/profile_page.dart` | **Corrigé pour le périmètre actuel :** l’action fictive « Modifier la photo » a été retirée ; l’avatar initiales reste affiché. Réintroduire l’action uniquement avec un upload sécurisé et un stockage privé. | Faible — masquage terminé ; upload éventuel dépend du service de stockage. |
 | T-04 | Consentement d’inscription | **Brouillons internes créés** dans `docs/legal/conditions-utilisation-brouillon.md` et `docs/legal/politique-confidentialite-brouillon.md`, tous deux marqués non publiables. L’inscription ne présente toujours pas les documents ; identité, contact, durées, fournisseurs/transferts et clauses doivent être confirmés puis revus juridiquement avant intégration. | Critique ; dépend des informations du responsable et d’une validation juridique. |
 | T-05 | Initialisation des contenus | Les migrations créent les tables mais n’initialisent pas un catalogue opérationnel de santé/botanique/contacts. Préparer des données éditoriales sourcées et vérifier leur présence sur Render ; ne pas assimiler le corpus de test à des contenus de production. | Élevée ; dépend des éditeurs et experts. |
 
@@ -178,7 +178,7 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | UX-01 | Administration | **Corrigé :** onglets « Contenus », « Statistiques », « Paramètres » et bouton « Nouvel utilisateur » retirés puisqu’ils ne menaient pas à une fonctionnalité. La liste, la recherche et la gestion des rôles restent visibles. | Élevée — terminé pour le périmètre actuel |
 | UX-02 | Inscription | Case de consentement non accompagnée de liens utilisables vers les documents juridiques. Afficher les textes/version avant accord. | Critique |
 | UX-03 | Profil | Choix de langue Wolof/English non appliqué à l’interface ; ne proposer que les langues réellement prises en charge. | Moyenne |
-| UX-04 | Profil | Changement de photo affiche « Bientôt disponible ». Le garder visuellement désactivé ou l’enlever si l’upload n’est pas livré. | Faible |
+| UX-04 | Profil | **Corrigé :** l’action « Modifier la photo » et sa notification « Bientôt disponible » ont été retirées tant qu’aucun upload privé et sécurisé n’est livré. | Faible — terminé pour le périmètre actuel |
 | UX-05 | Paramètres/sécurité | **Corrigé dans le code :** l’onglet Sécurité liste les sessions actives, distingue l’appareil courant et confirme la révocation des autres. Une session courante non identifiée bloque les révocations par sécurité ; les jetons d’accès historiques sans `sid` expirent normalement. | Moyenne — recette sur appareils réels restante |
 | UX-06 | Erreurs d’authentification | Le message « Connexion au serveur impossible » ne distingue pas panne réseau, API indisponible ou erreur de configuration. Ajouter un état de diagnostic non sensible et une reprise ; ne pas afficher de secrets ni payload complet. | Moyenne |
 | UX-07 | Responsive/accessibilité | Le code est adaptatif, mais aucun audit visuel ou clavier/lecteur d’écran sur navigateur et appareil n’a été exécuté. À traiter via la checklist de recette, pas par refonte spéculative. | Moyenne |
@@ -202,7 +202,7 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 
 **Fichiers concernés :** `backend/app/modules/users/`, `backend/app/models/`, `backend/migrations/versions/`, `apps/client_flutter/lib/features/settings/`, `apps/client_flutter/lib/features/auth/presentation/register_page.dart`, `docs/legal/`.
 
-**Tests :** 125 tests backend et 65 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance, les cascades et la révocation effective des jetons d’accès associés à une session. Le script de vérification des dumps passe `bash -n`, mais la restauration réelle n’a pas été exécutée (Docker indisponible).
+**Tests :** 125 tests backend et 66 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance, les cascades et la révocation effective des jetons d’accès associés à une session. Le test profil vérifie également que l’action de changement de photo non livrée n’est plus présentée. Le script de vérification des dumps passe `bash -n`, mais la restauration réelle n’a pas été exécutée (Docker indisponible).
 
 **État :** export, cycle de suppression de 7 jours et historique versionné du consentement santé implémentés. Les brouillons juridiques sont préparés mais doivent être complétés et validés avant intégration. Le plan Free actuel ne fournit ni sauvegarde logique ni PITR Render ; le script et le workflow R2/GitHub Actions avec chiffrement `age` sont ajoutés, mais l’activation, la règle de rétention et la recette de restauration restent à effectuer.
 
@@ -226,7 +226,7 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 
 ### Phase 2 — Cohérence fonctionnelle et UX
 
-**Tâches :** M-03, M-04, M-05 (parcours de compte et sessions livrés ; validation opérationnelle des sauvegardes restante), C-02 (terminé), T-02, T-03, UX-01 à UX-07.
+**Tâches :** M-03, M-04, M-05 (parcours de compte et sessions livrés ; validation opérationnelle des sauvegardes restante), C-02 (terminé), T-02 (terminé), T-03 (masquage terminé), UX-01 à UX-07.
 
 - Pour chaque écran, décider « fonctionnalité livrée » ou « hors MVP » ; masquer les onglets/actions sans route opérationnelle. **Administration : onglets incomplets et bouton de création sans endpoint masqués/retirés ; gestion des utilisateurs conservée.**
 - Terminer l’administration retenue (édition de contenus, statistiques, paramètres), ou documenter une console externe et retirer les placeholders.

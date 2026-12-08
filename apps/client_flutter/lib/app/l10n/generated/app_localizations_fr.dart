@@ -1010,9 +1010,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get orContinueWith => 'ou continuer avec';
 
   @override
-  String get comingSoon => 'Bientôt disponible';
-
-  @override
   String kpiMonthlyDelta(int n) {
     return '+$n ce mois';
   }
@@ -1147,9 +1144,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileTabSecurity => 'Sécurité';
-
-  @override
-  String get profileChangePhoto => 'Modifier la photo';
 
   @override
   String get profileUpdate => 'Modifier mon profil';

@@ -1990,12 +1990,6 @@ abstract class AppLocalizations {
   /// **'ou continuer avec'**
   String get orContinueWith;
 
-  /// No description provided for @comingSoon.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bientôt disponible'**
-  String get comingSoon;
-
   /// No description provided for @kpiMonthlyDelta.
   ///
   /// In fr, this message translates to:
@@ -2247,12 +2241,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sécurité'**
   String get profileTabSecurity;
-
-  /// No description provided for @profileChangePhoto.
-  ///
-  /// In fr, this message translates to:
-  /// **'Modifier la photo'**
-  String get profileChangePhoto;
 
   /// No description provided for @profileUpdate.
   ///

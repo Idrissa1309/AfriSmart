@@ -111,6 +111,17 @@ void main() {
     expect(find.text('Administration'), findsOneWidget);
   });
 
+  testWidgets(
+    'profil : ne propose pas de photo sans fonction de téléversement',
+    (tester) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Modifier la photo'), findsNothing);
+      expect(find.text('Bientôt disponible'), findsNothing);
+    },
+  );
+
   testWidgets('profil : édition du nom enregistrée via updateProfile', (
     tester,
   ) async {

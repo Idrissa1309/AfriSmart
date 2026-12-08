@@ -461,31 +461,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               ],
             ),
           ],
-          const SizedBox(height: 14),
-          Material(
-            color: const Color(0xFFDCF2E1),
-            borderRadius: BorderRadius.circular(999),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(999),
-              onTap: () => ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(l10n.comingSoon))),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                child: Text(
-                  l10n.profileChangePhoto,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AfColors.brandPrimaryDeep,
-                  ),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
