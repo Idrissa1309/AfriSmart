@@ -136,6 +136,44 @@ async def test_botany_categories_requires_auth(client):
 
 
 @pytest.mark.asyncio
+async def test_botany_editorial_patch_can_clear_optional_fields(client, db_session):
+    admin, contributor = await seed_contributor(
+        client, db_session, "patchbotany@example.sn"
+    )
+    create = await client.post(
+        f"{API}/botany/admin/plants",
+        json={
+            **PLANT_PAYLOAD,
+            "next_revision_date": "2027-06-01",
+        },
+        headers=header(contributor),
+    )
+    assert create.status_code == 201, create.text
+
+    patch = await client.patch(
+        f"{API}/botany/admin/plants/{create.json()['id']}",
+        json={
+            "common_name": None,
+            "family": None,
+            "name_wolof": None,
+            "name_pulaar": None,
+            "region": None,
+            "habitat": None,
+            "next_revision_date": None,
+        },
+        headers=header(contributor),
+    )
+    assert patch.status_code == 200, patch.text
+    assert patch.json()["common_name"] is None
+    assert patch.json()["family"] is None
+    assert patch.json()["name_wolof"] is None
+    assert patch.json()["name_pulaar"] is None
+    assert patch.json()["region"] is None
+    assert patch.json()["habitat"] is None
+    assert patch.json()["next_revision_date"] is None
+
+
+@pytest.mark.asyncio
 async def test_categories_lists_six_plant_groups(client):
     token = await register_and_login(client, "botcat@example.sn")
     resp = await client.get(f"{API}/botany/categories", headers=header(token))

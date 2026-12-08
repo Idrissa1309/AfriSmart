@@ -1149,6 +1149,268 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileUpdate => 'Modifier mon profil';
 
   @override
+  String get editorialTitle => 'Gestion éditoriale';
+
+  @override
+  String get editorialSubtitle =>
+      'Créer, réviser et publier les fiches Santé et Botanique.';
+
+  @override
+  String get editorialHealth => 'Santé';
+
+  @override
+  String get editorialBotany => 'Botanique';
+
+  @override
+  String get editorialNewDisease => 'Nouvelle fiche santé';
+
+  @override
+  String get editorialNewPlant => 'Nouvelle fiche botanique';
+
+  @override
+  String get editorialEditRecord => 'Modifier la fiche';
+
+  @override
+  String get editorialEmptyHealth => 'Aucune fiche Santé à gérer.';
+
+  @override
+  String get editorialEmptyBotany => 'Aucune fiche Botanique à gérer.';
+
+  @override
+  String get editorialLoadError =>
+      'Impossible de charger les contenus éditoriaux.';
+
+  @override
+  String editorialUpdatedAt(String date) {
+    return 'Mise à jour le $date';
+  }
+
+  @override
+  String get editorialNoSourcesAttached =>
+      'Aucune source associée : la publication sera refusée.';
+
+  @override
+  String get editorialStatusDraft => 'Brouillon';
+
+  @override
+  String get editorialStatusReview => 'En révision';
+
+  @override
+  String get editorialStatusValidated => 'Validée';
+
+  @override
+  String get editorialStatusPublished => 'Publiée';
+
+  @override
+  String get editorialStatusSuspended => 'Suspendue';
+
+  @override
+  String get editorialStatusArchived => 'Archivée';
+
+  @override
+  String get editorialEdit => 'Modifier';
+
+  @override
+  String get editorialSubmit => 'Soumettre';
+
+  @override
+  String get editorialValidate => 'Valider';
+
+  @override
+  String get editorialPublish => 'Publier';
+
+  @override
+  String get editorialSuspend => 'Suspendre';
+
+  @override
+  String get editorialArchive => 'Archiver';
+
+  @override
+  String get editorialConfirmTitle => 'Confirmer l’action';
+
+  @override
+  String editorialConfirmAction(String action) {
+    return 'Voulez-vous effectuer l’action « $action » ?';
+  }
+
+  @override
+  String get editorialActionCompleted => 'Workflow éditorial mis à jour.';
+
+  @override
+  String get editorialCreate => 'Créer';
+
+  @override
+  String get editorialSave => 'Enregistrer les modifications';
+
+  @override
+  String get editorialSaved => 'Fiche enregistrée.';
+
+  @override
+  String get editorialRequired => 'Ce champ est obligatoire.';
+
+  @override
+  String get editorialTooShort => 'La valeur saisie est trop courte.';
+
+  @override
+  String get editorialDiseaseTitle => 'Titre de la fiche';
+
+  @override
+  String get editorialCategory => 'Catégorie';
+
+  @override
+  String get editorialSummary => 'Résumé';
+
+  @override
+  String get editorialSymptomsLines => 'Symptômes (une entrée par ligne)';
+
+  @override
+  String get editorialWarningSignsLines =>
+      'Signes d’alerte (une entrée par ligne)';
+
+  @override
+  String get editorialPreventionLines => 'Prévention (une entrée par ligne)';
+
+  @override
+  String get editorialNutrition => 'Nutrition (facultatif)';
+
+  @override
+  String get editorialScientificName => 'Nom scientifique';
+
+  @override
+  String get editorialCommonName => 'Nom courant';
+
+  @override
+  String get editorialFamily => 'Famille';
+
+  @override
+  String get editorialNameWolof => 'Nom en wolof';
+
+  @override
+  String get editorialNamePulaar => 'Nom en pulaar';
+
+  @override
+  String get editorialRegion => 'Région';
+
+  @override
+  String get editorialDescription => 'Description';
+
+  @override
+  String get editorialHabitat => 'Habitat';
+
+  @override
+  String get editorialTraditionalUsagesLines =>
+      'Usages traditionnels (une entrée par ligne)';
+
+  @override
+  String get editorialPrecautionsLines => 'Précautions (une entrée par ligne)';
+
+  @override
+  String get editorialSafetyEstablished => 'Sécurité établie';
+
+  @override
+  String get editorialSources => 'Sources de la fiche';
+
+  @override
+  String get editorialSourcesHint =>
+      'Une fiche doit citer au moins une source avant publication.';
+
+  @override
+  String get editorialNoSources => 'Aucune source dans le registre.';
+
+  @override
+  String get editorialAddSource => 'Ajouter une source';
+
+  @override
+  String get editorialChooseReviewDate =>
+      'Choisir la prochaine date de révision';
+
+  @override
+  String get editorialClearReviewDate => 'Effacer la date de révision';
+
+  @override
+  String editorialReviewDate(String date) {
+    return 'Prochaine révision : $date';
+  }
+
+  @override
+  String get editorialBenefits => 'Bénéfices';
+
+  @override
+  String get editorialBenefitLabel => 'Bénéfice';
+
+  @override
+  String get editorialEvidenceLevel => 'Niveau de preuve';
+
+  @override
+  String get editorialEvidenceFood => 'Alimentaire';
+
+  @override
+  String get editorialEvidenceTraditional => 'Traditionnelle';
+
+  @override
+  String get editorialEvidenceStudies => 'Études scientifiques';
+
+  @override
+  String get editorialEvidenceClinical => 'Preuve clinique';
+
+  @override
+  String get editorialAddBenefit => 'Ajouter un bénéfice';
+
+  @override
+  String get editorialPreparations => 'Préparations';
+
+  @override
+  String get editorialPreparationName => 'Nom de la préparation';
+
+  @override
+  String get editorialPreparationKind => 'Type de préparation';
+
+  @override
+  String get editorialPreparationDrink => 'Boisson';
+
+  @override
+  String get editorialPreparationJuice => 'Jus';
+
+  @override
+  String get editorialPreparationInfusion => 'Infusion';
+
+  @override
+  String get editorialPreparationSyrup => 'Sirop';
+
+  @override
+  String get editorialPreparationDish => 'Plat';
+
+  @override
+  String get editorialPreparationOther => 'Autre';
+
+  @override
+  String get editorialIngredientsLines => 'Ingrédients (une entrée par ligne)';
+
+  @override
+  String get editorialStepsLines => 'Étapes (une entrée par ligne)';
+
+  @override
+  String get editorialAddPreparation => 'Ajouter une préparation';
+
+  @override
+  String get editorialRemove => 'Retirer';
+
+  @override
+  String get editorialSourceTitle => 'Titre de la source';
+
+  @override
+  String get editorialSourcePublisher => 'Éditeur ou organisme';
+
+  @override
+  String get editorialSourceUrl => 'URL (facultatif)';
+
+  @override
+  String get editorialSourceKind => 'Type de source';
+
+  @override
+  String get editorialInvalidUrl => 'Saisissez une URL HTTP ou HTTPS valide.';
+
+  @override
   String get profileSecurityNote =>
       'Consultez les sessions actives et révoquez les appareils que vous ne reconnaissez pas. Vous pouvez vous déconnecter de cet appareil ci-dessous.';
 

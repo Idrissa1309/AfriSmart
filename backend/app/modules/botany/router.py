@@ -224,21 +224,21 @@ async def update_plant(
         plant.slug = slugify(data.slug)
     if data.scientific_name is not None:
         plant.scientific_name = data.scientific_name.strip()
-    if data.common_name is not None:
+    if "common_name" in data.model_fields_set:
         plant.common_name = data.common_name
-    if data.family is not None:
+    if "family" in data.model_fields_set:
         plant.family = data.family
-    if data.name_wolof is not None:
+    if "name_wolof" in data.model_fields_set:
         plant.name_wolof = data.name_wolof
-    if data.name_pulaar is not None:
+    if "name_pulaar" in data.model_fields_set:
         plant.name_pulaar = data.name_pulaar
     if data.category is not None:
         plant.category = data.category
-    if data.region is not None:
+    if "region" in data.model_fields_set:
         plant.region = data.region
     if data.description is not None:
         plant.description = data.description
-    if data.habitat is not None:
+    if "habitat" in data.model_fields_set:
         plant.habitat = data.habitat
     if data.benefits is not None:
         plant.benefits = validate_benefits(data.benefits)
@@ -252,7 +252,7 @@ async def update_plant(
         plant.preparations = validate_preparations(data.preparations)
     if data.source_ids is not None:
         plant.source_ids = data.source_ids
-    if data.next_revision_date is not None:
+    if "next_revision_date" in data.model_fields_set:
         plant.next_revision_date = data.next_revision_date
     session.add(plant)
     await session.commit()

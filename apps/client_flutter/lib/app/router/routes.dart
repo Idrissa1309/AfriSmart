@@ -11,4 +11,5 @@ abstract final class Routes {
   static const profile = '/app/profile';
   static const settings = '/app/settings';
   static const administration = '/app/administration';
+  static const editorialAdministration = '/app/administration/editorial';
 }

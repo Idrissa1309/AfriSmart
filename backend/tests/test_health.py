@@ -324,6 +324,34 @@ async def test_unpublished_disease_hidden_and_category_filter(client, db_session
 
 
 @pytest.mark.asyncio
+async def test_health_editorial_patch_can_clear_optional_fields(client, db_session):
+    admin = await register_and_login(client, "patchhealthadmin@example.sn")
+    contributor = await register_and_login(client, "patchhealthcontrib@example.sn")
+    await grant_role(db_session, await user_id_of(client, admin), ["admin"])
+    await promote(client, admin, contributor, ["user", "contributor"])
+
+    create = await client.post(
+        f"{API}/health/admin/diseases",
+        json={
+            **DISEASE_PAYLOAD,
+            "nutrition": "Conseil facultatif",
+            "next_revision_date": "2027-06-01",
+        },
+        headers=header(contributor),
+    )
+    assert create.status_code == 201, create.text
+
+    patch = await client.patch(
+        f"{API}/health/admin/diseases/{create.json()['id']}",
+        json={"nutrition": None, "next_revision_date": None},
+        headers=header(contributor),
+    )
+    assert patch.status_code == 200, patch.text
+    assert patch.json()["nutrition"] is None
+    assert patch.json()["next_revision_date"] is None
+
+
+@pytest.mark.asyncio
 async def test_emergency_contacts_admin_crud(client, db_session):
     user = await register_and_login(client, "citizen@example.sn")
     admin = await register_and_login(client, "admin3@example.sn")

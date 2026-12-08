@@ -11,6 +11,7 @@ import '../../../shared/widgets/af_button.dart';
 import '../../../shared/widgets/af_confirm_dialog.dart';
 import '../../../shared/widgets/af_empty_state.dart';
 import '../../../shared/widgets/af_text_field.dart';
+import '../../../app/router/routes.dart';
 import '../../auth/providers/auth_controller.dart';
 import '../providers/preferences_providers.dart';
 import 'preferences_card.dart';
@@ -294,6 +295,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final emailVerified = user?.emailVerified ?? false;
     final roles = user?.roles ?? const [];
     final isAdmin = roles.contains('admin');
+    final canEditContent = roles.any(
+      (role) => const ['contributor', 'expert', 'admin'].contains(role),
+    );
     final parts = name.trim().split(RegExp(r'\s+'));
     final initials = parts
         .where((p) => p.isNotEmpty)
@@ -335,7 +339,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   initials: initials,
                 ),
                 _ProfileTab.preferences => const _PreferencesTab(),
-                _ProfileTab.securite => _buildSecurite(l10n, isAdmin),
+                _ProfileTab.securite => _buildSecurite(
+                  l10n,
+                  isAdmin,
+                  canEditContent,
+                ),
               },
             ),
           ],
@@ -568,7 +576,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
   }
 
-  Widget _buildSecurite(AppLocalizations l10n, bool isAdmin) {
+  Widget _buildSecurite(
+    AppLocalizations l10n,
+    bool isAdmin,
+    bool canEditContent,
+  ) {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -611,6 +623,36 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 const SizedBox(height: 20),
                 const SessionManagementSection(),
                 const SizedBox(height: 20),
+                if (canEditContent)
+                  Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: AfColors.brandPrimarySoft,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.edit_note_outlined,
+                          color: AfColors.brandPrimary,
+                        ),
+                      ),
+                      title: Text(
+                        l10n.editorialTitle,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AfColors.textPrimary,
+                        ),
+                      ),
+                      subtitle: Text(l10n.editorialSubtitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(Routes.editorialAdministration),
+                    ),
+                  ),
                 if (isAdmin)
                   Material(
                     type: MaterialType.transparency,

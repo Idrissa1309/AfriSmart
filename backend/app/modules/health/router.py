@@ -253,11 +253,11 @@ async def update_disease(
         disease.warning_signs = data.warning_signs
     if data.prevention is not None:
         disease.prevention = data.prevention
-    if data.nutrition is not None:
+    if "nutrition" in data.model_fields_set:
         disease.nutrition = data.nutrition
     if data.source_ids is not None:
         disease.source_ids = data.source_ids
-    if data.next_revision_date is not None:
+    if "next_revision_date" in data.model_fields_set:
         disease.next_revision_date = data.next_revision_date
     session.add(disease)
     await session.commit()

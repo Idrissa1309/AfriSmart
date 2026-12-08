@@ -2248,6 +2248,504 @@ abstract class AppLocalizations {
   /// **'Modifier mon profil'**
   String get profileUpdate;
 
+  /// No description provided for @editorialTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion éditoriale'**
+  String get editorialTitle;
+
+  /// No description provided for @editorialSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer, réviser et publier les fiches Santé et Botanique.'**
+  String get editorialSubtitle;
+
+  /// No description provided for @editorialHealth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Santé'**
+  String get editorialHealth;
+
+  /// No description provided for @editorialBotany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Botanique'**
+  String get editorialBotany;
+
+  /// No description provided for @editorialNewDisease.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle fiche santé'**
+  String get editorialNewDisease;
+
+  /// No description provided for @editorialNewPlant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle fiche botanique'**
+  String get editorialNewPlant;
+
+  /// No description provided for @editorialEditRecord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la fiche'**
+  String get editorialEditRecord;
+
+  /// No description provided for @editorialEmptyHealth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune fiche Santé à gérer.'**
+  String get editorialEmptyHealth;
+
+  /// No description provided for @editorialEmptyBotany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune fiche Botanique à gérer.'**
+  String get editorialEmptyBotany;
+
+  /// No description provided for @editorialLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les contenus éditoriaux.'**
+  String get editorialLoadError;
+
+  /// No description provided for @editorialUpdatedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour le {date}'**
+  String editorialUpdatedAt(String date);
+
+  /// No description provided for @editorialNoSourcesAttached.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune source associée : la publication sera refusée.'**
+  String get editorialNoSourcesAttached;
+
+  /// No description provided for @editorialStatusDraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon'**
+  String get editorialStatusDraft;
+
+  /// No description provided for @editorialStatusReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'En révision'**
+  String get editorialStatusReview;
+
+  /// No description provided for @editorialStatusValidated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validée'**
+  String get editorialStatusValidated;
+
+  /// No description provided for @editorialStatusPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiée'**
+  String get editorialStatusPublished;
+
+  /// No description provided for @editorialStatusSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendue'**
+  String get editorialStatusSuspended;
+
+  /// No description provided for @editorialStatusArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivée'**
+  String get editorialStatusArchived;
+
+  /// No description provided for @editorialEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get editorialEdit;
+
+  /// No description provided for @editorialSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soumettre'**
+  String get editorialSubmit;
+
+  /// No description provided for @editorialValidate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get editorialValidate;
+
+  /// No description provided for @editorialPublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get editorialPublish;
+
+  /// No description provided for @editorialSuspend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre'**
+  String get editorialSuspend;
+
+  /// No description provided for @editorialArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get editorialArchive;
+
+  /// No description provided for @editorialConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer l’action'**
+  String get editorialConfirmTitle;
+
+  /// No description provided for @editorialConfirmAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voulez-vous effectuer l’action « {action} » ?'**
+  String editorialConfirmAction(String action);
+
+  /// No description provided for @editorialActionCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Workflow éditorial mis à jour.'**
+  String get editorialActionCompleted;
+
+  /// No description provided for @editorialCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get editorialCreate;
+
+  /// No description provided for @editorialSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer les modifications'**
+  String get editorialSave;
+
+  /// No description provided for @editorialSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche enregistrée.'**
+  String get editorialSaved;
+
+  /// No description provided for @editorialRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce champ est obligatoire.'**
+  String get editorialRequired;
+
+  /// No description provided for @editorialTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'La valeur saisie est trop courte.'**
+  String get editorialTooShort;
+
+  /// No description provided for @editorialDiseaseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre de la fiche'**
+  String get editorialDiseaseTitle;
+
+  /// No description provided for @editorialCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get editorialCategory;
+
+  /// No description provided for @editorialSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résumé'**
+  String get editorialSummary;
+
+  /// No description provided for @editorialSymptomsLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Symptômes (une entrée par ligne)'**
+  String get editorialSymptomsLines;
+
+  /// No description provided for @editorialWarningSignsLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signes d’alerte (une entrée par ligne)'**
+  String get editorialWarningSignsLines;
+
+  /// No description provided for @editorialPreventionLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévention (une entrée par ligne)'**
+  String get editorialPreventionLines;
+
+  /// No description provided for @editorialNutrition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nutrition (facultatif)'**
+  String get editorialNutrition;
+
+  /// No description provided for @editorialScientificName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom scientifique'**
+  String get editorialScientificName;
+
+  /// No description provided for @editorialCommonName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom courant'**
+  String get editorialCommonName;
+
+  /// No description provided for @editorialFamily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Famille'**
+  String get editorialFamily;
+
+  /// No description provided for @editorialNameWolof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en wolof'**
+  String get editorialNameWolof;
+
+  /// No description provided for @editorialNamePulaar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en pulaar'**
+  String get editorialNamePulaar;
+
+  /// No description provided for @editorialRegion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Région'**
+  String get editorialRegion;
+
+  /// No description provided for @editorialDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get editorialDescription;
+
+  /// No description provided for @editorialHabitat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Habitat'**
+  String get editorialHabitat;
+
+  /// No description provided for @editorialTraditionalUsagesLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usages traditionnels (une entrée par ligne)'**
+  String get editorialTraditionalUsagesLines;
+
+  /// No description provided for @editorialPrecautionsLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précautions (une entrée par ligne)'**
+  String get editorialPrecautionsLines;
+
+  /// No description provided for @editorialSafetyEstablished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité établie'**
+  String get editorialSafetyEstablished;
+
+  /// No description provided for @editorialSources.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sources de la fiche'**
+  String get editorialSources;
+
+  /// No description provided for @editorialSourcesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fiche doit citer au moins une source avant publication.'**
+  String get editorialSourcesHint;
+
+  /// No description provided for @editorialNoSources.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune source dans le registre.'**
+  String get editorialNoSources;
+
+  /// No description provided for @editorialAddSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une source'**
+  String get editorialAddSource;
+
+  /// No description provided for @editorialChooseReviewDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la prochaine date de révision'**
+  String get editorialChooseReviewDate;
+
+  /// No description provided for @editorialClearReviewDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la date de révision'**
+  String get editorialClearReviewDate;
+
+  /// No description provided for @editorialReviewDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine révision : {date}'**
+  String editorialReviewDate(String date);
+
+  /// No description provided for @editorialBenefits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéfices'**
+  String get editorialBenefits;
+
+  /// No description provided for @editorialBenefitLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéfice'**
+  String get editorialBenefitLabel;
+
+  /// No description provided for @editorialEvidenceLevel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Niveau de preuve'**
+  String get editorialEvidenceLevel;
+
+  /// No description provided for @editorialEvidenceFood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimentaire'**
+  String get editorialEvidenceFood;
+
+  /// No description provided for @editorialEvidenceTraditional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traditionnelle'**
+  String get editorialEvidenceTraditional;
+
+  /// No description provided for @editorialEvidenceStudies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Études scientifiques'**
+  String get editorialEvidenceStudies;
+
+  /// No description provided for @editorialEvidenceClinical.
+  ///
+  /// In fr, this message translates to:
+  /// **'Preuve clinique'**
+  String get editorialEvidenceClinical;
+
+  /// No description provided for @editorialAddBenefit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un bénéfice'**
+  String get editorialAddBenefit;
+
+  /// No description provided for @editorialPreparations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparations'**
+  String get editorialPreparations;
+
+  /// No description provided for @editorialPreparationName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la préparation'**
+  String get editorialPreparationName;
+
+  /// No description provided for @editorialPreparationKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de préparation'**
+  String get editorialPreparationKind;
+
+  /// No description provided for @editorialPreparationDrink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boisson'**
+  String get editorialPreparationDrink;
+
+  /// No description provided for @editorialPreparationJuice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jus'**
+  String get editorialPreparationJuice;
+
+  /// No description provided for @editorialPreparationInfusion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Infusion'**
+  String get editorialPreparationInfusion;
+
+  /// No description provided for @editorialPreparationSyrup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sirop'**
+  String get editorialPreparationSyrup;
+
+  /// No description provided for @editorialPreparationDish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plat'**
+  String get editorialPreparationDish;
+
+  /// No description provided for @editorialPreparationOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get editorialPreparationOther;
+
+  /// No description provided for @editorialIngredientsLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ingrédients (une entrée par ligne)'**
+  String get editorialIngredientsLines;
+
+  /// No description provided for @editorialStepsLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étapes (une entrée par ligne)'**
+  String get editorialStepsLines;
+
+  /// No description provided for @editorialAddPreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une préparation'**
+  String get editorialAddPreparation;
+
+  /// No description provided for @editorialRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get editorialRemove;
+
+  /// No description provided for @editorialSourceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre de la source'**
+  String get editorialSourceTitle;
+
+  /// No description provided for @editorialSourcePublisher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Éditeur ou organisme'**
+  String get editorialSourcePublisher;
+
+  /// No description provided for @editorialSourceUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'URL (facultatif)'**
+  String get editorialSourceUrl;
+
+  /// No description provided for @editorialSourceKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de source'**
+  String get editorialSourceKind;
+
+  /// No description provided for @editorialInvalidUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez une URL HTTP ou HTTPS valide.'**
+  String get editorialInvalidUrl;
+
   /// No description provided for @profileSecurityNote.
   ///
   /// In fr, this message translates to:
