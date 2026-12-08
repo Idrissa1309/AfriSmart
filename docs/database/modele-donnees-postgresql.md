@@ -30,7 +30,9 @@ Document 4/7. Dictionnaire de données cible (Cahier des charges §11). Conventi
 **`core.permissions`** — id, code (ex. `agriculture.write`, `health.publish`, `admin.users.manage`), description.
 **`core.role_permissions`** — role_id, permission_id.
 
-**`core.user_preferences`** — user_id (PK), language, currency (XOF), units_profile (métrique), date_format, module_flags (JSONB : modules suivis), notification_prefs (JSONB), health_tracking_consent (booléen + `consent_at TIMESTAMPTZ` + version du texte).
+**`core.user_preferences`** — user_id (PK), language, currency (XOF), units_profile (métrique), date_format, module_flags (JSONB : modules suivis), notification_prefs (JSONB), état courant `health_tracking_consent` et date `health_consent_at` (nulle après retrait). L'historique versionné est conservé séparément dans `health_consent_events`; les anciennes dates connues sont importées avec la version `legacy-unversioned`.
+
+**`core.health_consent_events`** — id, user_id, action (`granted`/`revoked`), consent_version, recorded_at. Un événement n'est ajouté qu'au changement d'état ; l'historique est propre au compte et supprimé avec celui-ci.
 
 **`core.sessions`** — id, user_id, refresh_token_hash, device_info, ip_hash, remember_me (bool), expires_at, revoked_at, created_at. Un refresh = une session révocable.
 

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -59,6 +59,12 @@ class PreferencesUpdateIn(BaseModel):
     module_flags: dict[str, Any] | None = None
     notification_prefs: dict[str, Any] | None = None
     health_tracking_consent: bool | None = None
+
+
+class HealthConsentEventOut(BaseModel):
+    action: Literal["granted", "revoked"]
+    consent_version: str
+    recorded_at: datetime
 
 
 class SessionOut(BaseModel):

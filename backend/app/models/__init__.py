@@ -36,6 +36,7 @@ from app.models.session import (
 )
 from app.models.notification import Notification
 from app.models.user import (
+    HealthConsentEvent,
     Permission,
     Role,
     RolePermission,
@@ -61,6 +62,7 @@ __all__ = [
     "Expense",
     "Farm",
     "Harvest",
+    "HealthConsentEvent",
     "HealthDisease",
     "HealthSource",
     "Message",

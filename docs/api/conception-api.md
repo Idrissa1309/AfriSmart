@@ -54,9 +54,10 @@ fonctionnalités concernées sont reportées (détail §6).
 | `POST /api/v1/auth/email/verification/confirm` | authentifié | confirme le code à usage unique ; changer d'adresse invalide le statut et les codes précédents. |
 | `POST /api/v1/auth/password/forgot` / `reset` | public | jeton à usage unique envoyé via Resend en staging/production ; seules les adresses vérifiées peuvent récupérer le compte. |
 | `GET/PATCH /api/v1/users/me` | authentifié | informations, langue, devise, unités, formats. |
-| `GET/PATCH /api/v1/users/me/preferences` | authentifié | préférences et consentement santé horodaté. |
+| `GET/PATCH /api/v1/users/me/preferences` | authentifié | préférences et état courant du consentement santé. Seuls les changements d'état ajoutent un événement versionné. |
+| `GET /api/v1/users/me/health-consent-history` | authentifié | historique personnel des octrois/retraits de consentement santé, version et horodatage ; cet historique figure aussi dans l'export. |
 | `GET /api/v1/users/me/sessions` · `DELETE /api/v1/users/me/sessions/{id}` | authentifié | sessions et révocation. |
-| `GET /api/v1/users/me/export` | authentifié | téléchargement JSON du profil, préférences, sessions (sans jetons), données agricoles détenues, données santé personnelles, contenus éditoriaux créés par l’utilisateur, conversations/messages IA, notifications et dates/actions d’audit. Réponse `no-store`; les mots de passe, empreintes de jetons, IP hachées et détails internes ne sont pas inclus. |
+| `GET /api/v1/users/me/export` | authentifié | téléchargement JSON du profil, préférences, historique de consentement santé, sessions (sans jetons), données agricoles détenues, données santé personnelles, contenus éditoriaux créés par l’utilisateur, conversations/messages IA, notifications et dates/actions d’audit. Réponse `no-store`; les mots de passe, empreintes de jetons, IP hachées et détails internes ne sont pas inclus. |
 | `DELETE /api/v1/users/me` | authentifié | bloque immédiatement le compte, révoque ses sessions et planifie la purge définitive à 7 jours ; renvoie un code d’annulation à usage unique et l’envoie par Resend si l’adresse est vérifiée. Le code est conservé haché côté serveur. |
 | `POST /api/v1/users/deletion/cancel` | public avec code secret | annule une demande non expirée ; le code ne peut être utilisé qu’une fois. Le client l’enregistre dans le stockage sécurisé et l’utilisateur peut le saisir depuis l’écran de connexion. |
 

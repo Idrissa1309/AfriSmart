@@ -2,7 +2,18 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, String, Table, Column, func
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Table,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -87,3 +98,28 @@ class UserPreference(Base):
     notification_prefs: Mapped[dict[str, Any]] = mapped_column(JSONVariant, default=dict)
     health_tracking_consent: Mapped[bool] = mapped_column(Boolean, default=False)
     health_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class HealthConsentEvent(Base):
+    __tablename__ = "health_consent_events"
+    __table_args__ = (
+        CheckConstraint(
+            "action IN ('granted', 'revoked')",
+            name="ck_health_consent_events_action",
+        ),
+        Index(
+            "ix_health_consent_events_user_recorded_at",
+            "user_id",
+            "recorded_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    action: Mapped[str] = mapped_column(String(16))
+    consent_version: Mapped[str] = mapped_column(String(40))
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

@@ -1,9 +1,9 @@
 # AfriSmart — audit complet et plan de finalisation
 
-**Date :** 7 décembre 2026
+**Date :** 8 décembre 2026
 **Périmètre :** dépôt, documentation, client Flutter, API FastAPI, migrations, tests, CI et infrastructure.  
 **Nature :** audit statique actualisé après livraison de l’export personnel, complété par les validations locales indiquées ci-dessous.
-**État du dépôt :** commit `3c6fd38` poussé sur `main`; le dépôt était propre au début de cette mise à jour.
+**État du dépôt :** commit `6c8b253` poussé sur `main`; le dépôt était propre au début de cette mise à jour.
 
 ## 1. Synthèse exécutive
 
@@ -27,13 +27,13 @@ L’estimation d’avancement est **qualitative** : le socle est largement en pl
 
 L’examen a porté sur `README.md`, `docs/`, `apps/client_flutter/`, `backend/`, `infrastructure/docker/`, `.github/workflows/` et les tests. Les fonctionnalités ont été comparées aux routes API, aux écrans, aux adaptateurs de données et aux spécifications ; la seule présence d’un bouton n’a pas été considérée comme preuve d’implémentation.
 
-L’audit initial observait des changements OAuth, migration, dépendances et documentation non commités. Depuis, l’export personnel a été livré dans le commit `3c6fd38`; les validations de cette mise à jour décrivent le dépôt actuel, tandis que les constats Render restent datés du contrôle indiqué.
+L’audit initial observait des changements OAuth, migration, dépendances et documentation non commités. L’export personnel a été livré dans `3c6fd38`, puis le cycle de suppression de compte avec grâce de 7 jours dans `6c8b253`. Les validations de cette mise à jour décrivent le dépôt actuel, tandis que les constats Render restent datés du contrôle indiqué.
 
 ### Validations exécutées
 
 | Vérification | Résultat |
 |---|---|
-| `backend/.venv/Scripts/python.exe -m pytest -q` | **123 tests réussis** (7 décembre 2026) |
+| `backend/.venv/Scripts/python.exe -m pytest -q` | **124 tests réussis** (8 décembre 2026) |
 | `python -m compileall -q app migrations tests` | Réussi |
 | Syntaxe YAML des deux Compose et de la CI | Réussie avec PyYAML |
 | `git diff --check` | Réussi ; avertissements Windows habituels de conversion LF/CRLF |
@@ -82,7 +82,7 @@ Le produit cherche à proposer, en français et avec un ancrage sénégalais (XO
 | OAuth Google | Routes backend et client présentes ; l’ID client est transmis par le compose de production | Publication effective sur Render, configuration Google, origine Web, empreinte Android et expérience réelle non vérifiées depuis la dernière modification. |
 | Profil et préférences | Lecture et mise à jour API/UI ; vérification email et interface limitée au français | Le numéro de téléphone n’est pas vérifié ; les autres langues ne sont pas disponibles. |
 | Sessions | Refresh, logout et endpoints de liste/révocation côté API | Pas d’écran utilisateur pour voir/révoquer les sessions. |
-| Export/suppression de compte | Export API multi-domaines et action de téléchargement JSON depuis le profil | La suppression de compte et sa politique de conservation/anonymisation restent différées ; les sessions n’ont pas encore d’interface de révocation. |
+| Export/suppression de compte | Export API multi-domaines et action de téléchargement JSON depuis le profil ; suppression différée de 7 jours, annulable par code | Le cycle est implémenté et testé. La rétention des backups hébergés reste à vérifier ; les sessions n’ont pas encore d’interface de révocation. |
 | Dashboard | API d’agrégats et écran | Contenu réel dépend des données en base ; recette sur compte utilisateur réel non réalisée. |
 | Notifications | Persistance, lecture/marquage et panneau Flutter | Le périmètre est celui des notifications éditoriales génériques, pas un centre complet de rappels métier. |
 | Agriculture | API et écrans pour exploitations, détails, campagnes, plantations, activités, récoltes, finances et estimation d’irrigation | Stocks, événements d’irrigation, météo, cartes et analyses avancées explicitement reportés ; données de recette limitées. |
@@ -126,7 +126,7 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | C-03 | Restauration de session ; `features/auth/data/auth_repository.dart` | **Corrigé :** un refus explicite du refresh efface la session ; une panne réseau ou l’indisponibilité du profil préserve les jetons et permet une reprise côté client. | Résolu pour le périmètre testé ; valider en recette réelle. |
 | C-04 | Inscription suivie d’une connexion ; `auth_repository.dart`, `auth/service.py` | **Corrigé côté expérience :** si la création réussit mais que la connexion séparée échoue, le client indique que le compte existe et propose de réessayer la connexion. La création n’est pas atomique côté API. | Moyenne ; test repository/widget présent. |
 | C-05 | Modification des coordonnées de récupération ; `backend/app/modules/users/router.py`, `UserUpdateIn` | **Partiellement corrigé :** un changement d’email invalide la vérification précédente et exige une nouvelle vérification avant la récupération. Le téléphone n’a pas de vérification de possession ; ne pas le considérer comme canal de récupération vérifié. | Élevée ; dépend d’un fournisseur SMS ou d’une politique limitant les comptes concernés. |
-| C-06 | Révocation du consentement santé ; `users/router.py`, `UserPreference` | Le retrait du consentement met `health_consent_at` à `None`, supprimant la date du consentement précédent ; pas de journal spécifique de consentement observé. Conserver une trace datée d’octroi/retrait/version sans conserver inutilement les valeurs médicales. | Élevée ; dépend de la politique de consentement. |
+| C-06 | Révocation du consentement santé ; `users/router.py`, `UserPreference` | **Implémenté :** les transitions d’état sont consignées avec date et version (`health-tracking-v1`), consultables via `/me/health-consent-history` et incluses dans l’export. Les dates d’octroi existantes sont reprises avec la version explicite `legacy-unversioned` ; les répétitions d’un même état ne créent pas de faux événements. | Élevée ; valider le texte/version de consentement avec la politique de confidentialité. |
 | C-07 | `AFRISMART_GOOGLE_OAUTH_CLIENT_ID` dans le compose prod | **Corrigé dans le dépôt :** la variable optionnelle est transmise au conteneur. Vérifier la valeur injectée sur Render et le résultat OAuth après déploiement. | Élevée pour l’option Google ; dépend de T-01. |
 
 ### 5.4 Fonctionnalités à améliorer
@@ -182,7 +182,7 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 
 ### Phase 0 — Conditions de sécurité et de conformité (bloquante)
 
-**Tâches :** C-01 (code livré, validation opérationnelle restante), T-04, C-06, N-03.
+**Tâches :** C-01 (code livré, validation opérationnelle restante), T-04, C-06 (implémenté), N-03.
 
 - Inventorier toutes les données par utilisateur : profil, fermes/finances, santé, conversations IA, notifications, sessions, audits.
 - Politique demandée par le propriétaire du projet : désactivation immédiate, délai de grâce annulable de 7 jours, puis suppression définitive des données privées et des fiches éditoriales créées par le compte.
@@ -191,13 +191,13 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 - Révoquer les sessions immédiatement, offrir un code de récupération à usage unique, puis purger automatiquement le compte après le délai ; **implémenté**.
 - Vérifier séparément la configuration des backups Render et autres copies externes ; le code applicatif ne peut pas appliquer leur rétention.
 - Publier les conditions et la politique de confidentialité accessibles depuis inscription et paramètres ; conserver la version acceptée.
-- Garder le suivi de consentement santé avec une trace d’octroi et de retrait.
+- Garder le suivi de consentement santé avec une trace d’octroi/retrait, date et version : **implémenté dans l’API et inclus dans l’export**. Les événements antérieurs dont seule la date était connue sont marqués `legacy-unversioned`.
 
 **Fichiers concernés :** `backend/app/modules/users/`, `backend/app/models/`, `backend/migrations/versions/`, `apps/client_flutter/lib/features/settings/`, `apps/client_flutter/lib/features/auth/presentation/register_page.dart`, documentation juridique.
 
-**Tests :** 123 tests backend et 61 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance et les cascades. La rétention des backups hébergés nécessite une vérification opérationnelle.
+**Tests :** 124 tests backend et 61 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance et les cascades. La rétention des backups hébergés nécessite une vérification opérationnelle.
 
-**État :** export et cycle de suppression codés selon le délai de 7 jours choisi. Restent la validation juridique des documents, le suivi du consentement santé et la configuration/récette des backups Render.
+**État :** export, cycle de suppression de 7 jours et historique versionné du consentement santé implémentés. Restent la validation juridique des documents et la configuration/récette des backups Render.
 
 ### Phase 1 — Parcours de compte et préparation du lancement
 

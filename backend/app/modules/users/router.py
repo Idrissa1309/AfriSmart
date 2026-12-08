@@ -39,11 +39,12 @@ from app.models.session import (
     PasswordResetToken,
     UserSession,
 )
-from app.models.user import Role, User, UserPreference, user_roles
+from app.models.user import HealthConsentEvent, Role, User, UserPreference, user_roles
 
 from .schemas import (
     AccountDeletionCancelIn,
     AccountDeletionOut,
+    HealthConsentEventOut,
     PreferencesOut,
     PreferencesUpdateIn,
     RolesUpdateIn,
@@ -54,6 +55,8 @@ from .schemas import (
 
 router = APIRouter(prefix="/users", tags=["users"])
 ACCOUNT_DELETION_GRACE_PERIOD = timedelta(days=7)
+# Increment when the health-tracking consent notice or its purpose changes.
+HEALTH_TRACKING_CONSENT_VERSION = "health-tracking-v1"
 logger = logging.getLogger(__name__)
 
 
@@ -229,9 +232,21 @@ async def update_preferences(
         prefs.module_flags = data.module_flags
     if data.notification_prefs is not None:
         prefs.notification_prefs = data.notification_prefs
-    if data.health_tracking_consent is not None:
+    if (
+        data.health_tracking_consent is not None
+        and data.health_tracking_consent != prefs.health_tracking_consent
+    ):
+        changed_at = _now()
         prefs.health_tracking_consent = data.health_tracking_consent
-        prefs.health_consent_at = _now() if data.health_tracking_consent else None
+        prefs.health_consent_at = changed_at if data.health_tracking_consent else None
+        session.add(
+            HealthConsentEvent(
+                user_id=user.id,
+                action="granted" if data.health_tracking_consent else "revoked",
+                consent_version=HEALTH_TRACKING_CONSENT_VERSION,
+                recorded_at=changed_at,
+            )
+        )
     session.add(prefs)
     await session.commit()
     return PreferencesOut(
@@ -243,6 +258,28 @@ async def update_preferences(
         notification_prefs=prefs.notification_prefs or {},
         health_tracking_consent=prefs.health_tracking_consent,
     )
+
+
+@router.get(
+    "/me/health-consent-history",
+    response_model=list[HealthConsentEventOut],
+)
+async def list_health_consent_history(
+    user: CurrentUser, session: SessionDep
+) -> list[HealthConsentEventOut]:
+    result = await session.execute(
+        select(HealthConsentEvent)
+        .where(HealthConsentEvent.user_id == user.id)
+        .order_by(HealthConsentEvent.recorded_at, HealthConsentEvent.id)
+    )
+    return [
+        HealthConsentEventOut(
+            action=event.action,
+            consent_version=event.consent_version,
+            recorded_at=event.recorded_at,
+        )
+        for event in result.scalars()
+    ]
 
 
 @router.get("/me/sessions", response_model=list[SessionOut])
@@ -361,6 +398,15 @@ async def export_data(
         .where(AuditLog.actor_user_id == user.id)
         .order_by(AuditLog.created_at)
     )
+    health_consent_result = await session.execute(
+        select(
+            HealthConsentEvent.action,
+            HealthConsentEvent.consent_version,
+            HealthConsentEvent.recorded_at,
+        )
+        .where(HealthConsentEvent.user_id == user.id)
+        .order_by(HealthConsentEvent.recorded_at, HealthConsentEvent.id)
+    )
 
     account = UserOut.from_user(user).model_dump()
     account["accepted_terms_at"] = user.accepted_terms_at
@@ -394,6 +440,14 @@ async def export_data(
     return jsonable_encoder({
         "user": account,
         "preferences": preferences,
+        "health_consent_history": [
+            {
+                "action": row.action,
+                "consent_version": row.consent_version,
+                "recorded_at": row.recorded_at,
+            }
+            for row in health_consent_result
+        ],
         "sessions": [
             SessionOut.from_session(item).model_dump()
             for item in sessions_result.scalars()

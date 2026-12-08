@@ -57,6 +57,9 @@ async def test_preferences_get_update_and_consent(client):
     assert initial.status_code == 200
     assert initial.json()["currency"] == "XOF"
     assert initial.json()["health_tracking_consent"] is False
+    history = await client.get(f"{USERS}/me/health-consent-history", headers=headers)
+    assert history.status_code == 200
+    assert history.json() == []
 
     updated = await client.patch(
         f"{USERS}/me/preferences",
@@ -68,9 +71,61 @@ async def test_preferences_get_update_and_consent(client):
     assert body["module_flags"] == {"agriculture": True}
     assert body["health_tracking_consent"] is True
 
+    history = await client.get(f"{USERS}/me/health-consent-history", headers=headers)
+    assert history.status_code == 200
+    grant = history.json()[0]
+    assert grant["action"] == "granted"
+    assert grant["consent_version"] == "health-tracking-v1"
+    assert grant["recorded_at"]
+
+    repeated = await client.patch(
+        f"{USERS}/me/preferences",
+        headers=headers,
+        json={"health_tracking_consent": True},
+    )
+    assert repeated.status_code == 200
+    history = await client.get(f"{USERS}/me/health-consent-history", headers=headers)
+    assert len(history.json()) == 1
+
+    revoked = await client.patch(
+        f"{USERS}/me/preferences",
+        headers=headers,
+        json={"health_tracking_consent": False},
+    )
+    assert revoked.status_code == 200
+    assert revoked.json()["health_tracking_consent"] is False
+    history = await client.get(f"{USERS}/me/health-consent-history", headers=headers)
+    assert [event["action"] for event in history.json()] == ["granted", "revoked"]
+
     export = await client.get(f"{USERS}/me/export", headers=headers)
     assert export.status_code == 200
-    assert export.json()["preferences"]["health_tracking_consent"] is True
+    assert export.json()["preferences"]["health_tracking_consent"] is False
+    assert [event["action"] for event in export.json()["health_consent_history"]] == [
+        "granted",
+        "revoked",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_health_consent_history_is_private_to_the_user(client):
+    _, owner_headers = await setup_user(client, "consent-owner@example.sn")
+    _, other_headers = await setup_user(client, "consent-other@example.sn")
+
+    granted = await client.patch(
+        f"{USERS}/me/preferences",
+        headers=owner_headers,
+        json={"health_tracking_consent": True},
+    )
+    assert granted.status_code == 200
+
+    owner_history = await client.get(
+        f"{USERS}/me/health-consent-history", headers=owner_headers
+    )
+    other_history = await client.get(
+        f"{USERS}/me/health-consent-history", headers=other_headers
+    )
+    assert len(owner_history.json()) == 1
+    assert other_history.json() == []
 
 
 @pytest.mark.asyncio
