@@ -22,8 +22,6 @@ String roleLabel(AppLocalizations l10n, String code) => switch (code) {
       _ => code,
     };
 
-enum _AdminTab { utilisateurs, contenus, statistiques, parametres }
-
 class AdminPage extends ConsumerStatefulWidget {
   const AdminPage({super.key});
 
@@ -32,25 +30,6 @@ class AdminPage extends ConsumerStatefulWidget {
 }
 
 class _AdminPageState extends ConsumerState<AdminPage> {
-  _AdminTab _tab = _AdminTab.utilisateurs;
-
-  Future<void> _showNewUserDialog() async {
-    final l10n = AppLocalizations.of(context)!;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.adminNewUser),
-        content: Text(l10n.adminRegisterHint),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.cancel),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -114,39 +93,6 @@ class _AdminPageState extends ConsumerState<AdminPage> {
                               ),
                             ],
                           ),
-                          Material(
-                            color: AfColors.brandPrimary,
-                            borderRadius: BorderRadius.circular(999),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(999),
-                              onTap: _showNewUserDialog,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 12,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.add,
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      l10n.adminNewUser,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ],
@@ -155,22 +101,8 @@ class _AdminPageState extends ConsumerState<AdminPage> {
               ),
             ),
             const SizedBox(height: 12),
-            _AdminTabBar(
-              active: _tab,
-              onSelect: (value) => setState(() => _tab = value),
-              trailing: _AdminSearchField(visible: _tab == _AdminTab.utilisateurs),
-            ),
-            Expanded(
-              child: switch (_tab) {
-                _AdminTab.utilisateurs => const _UsersTable(),
-                _ => Center(
-                    child: AfEmptyState(
-                      icon: Icons.construction_outlined,
-                      message: l10n.modulePlaceholderTitle,
-                    ),
-                  ),
-              },
-            ),
+            const _AdminUsersToolbar(),
+            const Expanded(child: _UsersTable()),
           ],
         ),
       ),
@@ -179,13 +111,10 @@ class _AdminPageState extends ConsumerState<AdminPage> {
 }
 
 class _AdminSearchField extends ConsumerWidget {
-  final bool visible;
-
-  const _AdminSearchField({required this.visible});
+  const _AdminSearchField();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!visible) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       width: 280,
@@ -199,26 +128,12 @@ class _AdminSearchField extends ConsumerWidget {
   }
 }
 
-class _AdminTabBar extends StatelessWidget {
-  final _AdminTab active;
-  final ValueChanged<_AdminTab> onSelect;
-  final Widget trailing;
-
-  const _AdminTabBar({
-    required this.active,
-    required this.onSelect,
-    required this.trailing,
-  });
+class _AdminUsersToolbar extends StatelessWidget {
+  const _AdminUsersToolbar();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tabs = {
-      _AdminTab.utilisateurs: l10n.adminTabUsers,
-      _AdminTab.contenus: l10n.adminTabContents,
-      _AdminTab.statistiques: l10n.adminTabStats,
-      _AdminTab.parametres: l10n.navSettings,
-    };
 
     return Column(
       children: [
@@ -227,47 +142,16 @@ class _AdminTabBar extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final entry in tabs.entries)
-                      Flexible(
-                        child: GestureDetector(
-                          onTap: () => onSelect(entry.key),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
-                            foregroundDecoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(
-                                  color: entry.key == active
-                                      ? AfColors.brandPrimary
-                                      : Colors.transparent,
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              entry.value,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: entry.key == active
-                                    ? FontWeight.w700
-                                    : FontWeight.w600,
-                                color: entry.key == active
-                                    ? AfColors.brandPrimary
-                                    : AfColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                child: Text(
+                  l10n.adminTabUsers,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AfColors.brandPrimary,
+                  ),
                 ),
               ),
-              trailing,
+              const _AdminSearchField(),
             ],
           ),
         ),

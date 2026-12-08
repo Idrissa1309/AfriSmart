@@ -111,17 +111,17 @@ et planifiée quotidiennement par GitHub Actions, est préparée dans
 `.github/workflows/backup-render-postgres.yml` et
 `infrastructure/docker/scripts/backup-render-postgres-to-r2.sh`. Elle n’est pas active
 tant que les secrets/variables Actions, l’accès externe Render et la règle de rétention
-R2 ne sont pas configurés et vérifiés.
+R2 ne sont pas configurés et vérifiés. Le guide détaillé de configuration et de
+restauration est dans [docs/operations/guide-sauvegarde-render-r2.md](docs/operations/guide-sauvegarde-render-r2.md).
 
 Dans **Settings → Secrets and variables → Actions**, créer les secrets
 `RENDER_DATABASE_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, et les variables
 `R2_ACCOUNT_ID`, `R2_BUCKET`, `AGE_RECIPIENT` (clé publique `age` uniquement). Le job
 reste ignoré tant que la variable `BACKUP_ENABLED` n’est pas exactement `true` ; ne la
 définir qu’après configuration des secrets, de la connectivité et de l’expiration R2.
-Le jeton
-R2 doit être limité au bucket de sauvegarde et autoriser lecture/écriture d’objets afin
-que le workflow puisse lister et supprimer les anciens dumps. Le workflow ne reçoit
-jamais la clé privée `age` : la conserver hors ligne pour la restauration.
+Le jeton R2 doit être limité au bucket de sauvegarde et autoriser lecture/écriture
+d’objets afin que le workflow puisse lister et supprimer les anciens dumps. Le workflow
+ne reçoit jamais la clé privée `age` : la conserver hors ligne pour la restauration.
 
 Créer dans R2 une [règle de cycle de vie](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
 qui supprime après 7 jours les objets sous le préfixe `afrismart/postgres/`. Le script

@@ -98,6 +98,23 @@ void main() {
     expect(find.text('Administrateur'), findsOneWidget);
   });
 
+  testWidgets('administration : seules les actions implémentées sont proposées',
+      (tester) async {
+    await tester.pumpWidget(_wrap(_FakeAdminRepository()));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AdminPage)),
+    )!;
+
+    expect(find.text(l10n.adminTabUsers), findsOneWidget);
+    expect(find.text(l10n.adminTabContents), findsNothing);
+    expect(find.text(l10n.adminTabStats), findsNothing);
+    expect(find.text(l10n.navSettings), findsNothing);
+    expect(find.text(l10n.adminNewUser), findsNothing);
+    expect(find.byIcon(Icons.construction_outlined), findsNothing);
+  });
+
   testWidgets('administration : changement de rôle enregistré',
       (tester) async {
     final repository = _FakeAdminRepository();
