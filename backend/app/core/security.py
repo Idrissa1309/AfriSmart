@@ -35,11 +35,12 @@ def hash_ip(ip: str) -> str:
     return hashlib.sha256(f"{settings.jwt_secret}:{ip}".encode()).hexdigest()
 
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(user_id: str, token_version: int = 0) -> str:
     now = datetime.now(timezone.utc)
     payload: dict[str, Any] = {
         "sub": user_id,
         "type": "access",
+        "ver": token_version,
         "iat": now,
         "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
     }

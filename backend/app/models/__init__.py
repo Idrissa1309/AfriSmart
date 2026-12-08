@@ -28,7 +28,12 @@ from app.models.health import (
     PersonalMeasurement,
     SOURCE_KINDS,
 )
-from app.models.session import EmailVerificationToken, PasswordResetToken, UserSession
+from app.models.session import (
+    AccountDeletionToken,
+    EmailVerificationToken,
+    PasswordResetToken,
+    UserSession,
+)
 from app.models.notification import Notification
 from app.models.user import (
     Permission,
@@ -41,6 +46,7 @@ from app.models.user import (
 
 __all__ = [
     "Activity",
+    "AccountDeletionToken",
     "AiRequestLog",
     "AuditLog",
     "BENEFIT_LEVELS",

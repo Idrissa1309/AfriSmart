@@ -1,13 +1,17 @@
-from datetime import datetime, timezone
+import hashlib
+import logging
+import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Any, Sequence
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Query, Request, Response, status
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import or_, select
 
 from app.core.audit import write_audit
 from app.core.deps import CurrentUser, SessionDep
+from app.core.email import EmailDeliveryError, send_account_deletion_email
 from app.core.errors import (
     conflict_error,
     forbidden_error,
@@ -29,10 +33,17 @@ from app.models.audit import AuditLog
 from app.models.botanical import BotanicalPlant
 from app.models.health import HealthDisease, PersonalHealthNote, PersonalMeasurement
 from app.models.notification import Notification
-from app.models.session import EmailVerificationToken, PasswordResetToken, UserSession
-from app.models.user import Role, User, UserPreference
+from app.models.session import (
+    AccountDeletionToken,
+    EmailVerificationToken,
+    PasswordResetToken,
+    UserSession,
+)
+from app.models.user import Role, User, UserPreference, user_roles
 
 from .schemas import (
+    AccountDeletionCancelIn,
+    AccountDeletionOut,
     PreferencesOut,
     PreferencesUpdateIn,
     RolesUpdateIn,
@@ -42,6 +53,8 @@ from .schemas import (
 )
 
 router = APIRouter(prefix="/users", tags=["users"])
+ACCOUNT_DELETION_GRACE_PERIOD = timedelta(days=7)
+logger = logging.getLogger(__name__)
 
 
 def _now() -> datetime:
@@ -421,18 +434,60 @@ async def export_data(
     })
 
 
-@router.delete("/me", status_code=204)
+@router.delete(
+    "/me",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=AccountDeletionOut,
+)
 async def delete_me(
     user: CurrentUser,
     session: SessionDep,
     request: Request,
-) -> None:
-    user.deleted_at = _now()
+    response: Response,
+) -> AccountDeletionOut:
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Pragma"] = "no-cache"
+    now = _now()
+    if "admin" in user.role_codes:
+        admins = await session.execute(
+            select(User.id)
+            .join(user_roles, user_roles.c.user_id == User.id)
+            .join(Role, Role.id == user_roles.c.role_id)
+            .where(
+                Role.code == "admin",
+                User.status == "active",
+                User.deleted_at.is_(None),
+            )
+            .with_for_update()
+        )
+        if len(admins.scalars().all()) <= 1:
+            raise conflict_error("Le dernier administrateur ne peut pas supprimer son compte")
+
+    user.deleted_at = now
+    user.token_version += 1
     result = await session.execute(
         select(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
     )
     for user_session in result.scalars():
-        user_session.revoked_at = _now()
+        user_session.revoked_at = now
+    reset_tokens = await session.execute(
+        select(PasswordResetToken).where(
+            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.used_at.is_(None),
+        )
+    )
+    for token in reset_tokens.scalars():
+        token.used_at = now
+
+    cancellation_token = secrets.token_urlsafe(32)
+    purge_at = now + ACCOUNT_DELETION_GRACE_PERIOD
+    session.add(
+        AccountDeletionToken(
+            user_id=user.id,
+            token_hash=hashlib.sha256(cancellation_token.encode()).hexdigest(),
+            expires_at=purge_at,
+        )
+    )
     session.add(user)
     await write_audit(
         session,
@@ -444,6 +499,76 @@ async def delete_me(
     )
     await session.commit()
 
+    email_sent = False
+    if user.email and user.email_verified_at is not None:
+        try:
+            await send_account_deletion_email(user.email, cancellation_token)
+        except EmailDeliveryError as exc:
+            logger.warning(
+                "account_deletion_cancellation_email_failed",
+                extra={
+                    "user_id": str(user.id),
+                    "failure_type": exc.failure_type,
+                    "status_code": exc.status_code,
+                },
+            )
+        else:
+            email_sent = True
+
+    return AccountDeletionOut(
+        cancellation_token=cancellation_token,
+        purge_at=purge_at,
+        cancellation_email_sent=email_sent,
+    )
+
+
+@router.post("/deletion/cancel", status_code=status.HTTP_204_NO_CONTENT)
+async def cancel_account_deletion(
+    data: AccountDeletionCancelIn,
+    session: SessionDep,
+    request: Request,
+) -> Response:
+    now = _now()
+    token_hash = hashlib.sha256(data.cancellation_token.encode()).hexdigest()
+    result = await session.execute(
+        select(AccountDeletionToken).where(
+            AccountDeletionToken.token_hash == token_hash,
+            AccountDeletionToken.used_at.is_(None),
+            AccountDeletionToken.expires_at > now,
+        )
+    )
+    deletion_token = result.scalar_one_or_none()
+    if deletion_token is None:
+        raise validation_error("Code d’annulation invalide ou expiré")
+
+    user_result = await session.execute(
+        select(User).where(User.id == deletion_token.user_id).with_for_update()
+    )
+    deleted_user = user_result.scalar_one_or_none()
+    if deleted_user is None or deleted_user.deleted_at is None:
+        raise validation_error("Code d’annulation invalide ou expiré")
+
+    deleted_user.deleted_at = None
+    deletion_token.used_at = now
+    other_tokens = await session.execute(
+        select(AccountDeletionToken).where(
+            AccountDeletionToken.user_id == deleted_user.id,
+            AccountDeletionToken.used_at.is_(None),
+        )
+    )
+    for token in other_tokens.scalars():
+        token.used_at = now
+    session.add(deleted_user)
+    await write_audit(
+        session,
+        action="user.deletion_cancelled",
+        actor_user_id=deleted_user.id,
+        entity_type="user",
+        entity_id=str(deleted_user.id),
+        request_id=getattr(request.state, "request_id", None),
+    )
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 async def _get_or_create_preferences(user: User, session: SessionDep) -> UserPreference:
     result = await session.execute(

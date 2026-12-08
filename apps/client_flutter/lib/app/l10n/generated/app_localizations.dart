@@ -2266,6 +2266,90 @@ abstract class AppLocalizations {
   /// **'La gestion avancée des sessions arrive bientôt. Vous pouvez vous déconnecter de cet appareil ci-dessous.'**
   String get profileSecurityNote;
 
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get profileDeleteAccount;
+
+  /// No description provided for @profileDeleteAccountConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programmer la suppression du compte ?'**
+  String get profileDeleteAccountConfirmTitle;
+
+  /// No description provided for @profileDeleteAccountConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte sera bloqué immédiatement. La suppression définitive, y compris vos données et fiches éditoriales, aura lieu après un délai de grâce de 7 jours. Vous pourrez annuler avec le code de récupération.'**
+  String get profileDeleteAccountConfirmBody;
+
+  /// No description provided for @profileDeleteAccountScheduled.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suppression est programmée pour le {date}. Votre compte est bloqué. Vous pouvez annuler la demande pendant 7 jours avec le code ci-dessous.'**
+  String profileDeleteAccountScheduled(String date);
+
+  /// No description provided for @profileDeleteAccountToken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code d’annulation : {token}'**
+  String profileDeleteAccountToken(String token);
+
+  /// No description provided for @profileDeleteAccountTokenLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code d’annulation'**
+  String get profileDeleteAccountTokenLabel;
+
+  /// No description provided for @profileDeleteAccountEmailSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une copie du code a été envoyée à votre adresse email vérifiée.'**
+  String get profileDeleteAccountEmailSent;
+
+  /// No description provided for @profileDeleteAccountEmailNotSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun email vérifié n’est associé à ce compte. Conservez ce code dans un endroit sûr.'**
+  String get profileDeleteAccountEmailNotSent;
+
+  /// No description provided for @profileCancelDeletion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler une suppression'**
+  String get profileCancelDeletion;
+
+  /// No description provided for @profileCancelDeletionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la suppression du compte'**
+  String get profileCancelDeletionTitle;
+
+  /// No description provided for @profileCancelDeletionInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code d’annulation reçu par email ou enregistré sur cet appareil.'**
+  String get profileCancelDeletionInstructions;
+
+  /// No description provided for @profileCancelDeletionSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande de suppression a été annulée. Vous pouvez vous connecter.'**
+  String get profileCancelDeletionSuccess;
+
+  /// No description provided for @profileDeleteAccountError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de programmer la suppression du compte.'**
+  String get profileDeleteAccountError;
+
+  /// No description provided for @profileCancelDeletionError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’annuler la suppression. Vérifiez le code et son délai de validité.'**
+  String get profileCancelDeletionError;
+
   /// No description provided for @adminNewUser.
   ///
   /// In fr, this message translates to:

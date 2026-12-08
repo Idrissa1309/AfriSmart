@@ -17,4 +17,7 @@ PGPASSWORD="${POSTGRES_PASSWORD}" pg_dump \
   -f "${file}"
 
 sha256sum "${file}" > "${file}.sha256"
+find /backups -maxdepth 1 -type f \
+  \( -name 'afrismart-*.dump' -o -name 'afrismart-*.dump.sha256' \) \
+  -mmin +10080 -delete
 echo "${file}"

@@ -158,6 +158,31 @@ class AuthRepository {
     }
   }
 
+  Future<Map<String, dynamic>> requestAccountDeletion() async {
+    try {
+      final result = await _api.requestAccountDeletion();
+      await _store.saveDeletionCancellationToken(
+        result['cancellation_token'] as String,
+      );
+      await _store.clear();
+      return result;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<String?> readDeletionCancellationToken() =>
+      _store.readDeletionCancellationToken();
+
+  Future<void> cancelAccountDeletion(String cancellationToken) async {
+    try {
+      await _api.cancelAccountDeletion(cancellationToken);
+      await _store.clearDeletionCancellationToken();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<String?> requestEmailVerification() async {
     try {
       final data = await _api.requestEmailVerification();

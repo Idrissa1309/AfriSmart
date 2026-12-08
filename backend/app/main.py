@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai.lifecycle import ensure_rag_corpus
 from app.core.config import settings
-from app.core.database import engine
+from app.core.database import SessionLocal, engine
 from app.core.errors import AppError, app_error_handler, generic_error_handler
 from app.core.rate_limit import check_rate_limit_backend, close_rate_limit_client
 from app.core.observability import configure_json_logging
@@ -24,17 +24,46 @@ from app.modules.botany.router import router as botany_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.health.router import router as health_router
 from app.modules.notifications.router import router as notifications_router
+from app.modules.users.deletion import purge_expired_account_deletions
 from app.modules.users.router import router as users_router
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    purge_task: asyncio.Task | None = None
     try:
         # Amorçage idempotent : n'indexe que si le corpus est vide (base neuve).
         await ensure_rag_corpus()
+        purge_task = asyncio.create_task(_account_deletion_purge_loop())
         yield
     finally:
+        if purge_task is not None:
+            purge_task.cancel()
+            try:
+                await purge_task
+            except asyncio.CancelledError:
+                pass
         await close_rate_limit_client()
+
+
+async def _account_deletion_purge_loop() -> None:
+    while True:
+        try:
+            async with SessionLocal() as session:
+                deleted_count = await purge_expired_account_deletions(session)
+                await session.commit()
+        except SQLAlchemyError as exc:
+            logging.getLogger("afrismart.account_deletion").error(
+                "expired_account_purge_failed",
+                extra={"error_type": type(exc).__name__},
+            )
+        else:
+            if deleted_count:
+                logging.getLogger("afrismart.account_deletion").info(
+                    "expired_accounts_purged",
+                    extra={"count": deleted_count},
+                )
+        await asyncio.sleep(3600)
 
 
 app = FastAPI(

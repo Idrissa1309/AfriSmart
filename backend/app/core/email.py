@@ -68,6 +68,29 @@ async def send_email_verification_email(
     await _send_email(payload, transport=transport)
 
 
+async def send_account_deletion_email(
+    recipient: str,
+    token: str,
+    *,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> None:
+    payload = {
+        "from": settings.email_from,
+        "to": [recipient],
+        "subject": "Demande de suppression de votre compte AfriSmart",
+        "text": (
+            "Votre compte AfriSmart est désactivé et sa suppression définitive est "
+            "prévue dans 7 jours.\n\n"
+            "Pour annuler cette demande, saisissez ce code dans l’écran de connexion :\n"
+            f"{token}\n\n"
+            "Si vous n'êtes pas à l'origine de cette demande, utilisez immédiatement "
+            "ce code pour la révoquer."
+        ),
+    }
+
+    await _send_email(payload, transport=transport)
+
+
 async def _send_email(
     payload: dict[str, object],
     *,

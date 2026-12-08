@@ -34,7 +34,7 @@ async def get_current_user(
         select(User).where(User.id == user_id, User.deleted_at.is_(None), User.status == "active")
     )
     user = result.scalar_one_or_none()
-    if user is None:
+    if user is None or payload.get("ver", 0) != user.token_version:
         raise auth_error("Compte indisponible")
     return user
 

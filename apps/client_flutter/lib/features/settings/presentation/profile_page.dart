@@ -32,6 +32,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   bool _saving = false;
   bool _verifyingEmail = false;
   bool _exportingData = false;
+  bool _deletingAccount = false;
   String? _error;
   _ProfileTab _tab = _ProfileTab.informations;
 
@@ -127,10 +128,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 child: Text(l10n.cancel),
               ),
               FilledButton(
-                onPressed: () => Navigator.pop(
-                  dialogContext,
-                  codeController.text.trim(),
-                ),
+                onPressed: () =>
+                    Navigator.pop(dialogContext, codeController.text.trim()),
                 child: Text(l10n.profileEmailVerificationConfirm),
               ),
             ],
@@ -210,12 +209,79 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     }
   }
 
+  Future<void> _deleteAccount() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await AfConfirmDialog.show(
+      context,
+      title: l10n.profileDeleteAccountConfirmTitle,
+      body: l10n.profileDeleteAccountConfirmBody,
+      confirmLabel: l10n.profileDeleteAccount,
+      cancelLabel: l10n.cancel,
+      danger: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _deletingAccount = true);
+    try {
+      final result = await ref
+          .read(authControllerProvider.notifier)
+          .requestAccountDeletion();
+      if (!mounted) return;
+
+      final purgeDate = DateTime.parse(
+        result['purge_at'] as String,
+      ).toLocal().toString();
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.profileDeleteAccount),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.profileDeleteAccountScheduled(purgeDate)),
+              const SizedBox(height: 12),
+              SelectableText(
+                l10n.profileDeleteAccountToken(
+                  result['cancellation_token'] as String,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                result['cancellation_email_sent'] == true
+                    ? l10n.profileDeleteAccountEmailSent
+                    : l10n.profileDeleteAccountEmailNotSent,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.cancel),
+            ),
+          ],
+        ),
+      );
+      if (mounted) {
+        ref.read(authControllerProvider.notifier).forceLogout();
+      }
+    } on ApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _deletingAccount = false);
+    }
+  }
+
   String _roleLabel(AppLocalizations l10n, String role) => switch (role) {
-        'admin' => l10n.adminRoleAdmin,
-        'expert' => l10n.adminRoleExpert,
-        'contributor' => l10n.adminRoleContributor,
-        _ => l10n.adminRoleUser,
-      };
+    'admin' => l10n.adminRoleAdmin,
+    'expert' => l10n.adminRoleExpert,
+    'contributor' => l10n.adminRoleContributor,
+    _ => l10n.adminRoleUser,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -259,14 +325,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             Expanded(
               child: switch (_tab) {
                 _ProfileTab.informations => _buildInformations(
-                    l10n: l10n,
-                    name: name,
-                    contact: contact,
-                    hasEmail: hasEmail,
-                    emailVerified: emailVerified,
-                    roles: List<String>.from(roles),
-                    initials: initials,
-                  ),
+                  l10n: l10n,
+                  name: name,
+                  contact: contact,
+                  hasEmail: hasEmail,
+                  emailVerified: emailVerified,
+                  roles: List<String>.from(roles),
+                  initials: initials,
+                ),
                 _ProfileTab.preferences => const _PreferencesTab(),
                 _ProfileTab.securite => _buildSecurite(l10n, isAdmin),
               },
@@ -295,7 +361,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         color: AfColors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
-          BoxShadow(color: Color(0x0F000000), blurRadius: 24, offset: Offset(0, 8)),
+          BoxShadow(
+            color: Color(0x0F000000),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
         ],
       ),
       child: Column(
@@ -396,9 +466,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             borderRadius: BorderRadius.circular(999),
             child: InkWell(
               borderRadius: BorderRadius.circular(999),
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.comingSoon)),
-              ),
+              onTap: () => ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(l10n.comingSoon))),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -425,7 +495,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         color: AfColors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
-          BoxShadow(color: Color(0x0F000000), blurRadius: 24, offset: Offset(0, 8)),
+          BoxShadow(
+            color: Color(0x0F000000),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
         ],
       ),
       child: Form(
@@ -443,20 +517,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               label: l10n.fieldEmail,
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              validator: (value) =>
-                  (value == null || value.trim().isEmpty)
-                      ? null
-                      : Validators.email(value),
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? null
+                  : Validators.email(value),
             ),
             const SizedBox(height: 14),
             AfTextField(
               label: l10n.fieldPhone,
               controller: _phone,
               keyboardType: TextInputType.phone,
-              validator: (value) =>
-                  (value == null || value.trim().isEmpty)
-                      ? null
-                      : Validators.identifier(value),
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? null
+                  : Validators.identifier(value),
             ),
             const SizedBox(height: 14),
             Text(
@@ -471,8 +543,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             InputDecorator(
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                contentPadding:
-                    EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
               ),
               child: Text(l10n.settingsLanguageValue),
             ),
@@ -513,11 +587,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               ],
             )
           : Column(
-              children: [
-                identityCard,
-                const SizedBox(height: 16),
-                formCard,
-              ],
+              children: [identityCard, const SizedBox(height: 16), formCard],
             ),
     );
   }
@@ -608,6 +678,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   width: double.infinity,
                   height: 48,
                   child: AfButton(
+                    label: l10n.profileDeleteAccount,
+                    loading: _deletingAccount,
+                    variant: AfButtonVariant.danger,
+                    onPressed: _deleteAccount,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: AfButton(
                     label: l10n.logout,
                     variant: AfButtonVariant.danger,
                     onPressed: _logout,
@@ -637,8 +718,7 @@ class _PreferencesTab extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: prefsAsync.when(
             loading: () => const Center(
-              child:
-                  CircularProgressIndicator(color: AfColors.brandPrimary),
+              child: CircularProgressIndicator(color: AfColors.brandPrimary),
             ),
             error: (error, _) => Center(
               child: AfEmptyState(
@@ -685,8 +765,10 @@ class _ProfileTabBar extends StatelessWidget {
                 GestureDetector(
                   onTap: () => onSelect(entry.key),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     foregroundDecoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(

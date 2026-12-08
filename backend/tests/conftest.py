@@ -20,6 +20,7 @@ from app.main import app  # noqa: E402
 def _disable_sqlite_driver_transaction_management(dbapi_connection, _):
     if engine.dialect.name == "sqlite":
         dbapi_connection.isolation_level = None
+        dbapi_connection.execute("PRAGMA foreign_keys=ON")
 
 
 @event.listens_for(engine.sync_engine, "begin")

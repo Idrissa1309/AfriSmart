@@ -79,3 +79,13 @@ class SessionOut(BaseModel):
             revoked_at=s.revoked_at,
             created_at=s.created_at,
         )
+
+
+class AccountDeletionOut(BaseModel):
+    cancellation_token: str
+    purge_at: datetime
+    cancellation_email_sent: bool
+
+
+class AccountDeletionCancelIn(BaseModel):
+    cancellation_token: str = Field(min_length=32, max_length=128)

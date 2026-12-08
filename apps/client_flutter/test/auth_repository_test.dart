@@ -34,6 +34,20 @@ class _MemTokenStore extends TokenStore {
     values['access_token'] = null;
     values['refresh_token'] = null;
   }
+
+  @override
+  Future<String?> readDeletionCancellationToken() async =>
+      values['account_deletion_cancellation_token'];
+
+  @override
+  Future<void> saveDeletionCancellationToken(String token) async {
+    values['account_deletion_cancellation_token'] = token;
+  }
+
+  @override
+  Future<void> clearDeletionCancellationToken() async {
+    values['account_deletion_cancellation_token'] = null;
+  }
 }
 
 class _StubAdapter implements HttpClientAdapter {
@@ -238,6 +252,48 @@ void main() {
 
     expect(store.values['access_token'], isNull);
     expect(store.values['refresh_token'], isNull);
+  });
+
+  test(
+    'la demande de suppression conserve le code et efface la session locale',
+    () async {
+      final adapter = _StubAdapter({
+        'DELETE /users/me': (
+          202,
+          {
+            'cancellation_token': 'one-time-code',
+            'purge_at': '2026-12-14T12:00:00Z',
+            'cancellation_email_sent': true,
+          },
+        ),
+      });
+      final store = _MemTokenStore();
+      await store.save(accessToken: 'access-v1', refreshToken: 'refresh-v1');
+      final repository = _repository(store, adapter);
+
+      final result = await repository.requestAccountDeletion();
+
+      expect(result['cancellation_email_sent'], isTrue);
+      expect(
+        store.values['account_deletion_cancellation_token'],
+        'one-time-code',
+      );
+      expect(store.values['access_token'], isNull);
+      expect(store.values['refresh_token'], isNull);
+    },
+  );
+
+  test('annuler la suppression efface le code local après succès', () async {
+    final adapter = _StubAdapter({'POST /users/deletion/cancel': (204, {})});
+    final store = _MemTokenStore()
+      ..values['account_deletion_cancellation_token'] = 'one-time-code';
+    final repository = _repository(store, adapter);
+
+    await repository.cancelAccountDeletion('one-time-code');
+
+    expect(store.values['account_deletion_cancellation_token'], isNull);
+    expect(adapter.requests.single.$1, 'POST /users/deletion/cancel');
+    expect(adapter.requests.single.$2, {'cancellation_token': 'one-time-code'});
   });
 
   test('login en échec lève ApiException et ne sauvegarde rien', () async {

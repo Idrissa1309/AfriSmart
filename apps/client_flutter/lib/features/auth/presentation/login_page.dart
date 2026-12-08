@@ -6,6 +6,7 @@ import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/router/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/af_button.dart';
 import '../../../shared/widgets/af_text_field.dart';
@@ -44,6 +45,74 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           password: _password.text,
           rememberMe: _rememberMe,
         );
+  }
+
+  Future<void> _cancelAccountDeletion(AppLocalizations l10n) async {
+    final controller = ref.read(authControllerProvider.notifier);
+    final tokenController = TextEditingController(
+      text: await controller.readDeletionCancellationToken() ?? '',
+    );
+    if (!mounted) {
+      tokenController.dispose();
+      return;
+    }
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.profileCancelDeletionTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.profileCancelDeletionInstructions),
+              const SizedBox(height: 12),
+              TextField(
+                controller: tokenController,
+                decoration: InputDecoration(
+                  labelText: l10n.profileDeleteAccountTokenLabel,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(
+                dialogContext,
+              ).pop(tokenController.text.trim().isNotEmpty),
+              child: Text(l10n.profileCancelDeletion),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+
+      await controller.cancelAccountDeletion(tokenController.text.trim());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.profileCancelDeletionSuccess)),
+        );
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error.code == 'VALIDATION'
+                  ? l10n.profileCancelDeletionError
+                  : error.message,
+            ),
+          ),
+        );
+      }
+    } finally {
+      tokenController.dispose();
+    }
   }
 
   @override
@@ -159,31 +228,40 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
         ],
       ),
-      footer: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            child: Text(
-              l10n.noAccountQuestion,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AfColors.textSecondary,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.noAccountQuestion,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AfColors.textSecondary,
+                  ),
+                ),
               ),
-            ),
+              TextButton(
+                onPressed: () => context.go(Routes.register),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                child: Text(
+                  l10n.createAccount,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AfColors.brandPrimary,
+                  ),
+                ),
+              ),
+            ],
           ),
           TextButton(
-            onPressed: () => context.go(Routes.register),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-            ),
-            child: Text(
-              l10n.createAccount,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AfColors.brandPrimary,
-              ),
-            ),
+            onPressed: () => _cancelAccountDeletion(l10n),
+            child: Text(l10n.profileCancelDeletion),
           ),
         ],
       ),

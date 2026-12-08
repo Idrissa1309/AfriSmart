@@ -57,7 +57,10 @@ fonctionnalités concernées sont reportées (détail §6).
 | `GET/PATCH /api/v1/users/me/preferences` | authentifié | préférences et consentement santé horodaté. |
 | `GET /api/v1/users/me/sessions` · `DELETE /api/v1/users/me/sessions/{id}` | authentifié | sessions et révocation. |
 | `GET /api/v1/users/me/export` | authentifié | téléchargement JSON du profil, préférences, sessions (sans jetons), données agricoles détenues, données santé personnelles, contenus éditoriaux créés par l’utilisateur, conversations/messages IA, notifications et dates/actions d’audit. Réponse `no-store`; les mots de passe, empreintes de jetons, IP hachées et détails internes ne sont pas inclus. |
-| `DELETE /api/v1/users/me` | authentifié | procédure de suppression conforme (délais, audit). |
+| `DELETE /api/v1/users/me` | authentifié | bloque immédiatement le compte, révoque ses sessions et planifie la purge définitive à 7 jours ; renvoie un code d’annulation à usage unique et l’envoie par Resend si l’adresse est vérifiée. Le code est conservé haché côté serveur. |
+| `POST /api/v1/users/deletion/cancel` | public avec code secret | annule une demande non expirée ; le code ne peut être utilisé qu’une fois. Le client l’enregistre dans le stockage sécurisé et l’utilisateur peut le saisir depuis l’écran de connexion. |
+
+La purge est exécutée par le service API toutes les heures. Les clés étrangères suppriment les données détenues et les fiches éditoriales créées par le compte ; les références d’audit et de journaux IA prévues avec `SET NULL` survivent sans identifiant de compte. Le script de backup Docker supprime les dumps locaux et leurs sommes de contrôle âgés de plus de 7 jours lorsqu’il s’exécute. Planifier ce backup au moins quotidiennement. Les sauvegardes gérées par Render ou un fournisseur externe ne sont pas contrôlées par l’application et doivent recevoir une rétention équivalente dans leur configuration.
 | `GET /api/v1/users?q=&limit=&offset=` · `PATCH /api/v1/users/{id}/roles` | admin | liste filtrable et changement de rôles ; ces routes ne sont pas sous `/admin`. |
 
 ---

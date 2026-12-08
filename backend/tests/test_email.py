@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.core.email import (
     RESEND_EMAILS_URL,
     EmailDeliveryError,
+    send_account_deletion_email,
     send_email_verification_email,
     send_password_reset_email,
 )
@@ -76,3 +77,25 @@ async def test_email_verification_uses_resend_api(monkeypatch):
     assert payload["subject"] == "Vérification de votre adresse email AfriSmart"
     assert "123456" in payload["text"]
     assert "15 minutes" in payload["text"]
+
+
+@pytest.mark.asyncio
+async def test_account_deletion_email_contains_cancellation_token(monkeypatch):
+    requests = []
+    monkeypatch.setattr(settings, "resend_api_key", "re_test_secret")
+    monkeypatch.setattr(settings, "email_from", "AfriSmart <noreply@example.invalid>")
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json={"id": "email_delete"})
+
+    await send_account_deletion_email(
+        "user@example.invalid",
+        "one-time-cancellation-code",
+        transport=httpx.MockTransport(handler),
+    )
+
+    payload = json.loads(requests[0].content)
+    assert payload["to"] == ["user@example.invalid"]
+    assert "7 jours" in payload["text"]
+    assert "one-time-cancellation-code" in payload["text"]

@@ -50,7 +50,7 @@ Ne placez aucun secret backend dans Netlify ni dans le bundle Flutter.
 
 Documentation interactive : http://localhost:8000/api/docs
 
-Tests backend : `python -m pytest -q` (**87 tests** au dernier relevé ; SQLite via ASGI, sans service externe).
+Tests backend : `python -m pytest -q` (**123 tests** vérifiés le 7 décembre 2026 ; SQLite via ASGI, sans service externe).
 
 ### 3. Client Flutter
 
@@ -70,7 +70,7 @@ Pour Netlify, définir `AFRISMART_API_URL` dans les variables de build et lancer
 la même origine Netlify explicitement dans `AFRISMART_CORS_ORIGINS` côté backend.
 En release, le client refuse toute URL API qui n'utilise pas HTTPS.
 
-Qualité : `flutter analyze` · `flutter test --dart-define=AFRISMART_API_URL=https://api.example.org/api/v1` (**51 tests** au dernier relevé).
+Qualité : `flutter analyze` · `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` (**61 tests** vérifiés le 7 décembre 2026). L’URL `.invalid` est une valeur réservée aux tests et n’est pas contactée.
 
 ### Amorçage initial de l'administrateur
 
@@ -98,6 +98,11 @@ FastAPI (`/api/openapi.json`).
 | 3 — Santé | Maladies et workflow éditorial, sources, contacts d'urgence, notes et mesures personnelles avec consentement. | Endpoints dédiés à la prévention et à la nutrition. |
 | 4 — Botanique | Catalogue, recherche, fiches, niveaux de preuve et workflow éditorial des plantes. | Identification par image et endpoints dédiés aux préparations. |
 | 5 — IA | Assistant à quatre domaines, RAG, garde-fous, historique, citations et journaux de coûts. | Capacités avancées et fournisseurs vision ; les routes absentes listées dans l'API restent prévues. |
+
+Le profil permet de demander la suppression du compte : accès bloqué immédiatement,
+code à usage unique pour annuler pendant 7 jours, puis purge automatique des données
+et des fiches éditoriales créées par le compte. L’application ne contrôle pas les
+backups gérés par Render : configurer leur rétention à 7 jours maximum séparément.
 
 P3 complète la recette industrielle avec une CI Web/Android/iOS, des artefacts
 de build, des logs JSON corrélés par `X-Request-Id`, les audits opérationnels et

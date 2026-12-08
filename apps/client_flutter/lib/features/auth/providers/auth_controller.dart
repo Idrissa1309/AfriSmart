@@ -96,6 +96,19 @@ class AuthController extends AsyncNotifier<UserAccount?> {
     return ref.read(authRepositoryProvider).exportPersonalData();
   }
 
+  Future<Map<String, dynamic>> requestAccountDeletion() async {
+    return ref.read(authRepositoryProvider).requestAccountDeletion();
+  }
+
+  Future<String?> readDeletionCancellationToken() =>
+      ref.read(authRepositoryProvider).readDeletionCancellationToken();
+
+  Future<void> cancelAccountDeletion(String cancellationToken) async {
+    await ref
+        .read(authRepositoryProvider)
+        .cancelAccountDeletion(cancellationToken);
+  }
+
   Future<String?> requestEmailVerification() {
     return ref.read(authRepositoryProvider).requestEmailVerification();
   }

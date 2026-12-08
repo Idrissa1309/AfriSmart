@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 import uuid
 
 import pytest
@@ -18,8 +18,10 @@ from app.models.ai import AiRequestLog, Conversation, Message
 from app.models.botanical import BotanicalPlant
 from app.models.health import HealthDisease, PersonalHealthNote, PersonalMeasurement
 from app.models.notification import Notification
+from app.models.session import AccountDeletionToken
 from app.models.user import Role, User
 from app.models.audit import AuditLog
+from app.modules.users.deletion import purge_expired_account_deletions
 
 API = "/api/v1/auth"
 USERS = "/api/v1/users"
@@ -158,21 +160,6 @@ async def test_export_includes_personal_data_and_is_scoped_to_the_requesting_use
                 domain="general",
                 title="Conversation export",
             ),
-            Message(
-                id=message_id,
-                conversation_id=conversation_id,
-                role="user",
-                content="Question personnelle",
-            ),
-            AiRequestLog(
-                user_id=owner_id,
-                conversation_id=conversation_id,
-                message_id=message_id,
-                domain="general",
-                provider="echo",
-                model="echo",
-                outcome="answered",
-            ),
             Notification(
                 user_id=owner_id,
                 kind="info",
@@ -187,6 +174,27 @@ async def test_export_includes_personal_data_and_is_scoped_to_the_requesting_use
             ),
             Farm(owner_id=other_id, name="Ferme autre utilisateur"),
         ]
+    )
+    await db_session.commit()
+    db_session.add(
+        Message(
+            id=message_id,
+            conversation_id=conversation_id,
+            role="user",
+            content="Question personnelle",
+        )
+    )
+    await db_session.flush()
+    db_session.add(
+        AiRequestLog(
+            user_id=owner_id,
+            conversation_id=conversation_id,
+            message_id=message_id,
+            domain="general",
+            provider="echo",
+            model="echo",
+            outcome="answered",
+        )
     )
     await db_session.commit()
 
@@ -243,7 +251,7 @@ async def test_sessions_list_and_revoke(client):
 
 @pytest.mark.asyncio
 async def test_update_me_and_delete_account(client):
-    _, headers = await setup_user(client, "delete@example.sn")
+    tokens, headers = await setup_user(client, "delete@example.sn")
 
     patched = await client.patch(
         f"{USERS}/me", headers=headers, json={"full_name": "Awa Fall", "locale": "fr"}
@@ -252,16 +260,144 @@ async def test_update_me_and_delete_account(client):
     assert patched.json()["full_name"] == "Awa Fall"
 
     deleted = await client.delete(f"{USERS}/me", headers=headers)
-    assert deleted.status_code == 204
+    assert deleted.status_code == 202
+    cancellation_token = deleted.json()["cancellation_token"]
+    assert deleted.json()["cancellation_email_sent"] is False
+    assert deleted.headers["cache-control"] == "no-store"
+    assert len(cancellation_token) >= 40
 
     me_after = await client.get(f"{USERS}/me", headers=headers)
     assert me_after.status_code == 401
 
-    login_after = await client.post(
+    refresh_after = await client.post(
+        f"{API}/refresh", json={"refresh_token": tokens["refresh_token"]}
+    )
+    assert refresh_after.status_code == 401
+
+    cancel = await client.post(
+        f"{USERS}/deletion/cancel",
+        json={"cancellation_token": cancellation_token},
+    )
+    assert cancel.status_code == 204
+    login_after_cancel = await client.post(
         f"{API}/login",
         json={"identifier": "delete@example.sn", "password": "Passw0rd!2026"},
     )
-    assert login_after.status_code == 401
+    assert login_after_cancel.status_code == 200
+    replay = await client.post(
+        f"{USERS}/deletion/cancel",
+        json={"cancellation_token": cancellation_token},
+    )
+    assert replay.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_account_deletion_cancellation_token_is_one_time_and_expiring(
+    client,
+    db_session,
+):
+    _, headers = await setup_user(client, "delete-expiry@example.sn")
+    deletion = await client.delete(f"{USERS}/me", headers=headers)
+    token = deletion.json()["cancellation_token"]
+
+    row = (
+        await db_session.execute(
+            select(AccountDeletionToken).where(AccountDeletionToken.user_id.is_not(None))
+        )
+    ).scalar_one()
+    row.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+    await db_session.commit()
+
+    expired = await client.post(
+        f"{USERS}/deletion/cancel",
+        json={"cancellation_token": token},
+    )
+    assert expired.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_last_admin_cannot_delete_own_account(client, db_session):
+    _, headers = await setup_user(client, "last-admin-delete@example.sn")
+    profile = (await client.get(f"{USERS}/me", headers=headers)).json()
+    await grant_role(db_session, profile["id"], ["admin"])
+
+    deleted = await client.delete(f"{USERS}/me", headers=headers)
+
+    assert deleted.status_code == 409
+    assert (await client.get(f"{USERS}/me", headers=headers)).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_expired_deletion_purge_deletes_user_owned_data(client, db_session):
+    _, headers = await setup_user(client, "delete-purge@example.sn")
+    profile = (await client.get(f"{USERS}/me", headers=headers)).json()
+    user_id = uuid.UUID(profile["id"])
+    now = datetime.now(timezone.utc)
+
+    user = (await db_session.execute(select(User).where(User.id == user_id))).scalar_one()
+    user.deleted_at = now - timedelta(days=8)
+    farm = Farm(owner_id=user_id, name="Ferme privée")
+    plant = BotanicalPlant(
+        slug="fiche-a-supprimer",
+        scientific_name="Plantus testus",
+        category="medicinale",
+        description="Fiche éditoriale créée par le compte.",
+        created_by=user_id,
+    )
+    conversation = Conversation(
+        user_id=user_id,
+        domain="general",
+        title="Conversation à purger",
+    )
+    db_session.add_all(
+        [
+            farm,
+            plant,
+            conversation,
+            AiRequestLog(
+                user_id=user_id,
+                domain="agriculture",
+                provider="echo",
+                model="echo",
+                outcome="answered",
+            ),
+            AuditLog(actor_user_id=user_id, action="user.deleted"),
+        ]
+    )
+    await db_session.flush()
+    db_session.add(
+        Message(
+            conversation_id=conversation.id,
+            role="user",
+            content="Question privée",
+        )
+    )
+    await db_session.commit()
+
+    deleted_count = await purge_expired_account_deletions(db_session, now=now)
+    await db_session.flush()
+    assert deleted_count == 1
+    assert (
+        await db_session.execute(select(User).where(User.id == user_id))
+    ).scalar_one_or_none() is None
+    assert (
+        await db_session.execute(select(Farm).where(Farm.owner_id == user_id))
+    ).scalars().all() == []
+    assert (
+        await db_session.execute(
+            select(BotanicalPlant).where(BotanicalPlant.slug == "fiche-a-supprimer")
+        )
+    ).scalar_one_or_none() is None
+    assert (await db_session.execute(select(Conversation))).scalars().all() == []
+    assert (await db_session.execute(select(Message))).scalars().all() == []
+    ai_log = (await db_session.execute(select(AiRequestLog))).scalar_one()
+    audit_log = (
+        await db_session.execute(
+            select(AuditLog).where(AuditLog.action == "user.deleted")
+        )
+    ).scalar_one()
+    assert ai_log.user_id is None
+    assert audit_log.actor_user_id is None
 
 
 @pytest.mark.asyncio
@@ -379,7 +515,7 @@ async def test_sensitive_account_actions_create_audit_entries(client, db_session
     assert exported.status_code == 200
 
     deleted = await client.delete(f"{USERS}/me", headers=member_headers)
-    assert deleted.status_code == 204
+    assert deleted.status_code == 202
 
     result = await db_session.execute(
         select(AuditLog).order_by(AuditLog.created_at.desc())

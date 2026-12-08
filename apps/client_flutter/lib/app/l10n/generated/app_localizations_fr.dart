@@ -1159,6 +1159,60 @@ class AppLocalizationsFr extends AppLocalizations {
       'La gestion avancée des sessions arrive bientôt. Vous pouvez vous déconnecter de cet appareil ci-dessous.';
 
   @override
+  String get profileDeleteAccount => 'Supprimer mon compte';
+
+  @override
+  String get profileDeleteAccountConfirmTitle =>
+      'Programmer la suppression du compte ?';
+
+  @override
+  String get profileDeleteAccountConfirmBody =>
+      'Votre compte sera bloqué immédiatement. La suppression définitive, y compris vos données et fiches éditoriales, aura lieu après un délai de grâce de 7 jours. Vous pourrez annuler avec le code de récupération.';
+
+  @override
+  String profileDeleteAccountScheduled(String date) {
+    return 'La suppression est programmée pour le $date. Votre compte est bloqué. Vous pouvez annuler la demande pendant 7 jours avec le code ci-dessous.';
+  }
+
+  @override
+  String profileDeleteAccountToken(String token) {
+    return 'Code d’annulation : $token';
+  }
+
+  @override
+  String get profileDeleteAccountTokenLabel => 'Code d’annulation';
+
+  @override
+  String get profileDeleteAccountEmailSent =>
+      'Une copie du code a été envoyée à votre adresse email vérifiée.';
+
+  @override
+  String get profileDeleteAccountEmailNotSent =>
+      'Aucun email vérifié n’est associé à ce compte. Conservez ce code dans un endroit sûr.';
+
+  @override
+  String get profileCancelDeletion => 'Annuler une suppression';
+
+  @override
+  String get profileCancelDeletionTitle => 'Annuler la suppression du compte';
+
+  @override
+  String get profileCancelDeletionInstructions =>
+      'Saisissez le code d’annulation reçu par email ou enregistré sur cet appareil.';
+
+  @override
+  String get profileCancelDeletionSuccess =>
+      'La demande de suppression a été annulée. Vous pouvez vous connecter.';
+
+  @override
+  String get profileDeleteAccountError =>
+      'Impossible de programmer la suppression du compte.';
+
+  @override
+  String get profileCancelDeletionError =>
+      'Impossible d’annuler la suppression. Vérifiez le code et son délai de validité.';
+
+  @override
   String get adminNewUser => 'Nouvel utilisateur';
 
   @override

@@ -402,6 +402,34 @@
   "profileChangePhoto": "Modifier la photo",
   "profileUpdate": "Modifier mon profil",
   "profileSecurityNote": "La gestion avancée des sessions arrive bientôt. Vous pouvez vous déconnecter de cet appareil ci-dessous.",
+  "profileDeleteAccount": "Supprimer mon compte",
+  "profileDeleteAccountConfirmTitle": "Programmer la suppression du compte ?",
+  "profileDeleteAccountConfirmBody": "Votre compte sera bloqué immédiatement. La suppression définitive, y compris vos données et fiches éditoriales, aura lieu après un délai de grâce de 7 jours. Vous pourrez annuler avec le code de récupération.",
+  "profileDeleteAccountScheduled": "La suppression est programmée pour le {date}. Votre compte est bloqué. Vous pouvez annuler la demande pendant 7 jours avec le code ci-dessous.",
+  "@profileDeleteAccountScheduled": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeleteAccountToken": "Code d’annulation : {token}",
+  "@profileDeleteAccountToken": {
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeleteAccountTokenLabel": "Code d’annulation",
+  "profileDeleteAccountEmailSent": "Une copie du code a été envoyée à votre adresse email vérifiée.",
+  "profileDeleteAccountEmailNotSent": "Aucun email vérifié n’est associé à ce compte. Conservez ce code dans un endroit sûr.",
+  "profileCancelDeletion": "Annuler une suppression",
+  "profileCancelDeletionTitle": "Annuler la suppression du compte",
+  "profileCancelDeletionInstructions": "Saisissez le code d’annulation reçu par email ou enregistré sur cet appareil.",
+  "profileCancelDeletionSuccess": "La demande de suppression a été annulée. Vous pouvez vous connecter.",
+  "profileDeleteAccountError": "Impossible de programmer la suppression du compte.",
+  "profileCancelDeletionError": "Impossible d’annuler la suppression. Vérifiez le code et son délai de validité.",
   "adminNewUser": "Nouvel utilisateur",
   "adminColUser": "Utilisateur",
   "adminColRole": "Rôle",

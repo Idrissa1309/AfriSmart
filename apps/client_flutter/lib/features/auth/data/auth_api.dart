@@ -85,6 +85,18 @@ class AuthApi {
     throw StateError('Réponse d’export inattendue');
   }
 
+  Future<Map<String, dynamic>> requestAccountDeletion() async {
+    final response = await _dio.delete('/users/me');
+    return (response.data as Map).cast<String, dynamic>();
+  }
+
+  Future<void> cancelAccountDeletion(String cancellationToken) async {
+    await _dio.post(
+      '/users/deletion/cancel',
+      data: {'cancellation_token': cancellationToken},
+    );
+  }
+
   Future<Map<String, dynamic>> updateMe({
     String? fullName,
     String? email,
