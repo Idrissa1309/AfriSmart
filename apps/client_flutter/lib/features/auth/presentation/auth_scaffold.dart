@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../shared/widgets/af_app_logo.dart';
 import '../data/auth_repository.dart';
@@ -106,9 +107,7 @@ class AuthScaffold extends ConsumerWidget {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      restoreError is ApiException
-                                          ? restoreError.message
-                                          : l10n.errorGeneric,
+                                      _authErrorMessage(restoreError, l10n),
                                       style: const TextStyle(
                                         color: AfColors.error,
                                       ),
@@ -202,6 +201,7 @@ void listenAuthErrors(
   WidgetRef ref,
   AppLocalizations l10n, {
   bool Function()? shouldShow,
+  VoidCallback? Function()? onRetry,
 }) {
   ref.listen(authControllerProvider, (previous, next) {
     if (next.hasError &&
@@ -211,10 +211,40 @@ void listenAuthErrors(
         (previous == null || !previous.hasError) &&
         (shouldShow == null || shouldShow())) {
       final error = next.error;
-      final message = error is ApiException ? error.message : l10n.errorGeneric;
+      final message = _authErrorMessage(error, l10n);
+      final retry = onRetry?.call();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            action:
+                error is ApiException &&
+                    const {
+                      'NETWORK',
+                      'TIMEOUT',
+                      'API_UNAVAILABLE',
+                    }.contains(error.code) &&
+                    retry != null
+                ? SnackBarAction(label: l10n.authRetryAction, onPressed: retry)
+                : null,
+          ),
+        );
     }
   });
+}
+
+String _authErrorMessage(Object? error, AppLocalizations l10n) {
+  if (error is AppConfigurationException) {
+    return l10n.authConfigurationError;
+  }
+  if (error is! ApiException) return l10n.errorGeneric;
+
+  return switch (error.code) {
+    'NETWORK' => l10n.authNetworkError,
+    'TIMEOUT' => l10n.authTimeoutError,
+    'API_UNAVAILABLE' => l10n.authServiceUnavailable,
+    'TLS_CONFIGURATION' || 'APP_CONFIGURATION' => l10n.authConfigurationError,
+    _ => error.message,
+  };
 }

@@ -370,6 +370,36 @@ abstract class AppLocalizations {
   /// **'Une erreur est survenue. Réessayez.'**
   String get errorGeneric;
 
+  /// No description provided for @authNetworkError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion réseau impossible. Vérifiez votre connexion.'**
+  String get authNetworkError;
+
+  /// No description provided for @authTimeoutError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur ne répond pas à temps. Réessayez.'**
+  String get authTimeoutError;
+
+  /// No description provided for @authServiceUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le service est temporairement indisponible.'**
+  String get authServiceUnavailable;
+
+  /// No description provided for @authConfigurationError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration de connexion invalide. Contactez l’assistance.'**
+  String get authConfigurationError;
+
+  /// No description provided for @authRetryAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get authRetryAction;
+
   /// No description provided for @dashboardGreeting.
   ///
   /// In fr, this message translates to:

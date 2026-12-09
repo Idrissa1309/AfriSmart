@@ -46,6 +46,11 @@
   "acceptTerms": "J'accepte les conditions d'utilisation et la politique de confidentialité",
   "errorNetwork": "Connexion au serveur impossible",
   "errorGeneric": "Une erreur est survenue. Réessayez.",
+  "authNetworkError": "Connexion réseau impossible. Vérifiez votre connexion.",
+  "authTimeoutError": "Le serveur ne répond pas à temps. Réessayez.",
+  "authServiceUnavailable": "Le service est temporairement indisponible.",
+  "authConfigurationError": "Configuration de connexion invalide. Contactez l’assistance.",
+  "authRetryAction": "Réessayer",
   "dashboardGreeting": "Bonjour {name} ! 👋",
   "@dashboardGreeting": {
     "placeholders": {

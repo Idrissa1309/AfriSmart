@@ -2,8 +2,8 @@
 
 **Date :** 8 décembre 2026
 **Périmètre :** dépôt, documentation, client Flutter, API FastAPI, migrations, tests, CI et infrastructure.  
-**Nature :** audit statique actualisé après livraison de l’export personnel, complété par les validations locales indiquées ci-dessous.
-**Point de départ de cette mise à jour :** commit `6e3aa47` (gestion des sessions), dépôt propre avant les changements UX-04.
+**Nature :** audit statique actualisé après la livraison de M-04 et UX-06, complété par les validations locales indiquées ci-dessous.
+**Dernière mise à jour :** 8 décembre 2026.
 
 ## 1. Synthèse exécutive
 
@@ -15,7 +15,7 @@ Le socle est sérieux et plusieurs risques identifiés dans l’ancien état des
 
 1. l’export et le cycle de suppression avec grâce de 7 jours sont implémentés ; le plan Render confirmé pour AfriSmart est PostgreSQL Free / workspace Hobby, sans sauvegarde logique Render et sans PITR disponible ;
 2. des brouillons de CGU et de Politique de confidentialité sont maintenant présents dans `docs/legal/`, mais restent incomplets/non validés et ne sont pas reliés à l’inscription ;
-3. plusieurs onglets et actions d’administration sont des espaces réservés, pas des fonctionnalités ;
+3. l’éditeur éditorial Santé/Botanique est disponible dans Flutter, mais les statistiques et paramètres d’administration restent hors périmètre et masqués ;
 4. l’intégration Google et son passage de configuration existent dans le dépôt, mais le déploiement Render et les identifiants OAuth réels restent à vérifier ;
 5. la récupération des comptes téléphone seul n’est pas assurée ;
 6. aucun contenu de production ni numéro d’urgence réel n’a été vérifié dans la base Render ;
@@ -37,11 +37,13 @@ L’audit initial observait des changements OAuth, migration, dépendances et do
 | `python -m compileall -q app migrations tests` | Réussi |
 | Syntaxe YAML des Compose existants et du fichier source `ci.yml.txt` (validation précédente) | Réussie avec PyYAML ; GitHub ne déclenche pas les fichiers `.yml.txt` |
 | `git diff --check` | Réussi ; avertissements Windows habituels de conversion LF/CRLF |
-| `flutter analyze` | Réussi, aucun problème signalé après ajout de la gestion des sessions |
+| `flutter analyze` | Réussi, aucun problème signalé après UX-06 |
 | `flutter analyze lib/features/admin/presentation/admin_page.dart test/admin_widget_test.dart` | Réussi après retrait d’un paramètre inutilisé |
 | `flutter test test/admin_widget_test.dart` | **4 tests réussis**, dont le test des actions d’administration réellement disponibles |
-| `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **66 tests réussis**, incluant la gestion des sessions et l’absence de l’action photo non fonctionnelle |
+| `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **74 tests réussis**, couvrant aussi les erreurs d’authentification, les reprises et la classification des erreurs Dio |
 | `flutter test test/editorial_widget_test.dart` | **2 tests réussis**, couvrant la liste Santé et le changement vers Botanique |
+| `flutter test test/api_exception_test.dart test/auth_widget_test.dart test/auth_repository_test.dart --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **27 tests réussis**, couvrant le diagnostic réseau/TLS/timeout/indisponibilité, la reprise et la restauration de session |
+| `backend/.venv/Scripts/python.exe -m pytest tests/test_health.py tests/test_botany.py -q` | **18 tests réussis**, incluant l’effacement explicite de champs éditoriaux optionnels |
 | `flutter build web --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | Build réussi ; le contrôle préliminaire Wasm signale des incompatibilités de `flutter_secure_storage_web`, sans empêcher le build Web standard |
 | `docker compose config` et démarrage Docker | Non exécutés : Docker n’est pas disponible dans cet environnement |
 | `bash -n` sur `backup-render-postgres-to-r2.sh` et `verify-backup-postgres.sh` | Réussi |
@@ -97,7 +99,7 @@ Le produit cherche à proposer, en français et avec un ancrage sénégalais (XO
 | Santé | Catalogue/fiches, sources, contacts, workflow éditorial, notes et mesures avec consentement | Prévention/nutrition séparées non livrées ; données réelles et validité des contacts de production non vérifiées. |
 | Botanique | Catalogue, recherche, fiches, précautions et workflow d’édition | Identification par image et fonctions avancées non livrées ; contenu à alimenter et valider. |
 | Assistant IA | API SSE, choix de domaine, historique, citations, contrôles et continuité | `echo` reste le défaut ; pas d’embeddings/vector search ; qualité/sûreté des réponses d’un fournisseur réel non démontrée. |
-| Administration | Liste/recherche utilisateurs et changement de rôles opérationnels | Les onglets sans écran fonctionnel et l’action sans endpoint « Nouvel utilisateur » ont été retirés de l’écran ; la gestion éditoriale reste absente du client (M-04). |
+| Administration | Liste/recherche utilisateurs, rôles et gestion éditoriale Santé/Botanique | L’éditeur utilise les routes existantes et leurs contrôles de rôles ; statistiques et paramètres restent retirés, sans écran livré. |
 | Infrastructure | Compose développement/production, Caddy, Redis, scripts backup/restore | Docker non exécutable ici ; backups manuels locaux sans chiffrement/rétention démontrés ; PostgreSQL réel non testé. |
 
 ## 5. Observations classées et recommandations
@@ -111,7 +113,7 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | M-01 | Prévention et nutrition comme routes autonomes ; `backend/app/modules/health/`, API et spécifications | Fonctionnalités absentes et déjà reportées dans A-12. Garder hors MVP ou implémenter après validation clinique, sources et tests éditoriaux. | Faible pour MVP ; dépend de la validation de contenu. |
 | M-02 | Identification botanique par image, stocks, météo, analytics agricoles avancées ; backend, Flutter et docs de phases | Non livrés, explicitement phase 6. Ne pas les présenter comme actifs ; les prioriser seulement après besoins et données locales. | Faible / scope ultérieur. |
 | M-03 | Statistiques et paramètres d’administration ; `apps/client_flutter/lib/features/admin/presentation/admin_page.dart`, backend | **Corrigé côté UI :** les onglets Contenus/Statistiques/Paramètres sans parcours opérationnel sont masqués. Les fonctions correspondantes restent absentes et ne sont pas présentées comme livrées. | Élevée pour la cohérence d’interface ; masquage terminé, fonctionnalités reportées. |
-| M-04 | Administration éditoriale depuis Flutter ; `backend/app/modules/health/`, `botany/`, `apps/client_flutter/lib/features/admin/` | **Partiellement livré :** l’éditeur Flutter, les DTO/API/repository, les écrans Liste/Formulaire, la navigation Profil et les gardes de rôles sont implémentés pour Santé/Botanique. Les workflows contributeur, expert et admin réutilisent les transitions backend. Les tests ciblés backend couvrent désormais l’effacement explicite des champs optionnels; l’analyse Flutter passe et les 66 tests complets passent. Reste à ajouter une couverture widget éditoriale complète, confirmer la recette sur Render et alimenter des contenus sourcés validés. | Élevée si l’équipe doit alimenter le contenu sans outils externes. |
+| M-04 | Administration éditoriale depuis Flutter ; `backend/app/modules/health/`, `botany/`, `apps/client_flutter/lib/features/admin/` | **Implémenté dans le dépôt :** écrans Liste/Formulaire, API/repository, lien depuis Profil, garde Flutter par rôle et transitions contributeur/expert/admin alignées sur les permissions backend. Champs optionnels Santé/Botanique et date de révision peuvent être effacés explicitement par PATCH. Analyse Flutter et 74 tests passent, dont widgets de liste/domaine et tests backend ciblés. Restent la recette sur Render, l’alimentation éditoriale sourcée et la validation métier du contenu. | Élevée — implémentation terminée, recette opérationnelle restante. |
 | M-05 | Gestion des sessions, export et suppression côté client ; `apps/client_flutter/lib/features/settings/`, `features/auth/data/auth_api.dart`, `backend/app/core/deps.py` | **Parcours livrés dans le code :** export JSON, suppression avec délai de grâce/code d’annulation, liste et révocation des sessions actives. Les nouveaux jetons d’accès sont liés à une session et validés contre son état actif ; le jeton courant est conservé comme session actuelle et le bouton de déconnexion reste distinct. Les anciens jetons sans `sid` peuvent rester valides jusqu’à expiration. La rétention R2 et la restauration réelle restent des actions manuelles. | Élevée avant lancement ; dépend de la validation des sauvegardes Render et d’une recette en staging. |
 | M-06 | Récupération des comptes créés avec téléphone seul ; `backend/app/modules/auth/service.py`, `forgot_password_page.dart` | Le flux envoie uniquement un email ; un compte sans email ne reçoit aucun jeton. Ajouter un fournisseur SMS vérifié ou définir clairement une procédure de récupération alternative. | Élevée ; dépend d’un choix de fournisseur et de politique de coûts. |
 
@@ -181,7 +183,7 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | UX-03 | Profil | Choix de langue Wolof/English non appliqué à l’interface ; ne proposer que les langues réellement prises en charge. | Moyenne |
 | UX-04 | Profil | **Corrigé :** l’action « Modifier la photo » et sa notification « Bientôt disponible » ont été retirées tant qu’aucun upload privé et sécurisé n’est livré. | Faible — terminé pour le périmètre actuel |
 | UX-05 | Paramètres/sécurité | **Corrigé dans le code :** l’onglet Sécurité liste les sessions actives, distingue l’appareil courant et confirme la révocation des autres. Une session courante non identifiée bloque les révocations par sécurité ; les jetons d’accès historiques sans `sid` expirent normalement. | Moyenne — recette sur appareils réels restante |
-| UX-06 | Erreurs d’authentification | Le message « Connexion au serveur impossible » ne distingue pas panne réseau, API indisponible ou erreur de configuration. Ajouter un état de diagnostic non sensible et une reprise ; ne pas afficher de secrets ni payload complet. | Moyenne |
+| UX-06 | Erreurs d’authentification | **Implémenté et testé :** les erreurs réseau, timeouts, indisponibilités API, erreurs TLS et configuration locale sont distinguées par messages non sensibles. Les erreurs temporaires de connexion proposent de réessayer l’action ; les erreurs de restauration de session conservent le bouton Réessayer. Aucun payload ou détail technique brut n’est affiché. Reste la recette avec l’API et les builds de production réels. | Moyenne — code terminé, recette opérationnelle restante |
 | UX-07 | Responsive/accessibilité | Le code est adaptatif, mais aucun audit visuel ou clavier/lecteur d’écran sur navigateur et appareil n’a été exécuté. À traiter via la checklist de recette, pas par refonte spéculative. | Moyenne |
 
 ## 6. Feuille de route de finalisation
@@ -203,7 +205,7 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 
 **Fichiers concernés :** `backend/app/modules/users/`, `backend/app/models/`, `backend/migrations/versions/`, `apps/client_flutter/lib/features/settings/`, `apps/client_flutter/lib/features/auth/presentation/register_page.dart`, `docs/legal/`.
 
-**Tests :** 125 tests backend et 66 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance, les cascades et la révocation effective des jetons d’accès associés à une session. Le test profil vérifie également que l’action de changement de photo non livrée n’est plus présentée. Le script de vérification des dumps passe `bash -n`, mais la restauration réelle n’a pas été exécutée (Docker indisponible).
+**Tests :** 125 tests backend et 74 tests Flutter passent ; tests ciblés couvrent le blocage, la révocation, l’annulation à usage unique, l’échéance, les cascades et la révocation effective des jetons d’accès associés à une session. Le test profil vérifie également que l’action de changement de photo non livrée n’est plus présentée. Le script de vérification des dumps passe `bash -n`, mais la restauration réelle n’a pas été exécutée (Docker indisponible).
 
 **État :** export, cycle de suppression de 7 jours et historique versionné du consentement santé implémentés. Les brouillons juridiques sont préparés mais doivent être complétés et validés avant intégration. Le plan Free actuel ne fournit ni sauvegarde logique ni PITR Render ; le script et le workflow R2/GitHub Actions avec chiffrement `age` sont ajoutés, mais l’activation, la règle de rétention et la recette de restauration restent à effectuer.
 
@@ -227,10 +229,10 @@ Les phases sont ordonnées pour réduire les risques avant d’ajouter des fonct
 
 ### Phase 2 — Cohérence fonctionnelle et UX
 
-**Tâches :** M-03, M-04, M-05 (parcours de compte et sessions livrés ; validation opérationnelle des sauvegardes restante), C-02 (terminé), T-02 (terminé), T-03 (masquage terminé), UX-01 à UX-07.
+**Tâches :** M-03 (fonctions non livrées masquées), M-04 (éditeur code livré, recette réelle restante), M-05 (parcours de compte et sessions livrés ; validation opérationnelle des sauvegardes restante), C-02 (terminé), T-02 (terminé), T-03 (masquage terminé), UX-01 à UX-06 (code livré, recette restante), UX-07 (audit réel restant).
 
 - Pour chaque écran, décider « fonctionnalité livrée » ou « hors MVP » ; masquer les onglets/actions sans route opérationnelle. **Administration : onglets incomplets et bouton de création sans endpoint masqués/retirés ; gestion des utilisateurs conservée.**
-- Terminer l’administration retenue (édition de contenus, statistiques, paramètres), ou documenter une console externe et retirer les placeholders.
+- L’édition Santé/Botanique est livrée dans le client ; statistiques et paramètres restent hors périmètre et masqués.
 - L’export JSON, la suppression annulable pendant 7 jours et la gestion des sessions sont disponibles depuis le profil. La révocation invalide les nouveaux jetons liés à la session ; les jetons historiques sans `sid` restent valides jusqu’à expiration.
 - Ne proposer que les locales réellement disponibles ; activer d’autres langues après traduction/relecture humaine.
 - Supprimer les messages statiques « bientôt disponible » quand une action donne l’impression d’être utilisable.

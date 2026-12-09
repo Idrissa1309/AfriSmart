@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:afri_smart/app/l10n/generated/app_localizations.dart';
 import 'package:afri_smart/app/router/app_router.dart';
 import 'package:afri_smart/app/router/routes.dart';
+import 'package:afri_smart/core/config/app_config.dart';
 import 'package:afri_smart/core/network/api_exception.dart';
 import 'package:afri_smart/core/storage/token_store.dart';
 import 'package:afri_smart/features/agriculture/data/agri_api.dart';
@@ -167,7 +168,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Connexion au serveur impossible'), findsOneWidget);
+    expect(
+      find.text('Connexion réseau impossible. Vérifiez votre connexion.'),
+      findsOneWidget,
+    );
     expect(find.text('Réessayer'), findsOneWidget);
     expect(repo.restoreCalls, 1);
 
@@ -176,7 +180,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.restoreCalls, 2);
-    expect(find.text('Connexion au serveur impossible'), findsNothing);
+    expect(
+      find.text('Connexion réseau impossible. Vérifiez votre connexion.'),
+      findsNothing,
+    );
   });
 
   testWidgets('inscription : une panne de restauration permet de réessayer', (
@@ -195,7 +202,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Connexion au serveur impossible'), findsOneWidget);
+    expect(
+      find.text('Connexion réseau impossible. Vérifiez votre connexion.'),
+      findsOneWidget,
+    );
     expect(find.text('Réessayer'), findsOneWidget);
 
     repo.restoreError = null;
@@ -203,7 +213,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.restoreCalls, 2);
-    expect(find.text('Connexion au serveur impossible'), findsNothing);
+    expect(
+      find.text('Connexion réseau impossible. Vérifiez votre connexion.'),
+      findsNothing,
+    );
   });
 
   testWidgets(
@@ -262,6 +275,59 @@ void main() {
 
     expect(find.text('Identifiants invalides'), findsOneWidget);
     expect(find.byType(LoginPage), findsOneWidget);
+  });
+
+  testWidgets('connexion : erreur réseau détaillée et réessayable', (
+    tester,
+  ) async {
+    final repo = _FakeAuthRepository()
+      ..loginError = ApiException('NETWORK', 'Connexion au serveur impossible');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        child: _materialApp(home: const LoginPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'moussa@example.sn',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'Mauvais!123');
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Connexion réseau impossible. Vérifiez votre connexion.'),
+      findsOneWidget,
+    );
+    expect(find.text('Réessayer'), findsOneWidget);
+
+    repo.loginError = null;
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+
+    expect(repo.loginCalls, hasLength(2));
+  });
+
+  testWidgets('configuration API invalide donne un message exploitable', (
+    tester,
+  ) async {
+    final repo = _FakeAuthRepository()
+      ..restoreError = const AppConfigurationException();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        child: _materialApp(home: const LoginPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Configuration de connexion invalide. Contactez l’assistance.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

@@ -32,13 +32,14 @@ class AuthController extends AsyncNotifier<UserAccount?> {
     required bool rememberMe,
   }) async {
     state = const AsyncLoading();
-    final repository = ref.read(authRepositoryProvider);
     state = await AsyncValue.guard(
-      () => repository.login(
-        identifier: identifier,
-        password: password,
-        rememberMe: rememberMe,
-      ),
+      () => ref
+          .read(authRepositoryProvider)
+          .login(
+            identifier: identifier,
+            password: password,
+            rememberMe: rememberMe,
+          ),
     );
   }
 
@@ -49,14 +50,15 @@ class AuthController extends AsyncNotifier<UserAccount?> {
     required bool acceptTerms,
   }) async {
     state = const AsyncLoading();
-    final repository = ref.read(authRepositoryProvider);
     state = await AsyncValue.guard(
-      () => repository.register(
-        fullName: fullName,
-        identifier: identifier,
-        password: password,
-        acceptTerms: acceptTerms,
-      ),
+      () => ref
+          .read(authRepositoryProvider)
+          .register(
+            fullName: fullName,
+            identifier: identifier,
+            password: password,
+            acceptTerms: acceptTerms,
+          ),
     );
   }
 
@@ -65,12 +67,10 @@ class AuthController extends AsyncNotifier<UserAccount?> {
     required bool acceptTerms,
   }) async {
     state = const AsyncLoading();
-    final repository = ref.read(authRepositoryProvider);
     state = await AsyncValue.guard(
-      () => repository.loginWithGoogle(
-        idToken: idToken,
-        acceptTerms: acceptTerms,
-      ),
+      () => ref
+          .read(authRepositoryProvider)
+          .loginWithGoogle(idToken: idToken, acceptTerms: acceptTerms),
     );
   }
 

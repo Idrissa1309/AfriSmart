@@ -1,5 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+class AppConfigurationException implements Exception {
+  const AppConfigurationException();
+}
+
 class AppConfig {
   static const _apiUrl = String.fromEnvironment('AFRISMART_API_URL');
   static const googleOAuthClientId = String.fromEnvironment(
@@ -10,20 +14,16 @@ class AppConfig {
 
   static String get apiUrl {
     if (_apiUrl.isEmpty) {
-      throw StateError(
-        'AFRISMART_API_URL is required; set it with --dart-define.',
-      );
+      throw const AppConfigurationException();
     }
 
     final uri = Uri.tryParse(_apiUrl);
     if (uri == null || !uri.hasScheme || !uri.hasAuthority) {
-      throw StateError('AFRISMART_API_URL must be an absolute HTTP(S) URL.');
+      throw const AppConfigurationException();
     }
     if (!const ['http', 'https'].contains(uri.scheme) ||
         (kReleaseMode && uri.scheme != 'https')) {
-      throw StateError(
-        'AFRISMART_API_URL must use HTTPS in release builds and HTTP(S) otherwise.',
-      );
+      throw const AppConfigurationException();
     }
     return _apiUrl;
   }

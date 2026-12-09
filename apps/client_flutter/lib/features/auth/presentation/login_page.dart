@@ -27,6 +27,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _password = TextEditingController();
   bool _rememberMe = false;
   bool _hasAttemptedAuthentication = false;
+  VoidCallback? _retryAction;
 
   @override
   void dispose() {
@@ -38,6 +39,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void _submit(AppLocalizations l10n) {
     if (!_formKey.currentState!.validate()) return;
     _hasAttemptedAuthentication = true;
+    _retryAction = () => _submit(l10n);
     ref
         .read(authControllerProvider.notifier)
         .login(
@@ -125,6 +127,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ref,
       l10n,
       shouldShow: () => _hasAttemptedAuthentication,
+      onRetry: () => _retryAction,
     );
 
     return AuthScaffold(
@@ -137,6 +140,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               isLoading: isLoading,
               onIdToken: (idToken) {
                 _hasAttemptedAuthentication = true;
+                _retryAction = null;
                 return ref
                     .read(authControllerProvider.notifier)
                     .loginWithGoogle(idToken: idToken, acceptTerms: false);

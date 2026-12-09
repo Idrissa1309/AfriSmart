@@ -230,7 +230,9 @@ void main() {
 
       await expectLater(
         repository.restoreSession(),
-        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'SERVER')),
+        throwsA(
+          isA<ApiException>().having((e) => e.code, 'code', 'API_UNAVAILABLE'),
+        ),
       );
 
       expect(store.values['access_token'], 'access-v2');
@@ -389,7 +391,7 @@ void main() {
           isA<AccountCreatedLoginFailure>().having(
             (failure) => failure.cause.message,
             'cause.message',
-            'indisponible',
+            'Le service est temporairement indisponible.',
           ),
         ),
       );

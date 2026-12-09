@@ -155,6 +155,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorGeneric => 'Une erreur est survenue. Réessayez.';
 
   @override
+  String get authNetworkError =>
+      'Connexion réseau impossible. Vérifiez votre connexion.';
+
+  @override
+  String get authTimeoutError => 'Le serveur ne répond pas à temps. Réessayez.';
+
+  @override
+  String get authServiceUnavailable =>
+      'Le service est temporairement indisponible.';
+
+  @override
+  String get authConfigurationError =>
+      'Configuration de connexion invalide. Contactez l’assistance.';
+
+  @override
+  String get authRetryAction => 'Réessayer';
+
+  @override
   String dashboardGreeting(String name) {
     return 'Bonjour $name ! 👋';
   }

@@ -28,6 +28,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _acceptTerms = false;
+  VoidCallback? _retryAction;
 
   @override
   void dispose() {
@@ -48,6 +49,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       );
       return;
     }
+    _retryAction = _submit;
     ref
         .read(authControllerProvider.notifier)
         .register(
@@ -59,6 +61,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   void _retryLoginAfterRegistration() {
+    _retryAction = _retryLoginAfterRegistration;
     ref
         .read(authControllerProvider.notifier)
         .login(
@@ -69,6 +72,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   Future<void> _signInWithGoogle(String idToken) {
+    _retryAction = null;
     if (!_acceptTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -89,7 +93,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final isLoading = authState.isLoading;
     final accountCreatedLoginFailed =
         authState.error is AccountCreatedLoginFailure;
-    listenAuthErrors(context, ref, l10n);
+    listenAuthErrors(context, ref, l10n, onRetry: () => _retryAction);
 
     return AuthScaffold(
       title: l10n.registerTitle,
