@@ -3,7 +3,7 @@
 **Date :** 8 décembre 2026
 **Périmètre :** dépôt, documentation, client Flutter, API FastAPI, migrations, tests, CI et infrastructure.  
 **Nature :** audit statique actualisé après la livraison de M-04 et UX-06, complété par les validations locales indiquées ci-dessous.
-**Dernière mise à jour :** 8 décembre 2026.
+**Dernière mise à jour :** 13 décembre 2026.
 
 ## 1. Synthèse exécutive
 
@@ -43,6 +43,12 @@ L’audit initial observait des changements OAuth, migration, dépendances et do
 | `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **74 tests réussis**, couvrant aussi les erreurs d’authentification, les reprises et la classification des erreurs Dio |
 | `flutter test test/editorial_widget_test.dart` | **2 tests réussis**, couvrant la liste Santé et le changement vers Botanique |
 | `flutter test test/api_exception_test.dart test/auth_widget_test.dart test/auth_repository_test.dart --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **27 tests réussis**, couvrant le diagnostic réseau/TLS/timeout/indisponibilité, la reprise et la restauration de session |
+| `flutter test --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | **74 tests réussis** lors de la validation du 13 décembre 2026 |
+| `flutter analyze` | Réussi lors de la validation du 13 décembre 2026 |
+| `flutter build web --release --dart-define=...` | Build Web réussi le 13 décembre 2026 avec avertissement de contrôle Wasm précompilation ; incompatibilités connues de `flutter_secure_storage_web` avec `dart:html`/`dart:js` |
+| `python -m pytest -q` | **127 tests réussis**, 1 avertissement SQLAlchemy lors de la validation du 13 décembre 2026 |
+| `python -m pytest tests/test_ai.py -q` | **15 tests IA/RAG réussis** lors de la validation du 13 décembre 2026 |
+| `python -m pytest -q` | **128 tests réussis**, 1 avertissement SQLAlchemy lors de la validation finale de la tranche RAG du 13 décembre 2026 |
 | `backend/.venv/Scripts/python.exe -m pytest tests/test_health.py tests/test_botany.py -q` | **18 tests réussis**, incluant l’effacement explicite de champs éditoriaux optionnels |
 | `flutter build web --dart-define=AFRISMART_API_URL=https://api.example.invalid/api/v1` | Build réussi ; le contrôle préliminaire Wasm signale des incompatibilités de `flutter_secure_storage_web`, sans empêcher le build Web standard |
 | `docker compose config` et démarrage Docker | Non exécutés : Docker n’est pas disponible dans cet environnement |
@@ -143,10 +149,10 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 
 | ID | Élément, état et emplacement | Amélioration proposée | Priorité |
 |---|---|---|---|
-| A-01 | Références RAG ; `backend/app/ai/retrieval.py`, `models/ai.py` | La recherche charge les chunks du domaine puis les classe lexicalement en Python ; elle ne s’appuie pas sur pgvector/embeddings. Les chunks santé/botanique emploient des intitulés de source génériques (« fiche validée »), même si les modèles possèdent `source_ids`. Ajouter recherche indexée et citations de sources réelles, avec statut/version et lien vérifiable. | Élevée avant volume ou réponses sensibles. |
+| A-01 | Références RAG ; `backend/app/ai/retrieval.py`, `models/ai.py` | **Partiellement corrigé** : la réindexation résout désormais les `source_ids` du registre éditorial et expose titre, éditeur, URL disponible, identifiants de source, document et date publiés dans les citations. Les sources sans URL restent sans lien; aucune URL n'est inventée. La recherche reste lexicale et pgvector reste à valider. | Élevée avant volume ou réponses sensibles. |
 | A-02 | Fiabilité des réponses externes ; `backend/app/ai/orchestrator.py`, `providers.py` | Les contraintes de sûreté sont en partie des instructions de prompt ; les citations sont celles des passages fournis et ne prouvent pas chaque affirmation du texte généré. Conserver `echo` comme mode sûr tant qu’un validateur de sortie, jeux d’évaluation par domaine et recette experte ne sont pas en place. | Élevée pour tout fournisseur génératif. |
 | A-03 | Coûts IA | Rate limiting par utilisateur existe, mais budgets/coûts d’alerte et plafonds monétaires décrits dans les documents ne sont pas opérationnels. Ajouter limites observables et arrêt contrôlé par budget. | Moyenne ; dépend du fournisseur et du modèle économique. |
-| A-04 | Protection du corpus RAG en multi-instance ; `ai/lifecycle.py` | L’amorçage vérifie un compteur puis réindexe si vide ; deux instances démarrées simultanément peuvent chacune voir la table vide. Ajouter verrou transactionnel/coordination ou amorçage de déploiement unique avant scaling. | Moyenne ; devient importante en multi-instance. |
+| A-04 | Protection du corpus RAG en multi-instance ; `ai/lifecycle.py` | **Partiellement corrigé** : PostgreSQL utilise un verrou transactionnel advisory pour l’amorçage et la réindexation; SQLite conserve le parcours de test. La coordination réelle sur deux instances Render/PostgreSQL reste à vérifier en recette. | Moyenne ; devient importante en multi-instance. |
 | A-05 | Gestion des erreurs réseau | `restoreSession` et certains écrans de profil/settings n’offrent pas le même traitement/reprise d’erreur. Uniformiser les états offline, timeout, erreur API et action de reprise sans masquer les erreurs serveur. | Moyenne. |
 | A-06 | Accessibilité/réactivité | Le code contient des contrôles responsive et des widgets réutilisables, mais aucun rapport d’audit clavier/lecteur d’écran/contraste ni de navigation réelle n’a été produit. Ajouter une recette d’accessibilité et corriger sur résultats concrets. | Moyenne. |
 
@@ -168,10 +174,10 @@ Les priorités signifient : **Critique** = bloque la mise en production avec don
 | P-03 | Sauvegarde distante non encore opérationnelle | `infrastructure/docker/scripts/backup-postgres.sh` écrit un dump local avec hash ; `backup-render-postgres-to-r2.sh` crée un dump custom, vérifie son archive, le chiffre avec `age`, envoie uniquement le chiffré et son hash vers R2, puis supprime les objets de sauvegarde AfriSmart âgés de plus de 7 jours dans le préfixe dédié. Le workflow quotidien est verrouillé par `BACKUP_ENABLED` ; secrets/variables, accès réseau, règle de cycle de vie R2 et restauration réelle restent à configurer/tester avant l’activation. | Élevée |
 | P-04 | Aucun workflow CI de build/test actif | La définition `.github/workflows/ci.yml.txt` n’est pas reconnue par GitHub Actions à cause de son extension `.txt`. Le nouveau `backup-render-postgres.yml` ne fait que la sauvegarde et reste verrouillé tant que `BACKUP_ENABLED` n’est pas `true`. `ios-unsigned.yml.old` n’est pas non plus un workflow actif. Le propriétaire a choisi de ne pas activer la CI pour l’instant ; réexaminer après confirmation de la visibilité et du quota Actions du dépôt. | Élevée avant livraison |
 | P-05 | Environnement et données Render non vérifiables par le dépôt | Health Render HTTP 200 vérifie API/DB/Redis, mais pas le parcours inscription, email Resend, fournisseur IA, CORS du frontend ou qualité des données. | Élevée |
-| P-06 | Documentation d’installation client générique | `apps/client_flutter/README.md` reste le README initial Flutter. Les commandes et comptes de tests du README racine ont été synchronisés le 7 décembre 2026 ; revoir les instructions client dans une tâche séparée. | Moyenne |
-| P-07 | Documentation d’architecture et schéma de données partiellement cible | Le modèle de données décrit des schémas SQL `core/agriculture/health` et PostGIS, alors que les migrations utilisent des tables plates et l’image PostgreSQL est `pgvector/pgvector`, sans PostGIS. Indiquer clairement cible et choix actuellement déployé. | Moyenne |
+| P-06 | Documentation d’installation client générique | **Partiellement corrigé** : `apps/client_flutter/README.md` décrit désormais les prérequis, la configuration `AFRISMART_API_URL`, les commandes Web/Android, les tests et les limites des plateformes. Les recettes appareil restent non réalisées. | Moyenne — correction documentaire livrée |
+| P-07 | Documentation d’architecture et schéma de données partiellement cible | **Partiellement corrigé** : `docs/database/modele-donnees-postgresql.md` distingue explicitement l’état implémenté des extensions cible (`PostGIS`/`pgvector`) au lieu de les présenter comme déployées. Le code réel confirme l’absence de colonne d’embedding et de code PostGIS. La recette PostgreSQL reste à exécuter. | Moyenne — documentation corrigée, validation infrastructure restante |
 | P-08 | Aucun test E2E navigateur/appareil identifié | Tests widget/API simulés ; pas de validation de connexion réelle, CORS du domaine Netlify, redirections web, deep link ou Android physique. | Élevée avant ouverture publique |
-| P-09 | Charge RAG croissante | `search_chunks()` lit tous les chunks du domaine ; latence/mémoire augmentent avec le corpus. Ajouter mesure de volume et seuil de bascule vectorielle. | Moyenne |
+| P-09 | Charge RAG croissante | **Partiellement corrigé** : `VECTOR_SEARCH_MIN_CHUNKS = 5000` est maintenant un seuil technique explicite testé, documenté comme provisoire. `search_chunks()` reste en lecture lexicale complète jusqu'à validation PostgreSQL des volumes, latences et qualité. | Moyenne |
 | P-10 | Amorçage de contenu non prouvé sur Render | Pas de catalogue santé/botanique garanti par les migrations. Le contenu peut dépendre d’actions éditoriales après création admin. Vérifier compte admin, sources, contacts et état public avant démo/lancement. | Élevée |
 
 ### 5.7 UI/UX

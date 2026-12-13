@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import delete, func, select
 
 from app.ai.lifecycle import ensure_rag_corpus
+from app.ai.retrieval import VECTOR_SEARCH_MIN_CHUNKS, vector_search_recommended
 from app.models.ai import AiRequestLog, RagChunk
 from app.models.user import Role, User
 
@@ -191,6 +192,9 @@ async def test_health_chat_answers_with_citations_from_health_corpus_only(client
     for citation in citations:
         assert citation["title"] == "Paludisme IA"
         assert citation["source_publisher"]
+        assert citation["source_ids"]
+        assert citation["source_url"] is None
+        assert citation["published_at"]
     # Anti-fuite : aucun chunk agricole dans la réponse santé
     for title in AGRI_TITLES:
         assert title not in answer
@@ -479,3 +483,9 @@ async def test_rag_bootstrap_on_empty_corpus_is_idempotent(client, db_session):
 
     # Un corpus déjà amorcé n'est jamais réindexé au démarrage
     assert await ensure_rag_corpus(db_session) is None
+
+
+def test_vector_search_threshold_is_explicit_and_bounded():
+    assert VECTOR_SEARCH_MIN_CHUNKS > 0
+    assert vector_search_recommended(VECTOR_SEARCH_MIN_CHUNKS - 1) is False
+    assert vector_search_recommended(VECTOR_SEARCH_MIN_CHUNKS) is True

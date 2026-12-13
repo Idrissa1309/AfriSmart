@@ -1,5 +1,10 @@
 # AfriSmart — Modèle de données PostgreSQL
 
+**État de la documentation :**
+- **Implémenté actuellement** : migrations Alembic SQLAlchemy avec tables plates, JSON SQL/JSONB selon le dialecte, SQLite pour les tests rapides et PostgreSQL prévu pour le déploiement.
+- **Cible documentée** : schémas `core`, `agriculture` et `health`, PostgreSQL avec GEOGRAPHY/PostGIS et recherche vectorielle pgvector.
+- PostGIS et l'indexation vectorielle ne sont pas encore prouvés comme présents dans les migrations ni dans le déploiement. Ils ne doivent pas être présentés comme déjà livrés.
+
 Document 4/7. Dictionnaire de données cible (Cahier des charges §11). Conventions puis entités par schéma. Les migrations Alembic sont versionnées et testées ; ce document fait autorité sur les types et règles.
 
 ---
@@ -165,6 +170,8 @@ Tables de référence : `agriculture.soil_types` (code, nom), `agriculture.water
 
 **`core.rag_chunks`** — id, document_id, version_id, domain (agriculture/health/botanique), chunk_no, content TEXT, token_count, language, embedding VECTOR(1536) (dimension selon modèle d'embedding choisi), metadata JSONB (statut publication au moment de l'indexation, topics, entités), indexed_at.
 Index : `ivfflat` ou `hnsw` sur `embedding` **avec cloisonnement par `domain`** (filtre obligatoire de toutes les recherches) ; index B-tree sur (domain, document_id).
+
+> **État déployé actuel :** les migrations fournissent actuellement une recherche lexicale par domaine stockée dans `rag_chunks`, sans colonne d'embedding ni recherche pgvector. L'architecture ci-dessus décrit la cible à justifier avant la bascule vectorielle.
 
 *Règles d'ingestion (détail pipeline : docs/architecture/ia-rag.md) :* seuls les documents **publiés** (et les documents techniques autorisés pour le domaine Agriculture) sont indexés ; réindexation déclenchée à chaque changement de statut ; les embeddings sont recalculés par version de document.
 

@@ -78,6 +78,19 @@ POST /ai/chat (SSE)
   - corpus non vide → aucun traitement (idempotent).
 - **Réindexation complète à la demande** : `POST /api/v1/ai/admin/reindex` (rôle admin) — à lancer après publication de nouvelles fiches ou modification du corpus intégré.
 - **Procédure post-déploiement** : rien à faire à la première installation (bootstrap automatique) ; après chaque publication éditoriale, déclencher le reindex admin (ou automatiser ce déclenchement côté workflow éditorial en évolution).
+- **Sécurisation multi-instance** : sur PostgreSQL, l'amorçage et la réindexation utilisent un verrou transactionnel consultatif pour qu'une seule instance amorce ou remplace le corpus. SQLite conserve le comportement transactionnel des tests locaux sans advisory lock.
+
+### 3.5 Traçabilité des sources
+
+- Les chunks Santé/Botanique sont reconstruits depuis les fiches publiées et leurs `source_ids` du registre éditorial.
+- Chaque citation expose `source_title`, `source_publisher`, `source_url` lorsqu'il est renseigné, `source_ids`, `published_at`, `document_id` et `chunk_id`.
+- Aucun lien URL n'est généré automatiquement : une source sans URL reste citée sans lien vérifiable, et ne doit pas être présentée comme une référence cliquable.
+
+### 3.6 Seuil provisoire de bascule vectorielle
+
+- Le seuil technique initial est fixé à **5 000 chunks dans un domaine**.
+- Cette valeur est une garde-fou de conception, pas une validation de latence : elle déclenche une revue technique mais ne remplace pas une mesure PostgreSQL.
+- La bascule vers pgvector doit être précédée de mesures reproductibles sur le corpus réel : nombre de chunks, latence p50/p95, qualité du top-k, mémoire, coûts d'embedding et jeu de requêtes validé par les experts. Aucun pgvector n'est ajouté tant que ces éléments ne sont pas disponibles.
 
 ---
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import engine
@@ -27,9 +27,17 @@ async def _chunk_count(session: AsyncSession) -> int:
 
 
 async def _ensure_rag_corpus(session: AsyncSession) -> int | None:
+    bind = session.get_bind()
+    if getattr(bind.dialect, "name", "") == "postgresql":
+        acquired = await session.scalar(
+            text("SELECT pg_try_advisory_xact_lock(hashtext(:key))"),
+            {"key": "afrismart-rag-reindex"},
+        )
+        if not acquired:
+            return None
     if await _chunk_count(session) > 0:
         return None
-    result = await reindex_rag(session)
+    result = await reindex_rag(session, acquire_lock=False)
     logger.info("Amorçage du corpus RAG : %s chunks indexés", result["chunks"])
     return result["chunks"]
 

@@ -120,6 +120,8 @@ def _citations_of(chunks: list[RagChunk]) -> list[dict]:
             "section": chunk.section,
             "source_title": chunk.source_title,
             "source_publisher": chunk.source_publisher,
+            "source_url": chunk.source_url,
+            "source_ids": chunk.source_ids or [],
             "published_at": chunk.published_at.isoformat() if chunk.published_at else None,
         }
         for chunk in chunks
