@@ -1,5 +1,6 @@
 import json
 import uuid
+from datetime import datetime, timezone
 
 import pytest
 from sqlalchemy import delete, func, select
@@ -422,6 +423,43 @@ async def test_ai_quota_returns_429_for_excess_requests(client, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_ai_daily_budget_status_and_user_stop(client, db_session, monkeypatch):
+    from app.core.config import settings
+
+    user = await register_and_login(client, "ia-budget@example.sn")
+    user_id = await user_id_of(client, user)
+    db_session.add(
+        AiRequestLog(
+            user_id=uuid.UUID(user_id),
+            domain="agriculture",
+            provider="echo",
+            model="echo-composer-1",
+            cost_amount=1,
+            cost_currency="XOF",
+            outcome="answered",
+            created_at=datetime.now(timezone.utc),
+        )
+    )
+    await db_session.commit()
+
+    monkeypatch.setattr(settings, "ai_user_daily_budget", 0.5)
+    rejected = await client.post(
+        f"{API}/ai/chat",
+        json={"content": "Comment utiliser la plateforme ?", "domain": "general"},
+        headers=header(user),
+    )
+    assert rejected.status_code == 429
+    assert "Budget IA" in rejected.json()["message"]
+
+    admin = await register_and_login(client, "ia-budget-admin@example.sn")
+    await grant_role(db_session, await user_id_of(client, admin), ["admin"])
+    status = await client.get(f"{API}/ai/admin/budget", headers=header(admin))
+    assert status.status_code == 200
+    assert status.json()["currency"] == "XOF"
+    assert status.json()["global_cost_today"] >= 1
+
+
+@pytest.mark.asyncio
 async def test_provider_failure_is_controlled_and_never_logs_prompt(
     client, db_session, monkeypatch, caplog
 ):
@@ -468,6 +506,45 @@ async def test_provider_failure_is_controlled_and_never_logs_prompt(
     entry = request_log.scalar_one()
     assert entry.flags == ["provider_unavailable"]
     assert not hasattr(entry, "content")
+
+
+@pytest.mark.asyncio
+async def test_invalid_provider_output_is_refused(client, db_session, monkeypatch):
+    from app.ai.providers import ChatResult
+
+    class InvalidProvider:
+        name = "test-provider"
+        model = "test-model"
+
+        async def complete_chat(self, system_prompt, question, chunks):
+            return ChatResult(text="   ", prompt_tokens=3, completion_tokens=0)
+
+    async def fake_search_chunks(session, domain, content):
+        return [
+            RagChunk(
+                domain=domain,
+                title="Guide validé",
+                section="Section",
+                content="Texte sourcé",
+                source_title="Source",
+                source_publisher="Institution",
+            )
+        ]
+
+    monkeypatch.setattr("app.ai.orchestrator.get_provider", lambda _domain=None: InvalidProvider())
+    monkeypatch.setattr("app.ai.orchestrator.search_chunks", fake_search_chunks)
+    user = await register_and_login(client, "ia-invalid-output@example.sn")
+
+    response = await client.post(
+        f"{API}/ai/chat",
+        json={"content": "Une question privée", "domain": "agriculture"},
+        headers=header(user),
+    )
+
+    assert response.status_code == 200
+    events = event_map(response.text)
+    assert events["done"][0]["outcome"] == "refused"
+    assert events.get("citation", []) == []
 
 
 @pytest.mark.asyncio

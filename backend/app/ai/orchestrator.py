@@ -39,6 +39,8 @@ DOMAIN_SCOPES = {
     "general": "Aucun corpus spécialisé ni donnée privée : réponses sur l'utilisation de la plateforme.",
 }
 
+MAX_PROVIDER_RESPONSE_CHARS = 12_000
+
 _INTENT_KEYWORDS = {
     "agriculture": (
         "culture", "semis", "semer", "recolte", "récolte", "champ", "parcelle", "rendement",
@@ -241,6 +243,28 @@ async def _answer(session: AsyncSession, domain: str, content: str) -> ChatOutco
             answer="Le service de réponse est temporairement indisponible. Réessayez plus tard.",
             outcome="provider_error",
             flags=["provider_unavailable"],
+            provider=provider.name,
+            model=provider.model,
+        )
+    if not isinstance(result.text, str) or not result.text.strip():
+        return ChatOutcome(
+            domain=domain,
+            answer="Le fournisseur n'a pas produit de réponse exploitable. Réessayez plus tard.",
+            outcome="refused",
+            flags=["invalid_provider_response"],
+            provider=provider.name,
+            model=provider.model,
+        )
+    if len(result.text) > MAX_PROVIDER_RESPONSE_CHARS:
+        logger.warning(
+            "AI provider response exceeded output limit",
+            extra={"provider": provider.name, "model": provider.model, "outcome": "refused"},
+        )
+        return ChatOutcome(
+            domain=domain,
+            answer="La réponse du fournisseur est trop longue pour être publiée en toute sécurité.",
+            outcome="refused",
+            flags=["invalid_provider_response"],
             provider=provider.name,
             model=provider.model,
         )

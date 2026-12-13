@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.ai.orchestrator import DOMAIN_LABELS, DOMAIN_SCOPES, run_chat
 from app.ai.retrieval import reindex_rag
@@ -95,6 +95,26 @@ class AiLogOut(BaseModel):
         )
 
 
+class AiBudgetStatusOut(BaseModel):
+    currency: str
+    period_start: str
+    user_daily_budget: float
+    global_daily_budget: float
+    global_cost_today: float
+    global_remaining: float | None
+
+
+async def _daily_cost(session: SessionDep, user_id: uuid.UUID | None = None) -> float:
+    period_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    stmt = select(func.coalesce(func.sum(AiRequestLog.cost_amount), 0)).where(
+        AiRequestLog.created_at >= period_start
+    )
+    if user_id is not None:
+        stmt = stmt.where(AiRequestLog.user_id == user_id)
+    result = await session.execute(stmt)
+    return round(float(result.scalar_one() or 0), 4)
+
+
 def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
@@ -138,6 +158,15 @@ async def chat(data: ChatIn, user: CurrentUser, session: SessionDep) -> Streamin
         settings.ai_rate_limit_window_seconds,
     ):
         raise rate_limited_error("Quota de requêtes IA dépassé, réessayez plus tard")
+
+    if settings.ai_user_daily_budget > 0:
+        user_cost = await _daily_cost(session, user.id)
+        if user_cost >= settings.ai_user_daily_budget:
+            raise rate_limited_error("Budget IA quotidien dépassé pour ce compte")
+    if settings.ai_global_daily_budget > 0:
+        global_cost = await _daily_cost(session)
+        if global_cost >= settings.ai_global_daily_budget:
+            raise rate_limited_error("Budget IA global quotidien dépassé")
 
     # Le pipeline complet (RAG, garde-fous, provider, journalisation) est exécuté
     # avant le streaming ; les événements rejouent ensuite le résultat en SSE.
@@ -230,6 +259,25 @@ async def list_logs(
         select(AiRequestLog).order_by(AiRequestLog.created_at.desc()).limit(limit)
     )
     return [AiLogOut.from_log(log) for log in result.scalars()]
+
+
+@router.get("/admin/budget", response_model=AiBudgetStatusOut)
+async def budget_status(_: AdminUser, session: SessionDep) -> AiBudgetStatusOut:
+    period_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    global_cost = await _daily_cost(session)
+    remaining = (
+        max(0.0, round(settings.ai_global_daily_budget - global_cost, 4))
+        if settings.ai_global_daily_budget > 0
+        else None
+    )
+    return AiBudgetStatusOut(
+        currency="XOF",
+        period_start=period_start.isoformat(),
+        user_daily_budget=settings.ai_user_daily_budget,
+        global_daily_budget=settings.ai_global_daily_budget,
+        global_cost_today=global_cost,
+        global_remaining=remaining,
+    )
 
 
 @router.post("/admin/reindex", status_code=200)

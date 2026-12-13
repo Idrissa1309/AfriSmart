@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     ai_external_health_enabled: bool = False
     ai_cost_per_1k_prompt: float = 0.0000015
     ai_cost_per_1k_completion: float = 0.000002
+    ai_user_daily_budget: float = 0
+    ai_global_daily_budget: float = 0
 
     @model_validator(mode="after")
     def validate_deployment_security(self) -> "Settings":
@@ -102,6 +104,10 @@ class Settings(BaseSettings):
                 raise ValueError("A non-development AI base URL must use HTTPS")
         if self.ai_provider_timeout_seconds <= 0:
             raise ValueError("The AI provider timeout must be greater than zero")
+        if self.ai_cost_per_1k_prompt < 0 or self.ai_cost_per_1k_completion < 0:
+            raise ValueError("The AI unit costs must not be negative")
+        if self.ai_user_daily_budget < 0 or self.ai_global_daily_budget < 0:
+            raise ValueError("The AI daily budgets must not be negative")
         if self.environment != "development":
             if (
                 self.jwt_secret == "dev-secret-change-me"

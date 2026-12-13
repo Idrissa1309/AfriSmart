@@ -152,6 +152,21 @@ def test_external_ai_providers_require_a_real_model(provider):
         )
 
 
+def test_ai_costs_and_daily_budgets_must_be_non_negative():
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            environment="development",
+            ai_cost_per_1k_prompt=-1,
+        )
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            environment="development",
+            ai_user_daily_budget=-1,
+        )
+
+
 def test_ai_message_default_timestamp_and_sqlite_fallback_are_utc():
     timestamp = Message.__table__.c.created_at.default.arg(None)
     assert timestamp.tzinfo == timezone.utc

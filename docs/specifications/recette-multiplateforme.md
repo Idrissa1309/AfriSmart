@@ -27,6 +27,18 @@
 - Modales et bottom sheets utilisables au clavier/tactile.
 - Refresh silencieux après rotation des tokens.
 
+## Checklist accessibilité minimale
+
+À exécuter sur au moins un navigateur desktop, une fenêtre étroite et un appareil Android :
+
+- Navigation au clavier : focus visible, ordre logique, boutons accessibles avec Entrée/Espace.
+- Lecteur d'écran : libellés des champs, titres de page, actions et états chargement/erreur annoncés.
+- Contraste : texte principal, boutons primaires, erreurs et états désactivés lisibles.
+- Responsive : aucun chevauchement à 520×481 et aucune action critique hors écran.
+- États : chargement, erreur, vide et reprise sont distingués sans masquer l'erreur serveur.
+
+Cette checklist reste une recette manuelle jusqu'à l'exécution documentée sur un navigateur/appareil réel.
+
 ## Sécurité opérationnelle
 
 - `X-Request-Id` présent sur les réponses.

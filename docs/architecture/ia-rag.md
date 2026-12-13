@@ -103,6 +103,7 @@ POST /ai/chat (SSE)
 - Les intégrations actuelles ne fournissent pas encore de génération d'embeddings ni d'identification par vision. Ces fonctions nécessitent des adaptateurs et une recette distincts avant d'être annoncées comme disponibles.
 - Configuration du déploiement : `AFRISMART_AI_PROVIDER`, `AFRISMART_AI_MODEL`, `AFRISMART_AI_API_KEY`, `AFRISMART_AI_BASE_URL` (provider générique), délai d'attente et coûts unitaires estimés. Les erreurs fournisseur sont transformées en erreur générique sans exposer la question ni la clé.
 - Coûts : chaque appel journalisé (`prompt_tokens`, `completion_tokens`, coût estimé par modèle) ; quotas utilisateur et alertes de budget côté admin.
+- Plafonds observables : `AFRISMART_AI_USER_DAILY_BUDGET` limite le coût estimé journalier par compte et `AFRISMART_AI_GLOBAL_DAILY_BUDGET` limite le coût estimé global. Une valeur `0` désactive explicitement le plafond correspondant. Les plafonds sont une garde-fou technique en XOF; ils ne remplacent pas la facturation fournisseur ni un avis budgétaire.
 - Prompts versionnés dans le dépôt (`ai/prompts/`) avec revue de modification — aucune modification à chaud sans version.
 
 ---
@@ -116,6 +117,7 @@ POST /ai/chat (SSE)
   - **Conseil général** : bonnes pratiques générales, non spécifiques à un cas.
   - **Usage traditionnel** : rapporté, contexte et source, efficacité non présumée.
 - Si les passages sont insuffisants, contradictoires ou hors périmètre → événement `abstain` : « Je n'ai pas suffisamment d'éléments validés pour répondre de façon fiable » + suggestion de sources à consulter ou de contact expert.
+- Le contrôleur refuse une sortie fournisseur vide ou supérieure à 12 000 caractères. Ces sorties ne produisent aucune citation ni réponse publiée.
 
 ---
 
