@@ -335,6 +335,7 @@ N’engager cette phase qu’après arbitrage produit et validation de données/
 ## 8. Sources principales examinées
 
 - `README.md`, `docs/README.md`, `docs/specifications/produit-ux-ui.md`, `plan-phases-recette.md`, `recette-multiplateforme.md`.
+- `CONFIGURATION_MANUELLE_PHASES_0_A_5.md` : guide détaillé des configurations humaines, validations et recettes manuelles de la Phase 0 à la Phase 5.
 - `docs/api/conception-api.md`, `docs/architecture/backend-fastapi.md`, `flutter.md`, `ia-rag.md`, `docs/database/modele-donnees-postgresql.md`.
 - `docs/operations/guide-sauvegarde-render-r2.md` : étapes manuelles de configuration et de restauration des sauvegardes externes.
 - `backend/app/main.py`, `core/config.py`, `core/deps.py`, `core/email.py`, `core/rate_limit.py`, `core/security.py`, `modules/auth/`, `users/`, `agriculture/`, `health/`, `botany/`, `ai/`, `dashboard/`, `notifications/`, `app/ai/`, `app/models/`, migrations et tests.

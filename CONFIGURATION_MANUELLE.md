@@ -1,5 +1,9 @@
 # Configuration manuelle requise pour AfriSmart
 
+Pour la liste détaillée ordonnée de la Phase 0 à la Phase 5, les dépendances,
+les preuves attendues et les critères d'acceptation, consulter
+[CONFIGURATION_MANUELLE_PHASES_0_A_5.md](./CONFIGURATION_MANUELLE_PHASES_0_A_5.md).
+
 Ce fichier recense uniquement les opérations qui exigent une action humaine, une facture, une validation juridique ou des identifiants que l’assistant ne peut pas fournir.
 
 ## 1. Google OAuth
