@@ -156,3 +156,15 @@ reportés hors MVP.
 ## 6. Définition de réussite
 
 L'utilisateur peut gérer son activité agricole, consulter des contenus de santé et de botanique fiables, et utiliser une expérience cohérente sur Web et mobile. **La sécurité, l'exactitude des calculs et la traçabilité priment sur le volume de fonctionnalités.**
+
+## 7. Propositions hors MVP à arbitrer
+
+Chaque proposition ci-dessous reste non engagée jusqu'à arbitrage du propriétaire et validation métier.
+
+| Proposition | Valeur | Dépendances / risques | Coût / critères |
+|---|---|---|---|
+| Prévention/nutrition dédiées | Pages éditoriales structurées pour des campagnes de santé/continuité nutritionnelle. | Experts santé, sources locales, revue juridique, workflow de révision. | Aucun fournisseur externe requis initialement; réussite : contenus publiés sourcés, testés et révisables. |
+| Identification botanique assistée | Candidats probables pour accélérer une observation terrain. | Jeu de données, modèle/vision, signalement toxicologique, validation experte. | Coût API ou entraînement à chiffrer; refus obligatoire si incertitude ou plante toxique plausible. |
+| Stocks / météo / cartes | Suivi intrants, données météo locales et localisation des parcelles. | ANACIM/tiers vérifié, modèle météo, stockage de géodonnées, PostGIS éventuel. | Fournisseur et budget à arbitrer; critères : source affichée, fraîcheur, limites et exactitude des unités. |
+| Analytics avancées | Comparaison rendements, marges et scénarios agricoles. | Jeux de données historiques, règles métier validées, indicateurs sans double calcul. | Aucun chiffre inventé; tests sur cas limites et usages unités cohérents. |
+| Stockage média / langues locales | Pièces jointes et accès Wolof/Pulaar selon besoins utilisateurs. | Stockage privé, antivirus, traductions relecteurs, limites iOS/Android. | Coût stockage/facturation à décider; succès : publication réversible, traduction relue et chargée. |
